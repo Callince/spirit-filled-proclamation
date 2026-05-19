@@ -1,38 +1,39 @@
 # Render Blueprint — https://render.com/docs/blueprint-spec
 # Push this repo, then in Render: New + → Blueprint → pick this repo.
 #
-# DATABASE = SQLite on a persistent Render Disk.
-#   ⚠ Render Disks require a PAID instance plan (Starter+). On the free plan
-#     you cannot attach a disk, so SQLite data is WIPED on every deploy/restart.
-#     If you must stay 100% free with durable data, switch back to the free
-#     Postgres option (see DEPLOY.md).
+# DATABASE = Render managed PostgreSQL (free tier).
+#   $0 and data PERSISTS across deploys/restarts (free Postgres lasts ~90
+#   days, then recreate or upgrade). config.py auto-rewrites the
+#   postgres:// URL Render injects → postgresql://, so no code changes.
+#
+#   Free web services sleep after ~15 min idle, so the in-process scheduler
+#   is OFF (SCHEDULER_ENABLED=0); the daily jobs are driven by an external
+#   free cron hitting /api/cron/<job>?token=CRON_TOKEN (see DEPLOY.md §6).
 services:
   - type: web
     name: spirit-filled-proclamation
     runtime: python
-    plan: starter                # disks need a paid plan; "free" can't mount a disk
+    plan: free
     region: singapore            # closest to India; change if you prefer
     branch: main
     buildCommand: "./build.sh"
     startCommand: "gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120"
     healthCheckPath: /robots.txt
-    disk:
-      name: sfp-data
-      mountPath: /var/data       # SQLite file lives here, survives deploys
-      sizeGB: 1
     envVars:
       - key: FLASK_ENV
         value: production
       - key: SCHEDULER_ENABLED
-        value: "1"               # paid instance is always-on, so the in-process scheduler works
+        value: "0"               # free web dynos sleep — use the /api/cron/* endpoints instead
       - key: PYTHON_VERSION
         value: "3.13.2"
       - key: SECRET_KEY
         generateValue: true      # Render generates a strong random value
       - key: CRON_TOKEN
-        generateValue: true      # also lets an external cron call /api/cron/<job>
+        generateValue: true      # external cron calls /api/cron/<job>?token=...
       - key: DATABASE_URL
-        value: "sqlite:////var/data/app.db"   # 4 slashes = absolute path on the disk
+        fromDatabase:
+          name: sfp-db
+          property: connectionString
       - key: BASE_URL
         sync: false              # set to https://<your-service>.onrender.com after first deploy
       # --- Secrets: set these in the Render dashboard (sync:false = not in git) ---
@@ -52,3 +53,8 @@ services:
         sync: false
       - key: ADMIN_EMAIL
         sync: false
+
+databases:
+  - name: sfp-db
+    plan: free
+    region: singapore

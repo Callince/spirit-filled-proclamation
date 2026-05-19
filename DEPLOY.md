@@ -3,43 +3,28 @@
 ## 1. Push to GitHub
 This repo is already initialised. After cloning/forking, ensure `main` is pushed.
 
-## Database: SQLite on a persistent Disk
+## Database: free managed PostgreSQL
 
-This Blueprint uses **SQLite stored on a Render Disk** at
-`/var/data/app.db` (env `DATABASE_URL=sqlite:////var/data/app.db`).
+This Blueprint provisions a **free Render PostgreSQL** instance (`sfp-db`)
+and wires `DATABASE_URL` into the web service automatically. `config.py`
+rewrites the `postgres://` URL Render injects → `postgresql://`, and
+`db.create_all()` builds the schema on first boot. **No code changes, $0,
+and data survives every deploy.**
 
-> ⚠️ **Render Disks require a paid instance plan** (`plan: starter`,
-> ≈ $7/mo). The free plan **cannot mount a disk** — without one, the
-> filesystem is ephemeral and **all SQLite data is wiped on every
-> deploy/restart** (admin logins, prayers, testimonies, subscribers,
-> sermon curation). Decide which you want:
->
-> | Option | Cost | Data durability |
-> |---|---|---|
-> | SQLite + Disk (this `render.yaml`) | ~$7/mo | ✅ persists across deploys |
-> | SQLite, free plan, no disk | $0 | ❌ wiped every deploy — demo only |
-> | Free Postgres (revert change) | $0 | ✅ persists ~90 days, then recreate |
->
-> To revert to **free Postgres**: in `render.yaml` set `plan: free`,
-> delete the `disk:` block, change `DATABASE_URL` to
-> `fromDatabase: {name: sfp-db, property: connectionString}`, set
-> `SCHEDULER_ENABLED` to `"0"`, and re-add the `databases:` block:
-> ```yaml
-> databases:
->   - name: sfp-db
->     plan: free
->     region: singapore
-> ```
-> (`config.py` auto-rewrites `postgres://` → `postgresql://`; no code change.)
+> Free Postgres caveats: it's paused if idle and **expires ~90 days** after
+> creation — back up regularly (`/api/cron/backup`) and recreate, or attach
+> a card to keep it. SQLite is **not** used in this Blueprint because
+> Render's free filesystem is ephemeral (would wipe the DB every deploy);
+> the only durable SQLite option needs a paid disk (~$7/mo, `plan: starter`).
 
 ## 2. Create the Render Blueprint
 1. Sign in at <https://render.com>.
 2. **New +  →  Blueprint**.
 3. Connect your GitHub and pick this repository.
-4. Render reads `render.yaml` and provisions the **web service** with a
-   1 GB **persistent Disk** mounted at `/var/data`.
-5. `SECRET_KEY` and `CRON_TOKEN` are auto-generated. `DATABASE_URL` points
-   at the SQLite file on the disk. The schema auto-creates on first boot
+4. Render reads `render.yaml` and provisions a free **web service** plus a
+   free **PostgreSQL** database (`sfp-db`).
+5. `SECRET_KEY` and `CRON_TOKEN` are auto-generated. `DATABASE_URL` is wired
+   from the database automatically. The schema auto-creates on first boot
    (`db.create_all()`).
 
 ## 3. Set the secret env vars
@@ -95,14 +80,15 @@ Actions), which also keeps the dyno warm:
 Copy `CRON_TOKEN` from the Render Environment tab.
 
 ## 7. Notes
-- **The Disk holds the database only.** Priest-uploaded prayer **audio**
-  (`static/uploads/audio/`) still lives on the ephemeral app filesystem and
-  is lost on redeploy. To persist audio too, either set the env var
-  `UPLOAD_FOLDER=/var/data/uploads/audio` *and* serve it via a route (it's
-  outside Flask's `static/`), or move uploads to S3 (boto3 is already a
-  dependency). Saint/OG images regenerate automatically, so their loss is
-  harmless.
-- **Back up regularly** via `/api/cron/backup` or `flask backup-now`
-  regardless of DB choice — a single Disk is not a backup.
-- **Free Postgres alternative:** see the box at the top of this file to
-  revert to a $0 (90-day) managed Postgres instead of a paid Disk.
+- **Database is the free Postgres** (`sfp-db`) — it persists across deploys.
+  Priest-uploaded prayer **audio** (`static/uploads/audio/`) still lives on
+  the ephemeral web filesystem and is **lost on redeploy**; saint/OG images
+  regenerate automatically so their loss is harmless. To keep audio, move
+  uploads to S3 (boto3 is already a dependency) or run on a paid instance
+  with a disk.
+- **Back up regularly** via `/api/cron/backup` or `flask backup-now` — the
+  free Postgres expires ~90 days after creation.
+- **Want durable SQLite instead?** Switch to a paid instance: in
+  `render.yaml` set `plan: starter`, add a `disk:` at `/var/data`, set
+  `DATABASE_URL` to `sqlite:////var/data/app.db`, `SCHEDULER_ENABLED=1`,
+  and delete the `databases:` block (~$7/mo, no external cron needed).
