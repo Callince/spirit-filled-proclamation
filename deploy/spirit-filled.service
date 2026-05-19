@@ -1,0 +1,24 @@
+# /etc/systemd/system/spirit-filled.service
+# systemd unit — keeps gunicorn running, restarts on crash/reboot.
+[Unit]
+Description=Spirit-Filled Proclamation (gunicorn)
+After=network.target
+
+[Service]
+User=sfp
+Group=sfp
+WorkingDirectory=/opt/spirit-filled
+# config.py loads /opt/spirit-filled/.env via python-dotenv automatically
+ExecStart=/opt/spirit-filled/.venv/bin/gunicorn app:app \
+    --bind 127.0.0.1:8000 \
+    --workers 2 \
+    --timeout 120 \
+    --access-logfile - \
+    --error-logfile -
+Restart=always
+RestartSec=3
+# 512 MB droplet headroom
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
