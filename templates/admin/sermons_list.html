@@ -1,0 +1,99 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}YouTube Library{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4 gap-3 flex-wrap">
+  <h1 class="font-display text-3xl text-brand-purple">YouTube Library</h1>
+  <div class="flex gap-2">
+    <form method="POST" action="{{ url_for('admin.sermons_import_all') }}" class="inline"
+          onsubmit="this.querySelector('button').textContent='Importing… (may take ~30s)'; this.querySelector('button').disabled=true;">
+      <button class="px-4 py-2 bg-red-600 text-white rounded-full hover:bg-red-700 transition">⟳ Import entire channel</button>
+    </form>
+    <a href="{{ url_for('admin.sermon_edit') }}" class="px-4 py-2 bg-brand-purple text-white rounded-full">+ Add manually</a>
+  </div>
+</div>
+
+<p class="text-sm text-gray-500 mb-3">
+  Videos auto-sync daily at <strong>12:00 PM</strong> from the channel. Tick <strong>Sermon</strong> on the actual
+  preaching/homilies — those surface under the public "Sermons" tab. Songs, Masses and
+  event clips stay as "Videos". Shorts (≤ 3 min) are detected automatically.
+</p>
+
+{# Last-sync status badge #}
+<div class="mb-5 flex items-center gap-2 text-sm">
+  {% if last_sync_human %}
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 text-green-800 border border-green-200">
+      <span class="h-2 w-2 rounded-full bg-green-500"></span>
+      Last synced <strong>{{ last_sync_human }}</strong>
+    </span>
+    {% if last_sync_summary %}
+      <span class="text-gray-500">{{ last_sync_summary }}</span>
+    {% endif %}
+  {% else %}
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-600 border">
+      <span class="h-2 w-2 rounded-full bg-gray-400"></span>
+      Never auto-synced yet — use “Import entire channel” or wait for the 12 PM job
+    </span>
+  {% endif %}
+</div>
+
+{# Filter pills #}
+<div class="flex flex-wrap gap-2 mb-5 text-sm">
+  {% for key, label in [('all','All'), ('sermon','Sermons'), ('video','Videos'), ('short','Shorts')] %}
+    <a href="{{ url_for('admin.sermons_list', filter=key) }}"
+       class="px-4 py-1.5 rounded-full transition
+              {% if filter == key %}bg-brand-purple text-white{% else %}bg-white border text-brand-purple hover:bg-brand-purple/5{% endif %}">
+      {{ label }} <span class="opacity-60">{{ counts[key] }}</span>
+    </a>
+  {% endfor %}
+</div>
+
+<div class="bg-white rounded-2xl border overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-50 text-left">
+      <tr>
+        <th class="px-4 py-3">Title</th>
+        <th class="px-4 py-3">Type</th>
+        <th class="px-4 py-3">Length</th>
+        <th class="px-4 py-3">Published</th>
+        <th class="px-4 py-3"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in items %}
+        <tr class="border-t">
+          <td class="px-4 py-3">
+            <a href="{{ url_for('admin.sermon_edit', item_id=s.id) }}" class="text-brand-purple hover:underline">{{ s.title_en[:70] }}</a>
+          </td>
+          <td class="px-4 py-3">
+            {% if s.category == 'sermon' %}
+              <span class="px-2 py-0.5 rounded-full bg-brand-purple/10 text-brand-purple text-xs font-medium">Sermon</span>
+            {% elif s.category == 'short' %}
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-medium">Short</span>
+            {% else %}
+              <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-xs font-medium">Video</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3 text-gray-500">{{ s.duration_label or '—' }}</td>
+          <td class="px-4 py-3 text-gray-500">{{ s.published_at.strftime('%Y-%m-%d') }}</td>
+          <td class="px-4 py-3 text-right whitespace-nowrap">
+            {% if not s.is_short %}
+              <form method="POST" action="{{ url_for('admin.sermon_toggle', item_id=s.id) }}" class="inline">
+                {% if s.is_sermon %}
+                  <button class="text-xs px-2.5 py-1 rounded-full border border-brand-purple/30 text-brand-purple hover:bg-brand-purple/5">↺ Make Video</button>
+                {% else %}
+                  <button class="text-xs px-2.5 py-1 rounded-full bg-brand-purple text-white hover:bg-brand-purple-deep">★ Mark Sermon</button>
+                {% endif %}
+              </form>
+            {% endif %}
+            <form method="POST" action="{{ url_for('admin.sermon_delete', item_id=s.id) }}" class="inline ml-2" onsubmit="return confirm('Delete?');">
+              <button class="text-red-600 text-xs">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td class="px-4 py-8 text-center text-gray-500" colspan="5">Nothing here yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

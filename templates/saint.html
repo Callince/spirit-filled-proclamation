@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+{% set is_tamil = (lang == 'ta') %}
+{% block title %}
+  {%- if saint.has_saint -%}
+    {%- if is_tamil and saint.name_ta -%}{{ saint.name_ta }}{%- else -%}{{ saint.name_en }}{%- endif -%}
+  {%- else -%}
+    {%- if is_tamil %}இன்றைய புனிதர்{% else %}{{ _("Today's Saint") }}{% endif -%}
+  {%- endif %} — {{ settings.site_title }}
+{% endblock %}
+{% block description %}{{ saint.description or saint.name_en }}{% endblock %}
+
+{% block og_image %}{% if og_image_path %}{{ request.url_root.rstrip('/') }}{{ og_image_path }}{% else %}{{ url_for('static', filename='img/og-cover.jpg', _external=True) }}{% endif %}{% endblock %}
+
+{% block head_extra %}
+  {% if saint.has_saint %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": {{ (saint.name_ta if is_tamil and saint.name_ta else saint.name_en) | tojson }},
+    "description": {{ ((saint.description or '')[:240]) | tojson }},
+    "image": {{ saint.image | tojson if saint.image else (request.url_root.rstrip('/') ~ url_for('static', filename='img/saint-fallback.webp')) | tojson }},
+    "datePublished": {{ target_date.isoformat() | tojson }},
+    "inLanguage": {{ ('ta' if is_tamil else 'en') | tojson }},
+    "about": {
+      "@type": "Person",
+      "name": {{ saint.name_en | tojson }}
+    },
+    "publisher": {
+      "@id": "{{ request.url_root }}#organization"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "{{ request.url_root.rstrip('/') }}{{ request.path }}"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home",   "item": "{{ request.url_root }}" },
+      { "@type": "ListItem", "position": 2, "name": "Saints", "item": "{{ request.url_root }}saint" },
+      { "@type": "ListItem", "position": 3, "name": {{ saint.name_en | tojson }}, "item": "{{ request.url_root.rstrip('/') }}{{ request.path }}" }
+    ]
+  }
+  </script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<article class="max-w-3xl mx-auto px-4 py-12">
+
+  {# ===== Date navigation ===== #}
+  <nav class="flex items-center justify-between gap-3 mb-8 text-sm" aria-label="Date navigation">
+    <a href="{{ url_for('public.saint', date_str=prev_date.isoformat()) }}"
+       class="px-3 py-2 rounded-full bg-white border border-brand-clay text-brand-purple hover:bg-brand-purple/5 transition flex items-center gap-1.5"
+       aria-label="{{ _('Previous day') }}">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      <span class="hidden sm:inline">{{ prev_date.strftime('%b %d') }}</span>
+    </a>
+    {% if not is_today %}
+      <a href="{{ url_for('public.saint') }}"
+         class="px-4 py-2 rounded-full bg-brand-purple text-white font-medium hover:bg-brand-purple-deep transition">
+        {% if is_tamil %}இன்று{% else %}{{ _('Today') }}{% endif %}
+      </a>
+    {% else %}
+      <span class="text-xs uppercase tracking-widest text-brand-gold">
+        {% if is_tamil %}இன்று{% else %}{{ _('Today') }}{% endif %}
+      </span>
+    {% endif %}
+    <a href="{{ url_for('public.saint', date_str=next_date.isoformat()) }}"
+       class="px-3 py-2 rounded-full bg-white border border-brand-clay text-brand-purple hover:bg-brand-purple/5 transition flex items-center gap-1.5"
+       aria-label="{{ _('Next day') }}">
+      <span class="hidden sm:inline">{{ next_date.strftime('%b %d') }}</span>
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    </a>
+  </nav>
+
+  <header class="text-center mb-10">
+    <p class="text-xs uppercase tracking-widest text-brand-gold">
+      {% if is_tamil %}இன்றைய புனிதர்{% else %}{{ _("Saint of the Day") }}{% endif %}
+    </p>
+    <h1 class="font-display text-3xl md:text-5xl text-brand-purple mt-2 leading-tight">
+      {% if saint.has_saint %}
+        {% if is_tamil and saint.name_ta %}
+          <span lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">{{ saint.name_ta }}</span>
+        {% else %}
+          {{ saint.name_en }}
+        {% endif %}
+      {% else %}
+        {% if is_tamil %}இன்று குறிப்பிட்ட புனிதர் நினைவு இல்லை{% else %}No specific saint memorial today{% endif %}
+      {% endif %}
+    </h1>
+    <p class="mt-3 text-brand-charcoal">
+      {{ target_date | nice_date }}
+      {% if saint.season %}
+        · <span class="liturgical-badge"><span class="liturgical-dot" aria-hidden="true"></span>{{ saint.season }}</span>
+      {% endif %}
+    </p>
+    {% if saint.has_saint and saint.type %}
+      <p class="mt-2">
+        <span class="inline-block text-xs px-3 py-1 rounded-full bg-brand-purple/10 text-brand-purple uppercase tracking-wide">
+          {% if is_tamil %}
+            {%- if saint.type == 'SOLEMNITY' -%}மாபெரும் திருநாள்
+            {%- elif saint.type == 'FEAST' -%}திருநாள்
+            {%- elif saint.type == 'MEMORIAL' -%}நினைவுத்திருநாள்
+            {%- elif saint.type == 'OPT_MEMORIAL' -%}விருப்ப நினைவுத்திருநாள்
+            {%- else -%}{{ saint.type }}{%- endif -%}
+          {% else %}
+            {{ saint.type | replace('_', ' ') | title }}
+          {% endif %}
+        </span>
+      </p>
+    {% endif %}
+  </header>
+
+  {% if saint.has_saint %}
+    {# Saint card with image + description #}
+    <section class="bg-white rounded-3xl shadow-sm border border-brand-clay overflow-hidden mb-8">
+      {% if saint.image %}
+        <div class="aspect-[4/3] md:aspect-[16/9] bg-brand-charcoal/5 flex items-center justify-center">
+          <img src="{{ saint.image }}" alt="{{ saint.name_en }}"
+               class="w-full h-full object-contain"
+               loading="lazy" referrerpolicy="no-referrer">
+        </div>
+      {% else %}
+        <div class="aspect-[4/3] md:aspect-[16/9] bg-brand-charcoal/5 overflow-hidden">
+          <img src="{{ url_for('static', filename='img/saint-fallback.webp') }}"
+               alt="" loading="lazy"
+               class="w-full h-full object-cover opacity-90">
+        </div>
+      {% endif %}
+
+      <div class="p-6 md:p-10">
+        {% if saint.description %}
+          <h2 class="font-display text-xl text-brand-purple mb-4">
+            {% if is_tamil %}வாழ்க்கை வரலாறு{% else %}{{ _('Life & Legacy') }}{% endif %}
+          </h2>
+
+          {# Tamil mode: show Tamil translation. English mode: show original. #}
+          {% if is_tamil and saint.description_ta %}
+            <div class="prose text-brand-charcoal leading-relaxed space-y-4"
+                 lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">
+              {% for para in saint.description_ta.split('\n\n') %}
+                {% if para.strip() %}<p>{{ para.strip() }}</p>{% endif %}
+              {% endfor %}
+            </div>
+            <details class="mt-5 text-sm">
+              <summary class="cursor-pointer text-brand-purple hover:underline">
+                ஆங்கில மூலத்தைக் காண்பிக்க (Show English original)
+              </summary>
+              <div class="prose text-gray-600 leading-relaxed space-y-3 mt-3 text-sm border-l-2 border-brand-purple/20 pl-4">
+                {% for para in saint.description.split('\n\n') %}
+                  {% if para.strip() %}<p>{{ para.strip() }}</p>{% endif %}
+                {% endfor %}
+              </div>
+            </details>
+            <p class="text-xs text-gray-500 mt-3 italic">
+              தமிழ் மொழிபெயர்ப்பு தானியங்கி ஆனது (MyMemory). சிறிய பிழைகள் இருக்கலாம்.
+              மேலதிக தகவலுக்கு <a href="https://ta.wikipedia.org/wiki/Special:Search?search={{ saint.name_en | urlencode }}" class="underline text-brand-purple" target="_blank" rel="noopener">தமிழ் விக்கிப்பீடியா</a> பாருங்கள்.
+            </p>
+          {% else %}
+            <div class="prose text-brand-charcoal leading-relaxed space-y-4">
+              {% for para in saint.description.split('\n\n') %}
+                {% if para.strip() %}<p>{{ para.strip() }}</p>{% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endif %}
+
+        {% if saint.quote %}
+          <blockquote class="mt-6 border-l-4 border-brand-gold pl-4 italic text-brand-charcoal">
+            <p>"{{ saint.quote }}"</p>
+            <footer class="text-sm text-brand-gold mt-2">— {{ saint.name_en }}</footer>
+          </blockquote>
+        {% endif %}
+
+        {% if saint.source_url %}
+          <a href="{{ saint.source_url }}" target="_blank" rel="noopener"
+             class="inline-block mt-6 text-sm text-brand-purple font-medium hover:underline">
+            {% if is_tamil %}முழு வாழ்க்கை வரலாற்றை வாசிக்க →{% else %}{{ _('Read full biography →') }}{% endif %}
+          </a>
+        {% endif %}
+
+        {% if is_tamil and saint.name_ta and saint.name_ta != saint.name_en %}
+          <p class="mt-6 text-sm text-gray-500">
+            ஆங்கிலப் பெயர்: <span class="font-medium text-brand-charcoal">{{ saint.name_en }}</span>
+          </p>
+        {% endif %}
+      </div>
+    </section>
+
+    <div class="bg-brand-gold/10 border border-brand-gold/30 rounded-2xl p-5 text-center">
+      <p class="text-sm font-display text-brand-purple italic">
+        {% if is_tamil %}
+          புனித {{ saint.name_ta or saint.name_en }} அவர்களே, எங்களுக்காக வேண்டிக்கொள்ளும்.
+        {% else %}
+          {{ saint.name_en }}, pray for us.
+        {% endif %}
+      </p>
+    </div>
+
+  {% else %}
+    {# Feria — show season + next upcoming saint #}
+    <section class="bg-white rounded-3xl shadow-sm border border-brand-clay p-6 md:p-10 mb-6 text-center">
+      <p class="text-gray-700 leading-relaxed">
+        {% if is_tamil %}
+          இன்று கத்தோலிக்க திருச்சபையின் பொது நாட்காட்டியில் சிறப்பு புனிதர் நினைவு இல்லை.
+          இது {{ saint.season or 'வழிபாட்டுக் காலத்தின்' }} ஒரு பொது நாள்.
+        {% else %}
+          The general Roman calendar lists no specific saint memorial today.
+          It is a ferial day in {{ saint.season or "the liturgical season" }}.
+        {% endif %}
+      </p>
+    </section>
+
+    {% if saint.next_saint %}
+      <section class="bg-brand-purple/5 rounded-3xl border border-brand-purple/20 p-6">
+        <p class="text-xs uppercase tracking-widest text-brand-gold mb-3">
+          {% if is_tamil %}வரும் புனிதர் நினைவு{% else %}{{ _('Next Saint Feast') }}{% endif %}
+        </p>
+        <div class="flex items-center gap-4">
+          {% if saint.next_saint.image %}
+            <img src="{{ saint.next_saint.image }}" alt=""
+                 class="h-20 w-20 rounded-full object-cover ring-2 ring-brand-gold/30"
+                 loading="lazy" referrerpolicy="no-referrer">
+          {% endif %}
+          <div class="flex-1">
+            <h3 class="font-display text-xl text-brand-purple">
+              {% if is_tamil and saint.next_saint.name_ta %}{{ saint.next_saint.name_ta }}{% else %}{{ saint.next_saint.name_en }}{% endif %}
+            </h3>
+            <p class="text-sm text-gray-600">
+              {{ saint.next_saint.date }}
+              {% if is_tamil %}
+                · {{ saint.next_saint.days_away }} நாட்களில்
+              {% else %}
+                · in {{ saint.next_saint.days_away }} day{% if saint.next_saint.days_away != 1 %}s{% endif %}
+              {% endif %}
+            </p>
+            <a href="{{ url_for('public.saint', date_str=saint.next_saint.date) }}"
+               class="inline-block mt-2 text-sm text-brand-purple hover:underline">
+              {% if is_tamil %}மேலும் அறிய →{% else %}{{ _('Read more →') }}{% endif %}
+            </a>
+          </div>
+        </div>
+      </section>
+    {% endif %}
+  {% endif %}
+
+  {# Copyright + attribution block #}
+  <section class="mt-12 border-t border-brand-clay pt-6">
+    <div class="bg-gray-50 rounded-2xl p-5 text-xs text-gray-500 leading-relaxed">
+      {% if saint.has_saint and saint.source_url and 'catholic.org' in saint.source_url %}
+        {% if is_tamil %}
+          <p class="font-medium text-gray-700 mb-2">© {{ current_year }} Catholic Online — அனைத்து உரிமைகளும் கொள்ளப்பட்டவை.</p>
+          <p>
+            இந்த புனிதர் வாழ்க்கை வரலாறு
+            <a href="{{ saint.source_url }}" class="underline text-brand-purple" target="_blank" rel="noopener">Catholic Online (catholic.org)</a>
+            இணையதளத்திலிருந்து கல்வி மற்றும் ஆன்மீக வளர்ச்சிக்காக மறுபதிப்பாக வழங்கப்படுகிறது.
+            Catholic Online இணையதளத்திலுள்ள அனைத்து உள்ளடக்கங்களும் — எழுத்து, ஒலி அல்லது காட்சி வடிவில் — Catholic Online-இன் சொத்து ஆகும்.
+            அவை அமெரிக்க ஐக்கிய நாடுகள் மற்றும் சர்வதேச பதிப்புரிமை சட்டங்களின் கீழ் பாதுகாக்கப்படுகின்றன.
+          </p>
+          <p class="mt-2">படம்: Catholic Online · புனிதர் நாட்காட்டி தரவு: <a href="https://cpbjr.github.io/catholic-readings-api/" class="underline" target="_blank" rel="noopener">Catholic Readings API</a> (Roman Calendar) · தமிழ் மொழிபெயர்ப்பு: <a href="https://mymemory.translated.net" class="underline" target="_blank" rel="noopener">MyMemory</a> (தானியங்கி)</p>
+        {% else %}
+          <p class="font-medium text-gray-700 mb-2">© {{ current_year }} Catholic Online — All Rights Reserved.</p>
+          <p>
+            This biography is reprinted from
+            <a href="{{ saint.source_url }}" class="underline text-brand-purple" target="_blank" rel="noopener">Catholic Online (catholic.org)</a>
+            for non-commercial educational and devotional use.
+            All materials on Catholic Online — written, audible or visual — are the exclusive property of Catholic Online
+            and are protected under U.S. and international copyright laws.
+            Republished here with attribution under fair-use provisions for religious instruction.
+          </p>
+          <p class="mt-2">Image: Catholic Online · Liturgical-calendar data: <a href="https://cpbjr.github.io/catholic-readings-api/" class="underline" target="_blank" rel="noopener">Catholic Readings API</a> (General Roman Calendar)</p>
+        {% endif %}
+      {% else %}
+        {% if is_tamil %}
+          <p>புனிதர் தகவல் ஆதாரம்: <a href="https://cpbjr.github.io/catholic-readings-api/" class="underline">Catholic Readings API</a> · படம்: விக்கிப்பீடியா</p>
+        {% else %}
+          <p>Saint data: <a href="https://cpbjr.github.io/catholic-readings-api/" class="underline">Catholic Readings API</a> · Images: Wikipedia.</p>
+        {% endif %}
+      {% endif %}
+    </div>
+  </section>
+
+  <div class="mt-8 text-center">
+    <a href="{{ url_for('public.index') }}" class="text-sm text-brand-purple hover:underline">
+      ← {% if is_tamil %}முகப்புக்குத் திரும்பு{% else %}{{ _('Back to home') }}{% endif %}
+    </a>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; background:#F8F3E7; padding:24px;">
+  <table style="max-width:520px; margin:0 auto; background:white; border-radius:12px; padding:24px;">
+    <tr><td>
+      <h2 style="color:#5A2A82;">New Prayer Request</h2>
+      <p><strong>From:</strong> {{ pr.name }}</p>
+      {% if pr.email %}<p><strong>Email:</strong> {{ pr.email }}</p>{% endif %}
+      {% if pr.phone %}<p><strong>Phone:</strong> {{ pr.phone }}</p>{% endif %}
+      <p><strong>Public:</strong> {{ 'Yes' if pr.is_public else 'No' }}</p>
+      <hr style="border:none; border-top:1px solid #eee; margin:16px 0;">
+      <p style="white-space:pre-line; line-height:1.6;">{{ pr.intention }}</p>
+      <hr style="border:none; border-top:1px solid #eee; margin:16px 0;">
+      <p style="font-size:12px; color:#666;">Received {{ pr.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+    </td></tr>
+  </table>
+</body>
+</html>

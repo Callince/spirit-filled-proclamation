@@ -1,0 +1,24 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<section class="max-w-sm mx-auto mt-12">
+  <div class="bg-white rounded-2xl shadow-sm p-8">
+    <h1 class="font-display text-2xl text-brand-purple text-center">Sign in</h1>
+    <form method="POST" class="mt-6 space-y-4">
+      {{ form.hidden_tag() }}
+      <div>
+        <label class="text-sm font-medium">Email</label>
+        {{ form.email(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+      </div>
+      <div>
+        <label class="text-sm font-medium">Password</label>
+        {{ form.password(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+      </div>
+      <label class="flex items-center gap-2 text-sm">
+        {{ form.remember() }} Remember me
+      </label>
+      {{ form.submit(class_='w-full px-4 py-2 bg-brand-purple text-white rounded-full font-medium') }}
+    </form>
+  </div>
+</section>
+{% endblock %}

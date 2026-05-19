@@ -1,0 +1,224 @@
+{% macro slot_icon(slot) -%}
+  {%- if slot == 'morning' -%}
+    <svg class="h-7 w-7 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+  {%- elif slot == 'midday' -%}
+    <svg class="h-7 w-7 text-yellow-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M3.5 3.5l2 2M18.5 18.5l2 2M1 12h3M20 12h3M3.5 20.5l2-2M18.5 5.5l2-2"/></svg>
+  {%- else -%}
+    <svg class="h-7 w-7 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro slot_label(slot) -%}
+  {%- if slot == 'morning' -%}{{ _('Morning Prayer') }}
+  {%- elif slot == 'midday' -%}{{ _('Midday Prayer') }}
+  {%- else -%}{{ _('Night Prayer') }}{%- endif -%}
+{%- endmacro %}
+
+{% macro slot_time(slot, settings) -%}
+  {%- if slot == 'morning' -%}{{ settings.morning_time or '06:00' }}
+  {%- elif slot == 'midday' -%}{{ settings.midday_time or '12:00' }}
+  {%- else -%}{{ settings.night_time or '21:00' }}{%- endif -%}
+{%- endmacro %}
+
+{% macro video_embed(url, title='') %}
+  {% set vid = url|youtube_id %}
+  {% if vid %}
+    <div class="relative aspect-video rounded-xl overflow-hidden bg-black"
+         x-data="{ loaded: false }">
+      <template x-if="!loaded">
+        <button @click="loaded = true" class="absolute inset-0 group">
+          <img src="https://i.ytimg.com/vi/{{ vid }}/hqdefault.jpg"
+               alt="{{ title }}" loading="lazy"
+               class="w-full h-full object-cover">
+          <span class="absolute inset-0 grid place-items-center">
+            <span class="h-14 w-14 rounded-full bg-red-600 grid place-items-center group-hover:scale-110 transition">
+              <svg class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+          </span>
+        </button>
+      </template>
+      <template x-if="loaded">
+        <iframe class="w-full h-full"
+                src="https://www.youtube.com/embed/{{ vid }}?autoplay=1&rel=0"
+                title="{{ title }}" allow="autoplay; encrypted-media; picture-in-picture"
+                allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </template>
+    </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro share_buttons(url, title) %}
+  <div class="flex flex-wrap gap-2 text-xs" x-data="{ copied: false }">
+    <a href="https://wa.me/?text={{ (title + ' — ' + url) | urlencode }}"
+       target="_blank" rel="noopener"
+       class="px-3 py-1.5 bg-green-600 text-white rounded-full">WhatsApp</a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u={{ url|urlencode }}"
+       target="_blank" rel="noopener"
+       class="px-3 py-1.5 bg-blue-700 text-white rounded-full">Facebook</a>
+    <a href="https://twitter.com/intent/tweet?url={{ url|urlencode }}&text={{ title|urlencode }}"
+       target="_blank" rel="noopener"
+       class="px-3 py-1.5 bg-black text-white rounded-full">X</a>
+    <button @click="navigator.clipboard.writeText('{{ url }}'); copied=true; setTimeout(()=>copied=false,1500)"
+            class="px-3 py-1.5 bg-gray-200 text-gray-800 rounded-full">
+      <span x-show="!copied">{{ _('Copy link') }}</span>
+      <span x-show="copied" x-cloak>{{ _('Copied!') }}</span>
+    </button>
+  </div>
+{% endmacro %}
+
+{% macro prayer_card(prayer, slot, settings, lang) %}
+  <article class="tile flex flex-col h-full">
+    {# Liturgical color bar — top edge, season-tinted #}
+    <div class="liturgical-bar" aria-hidden="true"></div>
+    {# Hero image strip — shows time-of-day backdrop #}
+    <div class="image-strip">
+      <img src="{{ url_for('static', filename='img/prayer-' + slot + '.webp') }}"
+           alt="" loading="lazy" decoding="async">
+      <div class="image-strip__fade"></div>
+    </div>
+    <header class="px-5 pt-4 pb-3 flex items-center gap-3 -mt-8 relative z-10">
+      <div class="bg-white rounded-full p-2 shadow-md">
+        {{ slot_icon(slot) }}
+      </div>
+      <div class="flex-1">
+        <h3 class="font-display text-xl text-brand-purple leading-tight">{{ slot_label(slot) }}</h3>
+        <p class="text-xs text-gray-500">{{ slot_time(slot, settings) }}</p>
+      </div>
+    </header>
+
+    {% if prayer %}
+      {% if prayer.youtube_url %}
+        <div class="px-5 pt-5">{{ video_embed(prayer.youtube_url, prayer.title_for(lang)) }}</div>
+      {% endif %}
+
+      <div class="p-5 flex-1 flex flex-col gap-3">
+        <h4 class="font-display text-lg text-brand-charcoal leading-snug">{{ prayer.title_for(lang) }}</h4>
+        {% if prayer.scripture_ref %}
+          <p class="text-xs uppercase tracking-wide text-brand-gold font-semibold">{{ prayer.scripture_ref }}</p>
+        {% endif %}
+        <p class="text-sm text-gray-700 leading-relaxed line-clamp-5">{{ prayer.body_for(lang) }}</p>
+
+        {% if prayer.audio_filename %}
+          <audio controls preload="metadata" class="w-full mt-2">
+            <source src="{{ url_for('static', filename='uploads/audio/' + prayer.audio_filename) }}">
+          </audio>
+        {% endif %}
+
+        <div class="mt-auto pt-3 flex items-center justify-between gap-2">
+          <a href="{{ url_for('public.prayer_detail', date_str=prayer.date.isoformat(), slot=prayer.slot) }}"
+             class="text-sm text-brand-purple font-medium hover:underline">{{ _('Read & pray →') }}</a>
+
+          {# Pray-with-Father WhatsApp deep-link — pre-fills a message + opens WhatsApp #}
+          {% if settings.whatsapp_number or settings.whatsapp_invite_link %}
+            {% set slot_phrase = {
+              'morning': ('I am praying the morning prayer with you today, Father. Please pray for me 🙏', 'நான் இன்று உங்களுடன் காலை ஜெபம் செய்கிறேன், பாதரே. என்னுக்காக ஜெபியுங்கள் 🙏'),
+              'midday':  ('I am praying the midday prayer with you today, Father. Please pray for me 🙏', 'நான் இன்று உங்களுடன் மதிய ஜெபம் செய்கிறேன், பாதரே. என்னுக்காக ஜெபியுங்கள் 🙏'),
+              'night':   ('I am praying the night prayer with you today, Father. Please pray for me 🙏', 'நான் இன்று உங்களுடன் இரவு ஜெபம் செய்கிறேன், பாதரே. என்னுக்காக ஜெபியுங்கள் 🙏'),
+            } %}
+            {% set wa_text = (slot_phrase[slot][1] if lang == 'ta' else slot_phrase[slot][0]) %}
+            {% set wa_url = ('https://wa.me/' ~ settings.whatsapp_number ~ '?text=' ~ wa_text)|urlencode if settings.whatsapp_number else (settings.whatsapp_invite_link ~ '?text=' ~ wa_text)|urlencode %}
+            <a href="https://wa.me/{{ settings.whatsapp_number }}?text={{ wa_text|urlencode }}"
+               target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-green-600 text-white hover:bg-green-700 transition whitespace-nowrap"
+               aria-label="{% if lang == 'ta' %}WhatsApp-இல் பாதருடன் ஜெபியுங்கள்{% else %}{{ _('Pray with Father on WhatsApp') }}{% endif %}">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.6.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.7-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.6-1.5-.9-2-.2-.5-.5-.5-.6-.5h-.6c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.1.4 2 .7 2.6.9.7.2 1.4.2 1.9.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.5-.3zM12 2C6.5 2 2 6.5 2 12c0 1.7.5 3.4 1.3 4.8L2 22l5.3-1.3c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>
+              <span class="hidden sm:inline">{% if lang == 'ta' %}பாதருடன்{% else %}{{ _('Pray with Father') }}{% endif %}</span>
+            </a>
+          {% endif %}
+        </div>
+
+        {{ share_buttons(url_for('public.prayer_detail', date_str=prayer.date.isoformat(), slot=prayer.slot, _external=True), prayer.title_for(lang)) }}
+      </div>
+    {% else %}
+      <div class="p-8 text-center text-gray-500 text-sm flex-1 flex flex-col items-center justify-center gap-2">
+        <p>{{ _('Today\'s reflection will be posted soon.') }}</p>
+        <p class="text-xs">{{ _('Check back at') }} {{ slot_time(slot, settings) }}.</p>
+      </div>
+    {% endif %}
+  </article>
+{% endmacro %}
+
+{% macro liturgical_widget(season, color) %}
+  <div class="bg-white rounded-2xl p-4 flex items-center gap-3 shadow-sm border border-brand-clay relative overflow-hidden">
+    {# left accent stripe in the season's liturgical color #}
+    <span aria-hidden="true" class="absolute left-0 top-0 bottom-0 w-1.5" style="background: {{ color }};"></span>
+    <div class="h-10 w-10 rounded-full grid place-items-center shrink-0 ml-1.5"
+         style="background: {{ color }}; color: white; box-shadow: 0 0 0 3px {{ color }}33;">
+      <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v18M5 12h14"/></svg>
+    </div>
+    <div class="min-w-0 flex-1">
+      <p class="text-xs uppercase tracking-wide text-gray-500">{{ _('Liturgical Season') }}</p>
+      <p class="font-display text-lg text-brand-purple leading-tight">{{ season }}</p>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro readings_card(readings, tamil_reading=None, lang='en') %}
+  {% set is_ta = (lang == 'ta') %}
+  <article class="bg-white rounded-2xl shadow-sm border border-brand-clay p-5 flex flex-col">
+    <header class="flex items-center gap-2 mb-3">
+      <svg class="h-6 w-6 text-brand-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4h7a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2zM22 4h-7a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h8z"/></svg>
+      <h3 class="font-display text-xl text-brand-purple">{{ _('Today\'s Readings') }}</h3>
+    </header>
+
+    {% if is_ta and tamil_reading %}
+      {% if tamil_reading.day_label or tamil_reading.season_label %}
+        <p class="text-sm font-medium text-brand-charcoal mb-3" lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">
+          {{ tamil_reading.day_label }}{% if tamil_reading.season_label %} · {{ tamil_reading.season_label }}{% endif %}
+        </p>
+      {% endif %}
+      {% if tamil_reading.first_reading %}
+        <p class="text-xs uppercase tracking-wide text-gray-500">{{ _('First Reading') }}</p>
+        <p class="text-sm text-brand-charcoal italic mb-3 line-clamp-3" lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">{{ tamil_reading.first_reading | truncate(220) }}</p>
+      {% endif %}
+      {% if tamil_reading.gospel %}
+        <p class="text-xs uppercase tracking-wide text-gray-500">{{ _('Gospel') }}</p>
+        <p class="text-sm text-brand-charcoal italic line-clamp-2" lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">{{ tamil_reading.gospel | truncate(140) }}</p>
+      {% endif %}
+      <a href="{{ url_for('public.readings') }}"
+         class="mt-auto pt-3 inline-block text-sm text-brand-purple font-medium hover:underline">
+        {{ _('Read full Mass readings →') }}
+      </a>
+
+    {% elif readings.available %}
+      {% if readings.day %}<p class="text-sm font-medium text-brand-charcoal mb-1">{{ readings.day }}</p>{% endif %}
+      {% if readings.first_reading_ref %}
+        <p class="text-xs uppercase tracking-wide text-gray-500">{{ _('First Reading') }}</p>
+        <p class="text-sm font-medium mb-2">{{ readings.first_reading_ref }}</p>
+      {% endif %}
+      {% if readings.first_reading_excerpt %}
+        <p class="text-sm text-gray-700 italic mb-3">"{{ readings.first_reading_excerpt }}"</p>
+      {% endif %}
+      {% if readings.gospel_ref %}
+        <div class="mt-1 rounded-xl bg-brand-gold-soft/40 border border-brand-gold/20 p-3">
+          <p class="text-xs uppercase tracking-wide text-brand-gold font-semibold flex items-center gap-1.5">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 6v6c0 5 3.5 9.5 8 10 4.5-.5 8-5 8-10V6l-8-4z"/></svg>
+            {{ _('Today\'s Gospel') }}
+          </p>
+          <p class="text-sm font-medium text-brand-purple mt-1">{{ readings.gospel_ref }}</p>
+          {% if readings.gospel_excerpt %}
+            <p class="text-sm text-gray-700 italic leading-relaxed mt-2 line-clamp-4">"{{ readings.gospel_excerpt }}"</p>
+          {% endif %}
+        </div>
+      {% endif %}
+      <a href="{{ url_for('public.readings') }}"
+         class="mt-auto pt-3 inline-block text-sm text-brand-purple font-medium hover:underline">
+        {{ _('Read full Mass readings →') }}
+      </a>
+    {% else %}
+      <p class="text-sm text-gray-500">{{ _('Readings will appear here each morning.') }}</p>
+    {% endif %}
+  </article>
+{% endmacro %}
+
+{% macro turnstile_widget() %}
+  {% if turnstile_site_key %}
+    <div class="cf-turnstile my-3" data-sitekey="{{ turnstile_site_key }}"
+         data-callback="onTurnstileSuccess"></div>
+    <script>
+      function onTurnstileSuccess(token) {
+        document.querySelectorAll('input[name="cf_turnstile_response"]').forEach(el => el.value = token);
+      }
+    </script>
+  {% endif %}
+{% endmacro %}

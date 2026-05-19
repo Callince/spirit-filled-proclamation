@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: Georgia, serif; background:#F8F3E7; margin:0; padding:30px;">
+  <table style="max-width:520px; margin:0 auto; background:white; border-radius:16px; padding:32px; text-align:center;">
+    <tr><td>
+      <h1 style="color:#5A2A82;">
+        {% if lang == 'ta' %}உங்கள் சந்தாவை உறுதிப்படுத்துங்கள்{% else %}Confirm your subscription{% endif %}
+      </h1>
+      <p style="color:#1F1B2E; line-height:1.6; margin-top:16px;">
+        {% if lang == 'ta' %}
+          தினசரி ஜெப மின்னஞ்சலை பெற கீழே கிளிக் செய்யவும்.
+        {% else %}
+          Click below to confirm and start receiving daily prayer reflections.
+        {% endif %}
+      </p>
+      <p style="margin-top:24px;">
+        <a href="{{ confirm_url }}"
+           style="display:inline-block; padding:12px 28px; background:#5A2A82; color:white; border-radius:999px; text-decoration:none;">
+          {% if lang == 'ta' %}உறுதிப்படுத்து{% else %}Confirm subscription{% endif %}
+        </a>
+      </p>
+      <p style="font-size:12px; color:#999; margin-top:24px;">
+        {% if lang == 'ta' %}இந்த மின்னஞ்சல் உங்களுக்கானதல்ல எனில் தயவுசெய்து புறக்கணிக்கவும்.{% else %}If you didn't subscribe, please ignore this email.{% endif %}
+      </p>
+    </td></tr>
+  </table>
+</body>
+</html>

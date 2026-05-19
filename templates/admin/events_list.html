@@ -1,0 +1,31 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="font-display text-3xl text-brand-purple">Events</h1>
+  <a href="{{ url_for('admin.event_edit') }}" class="px-4 py-2 bg-brand-purple text-white rounded-full">+ New Event</a>
+</div>
+<div class="bg-white rounded-2xl border overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-gray-50 text-left">
+      <tr><th class="px-4 py-3">Title</th><th class="px-4 py-3">Starts</th><th class="px-4 py-3">Location</th><th class="px-4 py-3"></th></tr>
+    </thead>
+    <tbody>
+      {% for e in items %}
+        <tr class="border-t">
+          <td class="px-4 py-3"><a href="{{ url_for('admin.event_edit', item_id=e.id) }}" class="text-brand-purple hover:underline">{{ e.title_en }}</a></td>
+          <td class="px-4 py-3 text-gray-500">{{ e.starts_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="px-4 py-3 text-gray-500">{{ e.location or '—' }}</td>
+          <td class="px-4 py-3 text-right">
+            <form method="POST" action="{{ url_for('admin.event_delete', item_id=e.id) }}" class="inline" onsubmit="return confirm('Delete?');">
+              <button class="text-red-600 text-xs">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td class="px-4 py-8 text-center text-gray-500" colspan="4">No events yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

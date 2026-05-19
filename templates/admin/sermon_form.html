@@ -1,0 +1,48 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}{{ 'Edit' if item else 'New' }} Sermon{% endblock %}
+{% block content %}
+<h1 class="font-display text-3xl text-brand-purple mb-6">{{ 'Edit' if item else 'New' }} Sermon</h1>
+<form method="POST" class="bg-white rounded-2xl border p-6 max-w-3xl space-y-4">
+  {{ form.hidden_tag() }}
+  <div>
+    <label class="text-sm font-medium">Title (English)</label>
+    {{ form.title_en(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+  </div>
+  <div>
+    <label class="text-sm font-medium">Title (Tamil)</label>
+    {{ form.title_ta(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+  </div>
+  <div>
+    <label class="text-sm font-medium">YouTube URL</label>
+    {{ form.youtube_url(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+  </div>
+  <div>
+    <label class="text-sm font-medium">Description (English)</label>
+    {{ form.description_en(class_='mt-1 w-full border rounded-lg px-3 py-2 min-h-[100px]') }}
+  </div>
+  <div>
+    <label class="text-sm font-medium">Description (Tamil)</label>
+    {{ form.description_ta(class_='mt-1 w-full border rounded-lg px-3 py-2 min-h-[100px]') }}
+  </div>
+  <div>
+    <label class="text-sm font-medium">Published at</label>
+    {{ form.published_at(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+  </div>
+
+  <label class="flex items-start gap-3 rounded-xl border border-brand-clay bg-brand-ivory p-4 cursor-pointer">
+    {{ form.is_sermon(class_='mt-1 h-4 w-4') }}
+    <span>
+      <span class="text-sm font-medium text-brand-purple">{{ form.is_sermon.label.text }}</span>
+      <span class="block text-xs text-gray-500 mt-0.5">
+        Tick this for actual preaching / homilies. Leave unticked for songs, worship clips,
+        Masses and event recordings — those show under the "Videos" tab instead.
+        Shorts (≤ 3 min) are detected automatically and always stay under "Shorts".
+      </span>
+    </span>
+  </label>
+
+  <div class="flex justify-end pt-4 border-t">
+    {{ form.submit(class_='px-6 py-2 bg-brand-purple text-white rounded-full font-medium') }}
+  </div>
+</form>
+{% endblock %}

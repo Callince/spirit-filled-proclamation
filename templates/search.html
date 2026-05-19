@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import slot_label %}
+{% block title %}{{ _('Search') }}: {{ q }} — {{ settings.site_title }}{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 py-12">
+  <div class="page-hero page-hero--center">
+    <img class="page-hero__img" src="{{ url_for('static', filename='img/search.webp') }}" alt="" loading="eager">
+    <div class="page-hero__overlay"></div>
+    <div class="page-hero__content">
+      <h1 class="page-hero__title">{{ _('Search') }}</h1>
+      <p class="page-hero__subtitle">{{ _('Find prayers, sermons and reflections.') }}</p>
+    </div>
+  </div>
+  <header class="mb-8">
+    <form action="{{ url_for('public.search') }}" method="get">
+      <input type="search" name="q" value="{{ q }}" autofocus
+             placeholder="{{ _('Find prayers and sermons…') }}"
+             class="w-full border rounded-full px-5 py-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-purple/30">
+    </form>
+  </header>
+
+  {% if not q %}
+    <div class="bg-white rounded-2xl border border-brand-clay p-8 text-center">
+      <svg class="h-14 w-14 mx-auto text-brand-purple/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <p class="text-gray-600 mt-4">{{ _('Try searching for topics like:') }}</p>
+      <div class="flex flex-wrap justify-center gap-2 mt-4">
+        {% for term in [_('healing'), _('hope'), _('faith'), _('Holy Spirit'), _('peace'), _('forgiveness')] %}
+          <a href="{{ url_for('public.search', q=term) }}" class="px-3 py-1 rounded-full bg-brand-ivory text-brand-purple text-sm border border-brand-purple/15 hover:bg-brand-purple hover:text-white transition">{{ term }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if q %}
+    {% set total = (results.prayers|length) + (results.sermons|length) %}
+    <p class="text-sm text-gray-500 mb-6">{{ total }} {{ _('result(s) for') }} <strong>"{{ q }}"</strong></p>
+
+    {% if results.prayers %}
+      <h2 class="font-display text-xl text-brand-purple mb-3">{{ _('Prayers') }}</h2>
+      <div class="space-y-3">
+        {% for p in results.prayers %}
+          <a href="{{ url_for('public.prayer_detail', date_str=p.date.isoformat(), slot=p.slot) }}"
+             class="block bg-white rounded-xl p-4 border border-brand-clay hover:shadow">
+            <p class="text-xs text-brand-gold uppercase">{{ p.date | nice_date }} · {{ slot_label(p.slot) }}</p>
+            <h3 class="font-display text-lg text-brand-purple">{{ p.title_for(lang) }}</h3>
+            <p class="text-sm text-gray-700 mt-1">{{ snippet(p.body_for(lang), q) }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if results.sermons %}
+      <h2 class="font-display text-xl text-brand-purple mt-8 mb-3">{{ _('Sermons') }}</h2>
+      <div class="space-y-3">
+        {% for s in results.sermons %}
+          <a href="{{ s.youtube_url }}" target="_blank" rel="noopener"
+             class="block bg-white rounded-xl p-4 border border-brand-clay hover:shadow">
+            <h3 class="font-display text-lg text-brand-purple">{{ s.title_for(lang) }}</h3>
+            {% if s.description_for(lang) %}<p class="text-sm text-gray-700 mt-1">{{ snippet(s.description_for(lang), q) }}</p>{% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if total == 0 %}
+      <div class="text-center py-12">
+        <svg class="h-14 w-14 mx-auto text-brand-purple/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+        <p class="text-gray-500 mt-4">{{ _('No matches. Try different words.') }}</p>
+      </div>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import video_embed, share_buttons, slot_icon, slot_label %}
+{% block title %}{{ prayer.title_for(lang) }} — {{ settings.site_title }}{% endblock %}
+{% block description %}{{ prayer.body_for(lang) | truncate(160) }}{% endblock %}
+
+{% block head_extra %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": {{ prayer.title_for(lang) | tojson }},
+    "description": {{ (prayer.body_for(lang) | truncate(240)) | tojson }},
+    "datePublished": {{ prayer.date.isoformat() | tojson }},
+    "inLanguage": {{ lang | tojson }},
+    "articleSection": {{ slot_label(prayer.slot) | tojson }},
+    {% if prayer.scripture_ref %}"citation": {{ prayer.scripture_ref | tojson }},{% endif %}
+    "author": {
+      "@type": "Person",
+      "name": {{ (settings.priest_name or 'Father') | tojson }}
+    },
+    "publisher": { "@id": "{{ request.url_root }}#organization" },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "{{ request.url_root.rstrip('/') }}{{ request.path }}"
+    }
+  }
+  </script>
+{% endblock %}
+
+{% block content %}
+<article class="max-w-3xl mx-auto px-4 py-12">
+  <p class="text-sm text-brand-gold uppercase tracking-widest text-center">{{ prayer.date | nice_date }} · {{ slot_label(prayer.slot) }}</p>
+  <h1 class="font-display text-3xl md:text-5xl text-brand-purple text-center mt-3 leading-tight">
+    {{ prayer.title_for(lang) }}
+  </h1>
+  {% if prayer.scripture_ref %}
+    <p class="text-center text-brand-charcoal mt-3 italic">{{ prayer.scripture_ref }}</p>
+  {% endif %}
+
+  {% if prayer.youtube_url %}
+    <div class="mt-8 rounded-2xl overflow-hidden shadow-lg">
+      {{ video_embed(prayer.youtube_url, prayer.title_for(lang)) }}
+    </div>
+  {% endif %}
+
+  {% if prayer.audio_filename %}
+    <div class="mt-6 bg-white rounded-2xl p-4 border border-brand-clay">
+      <p class="text-xs uppercase tracking-wide text-brand-gold mb-2">🎧 {{ _('Listen') }}</p>
+      <audio controls preload="metadata" class="w-full">
+        <source src="{{ url_for('static', filename='uploads/audio/' + prayer.audio_filename) }}">
+      </audio>
+    </div>
+  {% endif %}
+
+  <div class="prose prose-lg mt-8 mx-auto text-gray-800 leading-relaxed whitespace-pre-line">
+    {{ prayer.body_for(lang) }}
+  </div>
+
+  <div class="mt-10 pt-6 border-t border-brand-clay">
+    <p class="text-sm text-gray-600 mb-3">{{ _('Share with someone who needs prayer today:') }}</p>
+    {{ share_buttons(request.url, prayer.title_for(lang)) }}
+  </div>
+
+  {% if other_slots %}
+  <div class="mt-12">
+    <h3 class="font-display text-xl text-brand-purple mb-4">{{ _('Other prayers from today') }}</h3>
+    <div class="grid sm:grid-cols-2 gap-3">
+      {% for o in other_slots %}
+        <a href="{{ url_for('public.prayer_detail', date_str=o.date.isoformat(), slot=o.slot) }}"
+           class="bg-white border border-brand-clay rounded-xl p-4 flex gap-3 hover:shadow">
+          {{ slot_icon(o.slot) }}
+          <div>
+            <p class="text-xs text-brand-gold uppercase">{{ slot_label(o.slot) }}</p>
+            <p class="font-display text-brand-purple">{{ o.title_for(lang) }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="mt-12 text-center">
+    <a href="{{ url_for('public.prayer_request') }}" class="px-6 py-3 bg-brand-purple text-white rounded-full">{{ _('Send your intention') }}</a>
+  </div>
+</article>
+{% endblock %}

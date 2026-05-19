@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}500 — {{ settings.site_title }}{% endblock %}
+{% block content %}
+<section class="max-w-md mx-auto px-4 py-24 text-center">
+  <p class="font-display text-7xl text-brand-purple">500</p>
+  <h1 class="font-display text-2xl text-brand-charcoal mt-4">{{ _('Something went wrong') }}</h1>
+  <p class="text-gray-600 mt-3">{{ _('Please try again in a moment. We have been notified.') }}</p>
+  <a href="{{ url_for('public.index') }}" class="inline-block mt-6 px-6 py-3 bg-brand-purple text-white rounded-full">{{ _('Return home') }}</a>
+</section>
+{% endblock %}

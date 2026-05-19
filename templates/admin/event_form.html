@@ -1,0 +1,47 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}{{ 'Edit' if item else 'New' }} Event{% endblock %}
+{% block content %}
+<h1 class="font-display text-3xl text-brand-purple mb-6">{{ 'Edit' if item else 'New' }} Event</h1>
+<form method="POST" class="bg-white rounded-2xl border p-6 max-w-3xl space-y-4">
+  {{ form.hidden_tag() }}
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div>
+      <label class="text-sm font-medium">Title (English)</label>
+      {{ form.title_en(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+    </div>
+    <div>
+      <label class="text-sm font-medium">Title (Tamil)</label>
+      {{ form.title_ta(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+    </div>
+  </div>
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div>
+      <label class="text-sm font-medium">Starts at</label>
+      {{ form.starts_at(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+    </div>
+    <div>
+      <label class="text-sm font-medium">Ends at</label>
+      {{ form.ends_at(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+    </div>
+  </div>
+  <div>
+    <label class="text-sm font-medium">Location</label>
+    {{ form.location(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+  </div>
+  <div>
+    <label class="text-sm font-medium">Description (English)</label>
+    {{ form.description_en(class_='mt-1 w-full border rounded-lg px-3 py-2 min-h-[100px]') }}
+  </div>
+  <div>
+    <label class="text-sm font-medium">Description (Tamil)</label>
+    {{ form.description_ta(class_='mt-1 w-full border rounded-lg px-3 py-2 min-h-[100px]') }}
+  </div>
+  <div>
+    <label class="text-sm font-medium">Sign-up / info link</label>
+    {{ form.link(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+  </div>
+  <div class="flex justify-end pt-4 border-t">
+    {{ form.submit(class_='px-6 py-2 bg-brand-purple text-white rounded-full font-medium') }}
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}{{ 'Edit' if prayer else 'New' }} Prayer{% endblock %}
+
+{% block content %}
+<h1 class="font-display text-3xl text-brand-purple mb-6">{{ 'Edit' if prayer else 'Post' }} Daily Prayer</h1>
+
+<form method="POST" enctype="multipart/form-data" class="bg-white rounded-2xl border p-6 max-w-3xl space-y-4">
+  {{ form.hidden_tag() }}
+
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div>
+      <label class="text-sm font-medium">Date</label>
+      {{ form.date(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+    </div>
+    <div>
+      <label class="text-sm font-medium">Slot</label>
+      {{ form.slot(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+    </div>
+  </div>
+
+  <div>
+    <label class="text-sm font-medium">Title (English)</label>
+    {{ form.title_en(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+    {% for e in form.title_en.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+  </div>
+  <div>
+    <label class="text-sm font-medium">Title (Tamil)</label>
+    {{ form.title_ta(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+  </div>
+
+  <div>
+    <label class="text-sm font-medium">Scripture reference</label>
+    {{ form.scripture_ref(class_='mt-1 w-full border rounded-lg px-3 py-2', placeholder='e.g. John 14:27') }}
+  </div>
+
+  <div>
+    <label class="text-sm font-medium">Reflection (English)</label>
+    {{ form.body_en(class_='mt-1 w-full border rounded-lg px-3 py-2 min-h-[180px]') }}
+    {% for e in form.body_en.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+  </div>
+  <div>
+    <label class="text-sm font-medium">Reflection (Tamil)</label>
+    {{ form.body_ta(class_='mt-1 w-full border rounded-lg px-3 py-2 min-h-[140px]') }}
+  </div>
+
+  <div>
+    <label class="text-sm font-medium">YouTube URL (live or recorded)</label>
+    {{ form.youtube_url(class_='mt-1 w-full border rounded-lg px-3 py-2', placeholder='https://youtu.be/…') }}
+  </div>
+  <div>
+    <label class="text-sm font-medium">Audio file (mp3 / m4a)</label>
+    {{ form.audio(class_='mt-1 w-full') }}
+    {% if prayer and prayer.audio_filename %}
+      <p class="text-xs text-gray-500 mt-1">Current: {{ prayer.audio_filename }}</p>
+    {% endif %}
+  </div>
+
+  <div class="flex items-center justify-between pt-4 border-t">
+    <a href="{{ url_for('admin.dashboard') }}" class="text-gray-500 text-sm">← Cancel</a>
+    {{ form.submit(class_='px-6 py-2 bg-brand-purple text-white rounded-full font-medium') }}
+  </div>
+
+  <p class="text-xs text-gray-500">Saving will dispatch the email newsletter to all confirmed subscribers and trigger a push notification at the next prayer time.</p>
+</form>
+
+{% if prayer %}
+  <form method="POST" action="{{ url_for('admin.prayer_delete', prayer_id=prayer.id) }}"
+        class="mt-4 max-w-3xl text-right"
+        onsubmit="return confirm('Delete this prayer permanently?');">
+    <button class="text-sm text-red-600 hover:underline">Delete prayer</button>
+  </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: Arial, sans-serif; background:#F8F3E7; padding:24px;">
+  <table style="max-width:520px; margin:0 auto; background:white; border-radius:12px; padding:24px;">
+    <tr><td>
+      <h2 style="color:#5A2A82;">New Contact Message</h2>
+      <p><strong>From:</strong> {{ cm.name }} &lt;{{ cm.email }}&gt;</p>
+      {% if cm.subject %}<p><strong>Subject:</strong> {{ cm.subject }}</p>{% endif %}
+      <hr style="border:none; border-top:1px solid #eee; margin:16px 0;">
+      <p style="white-space:pre-line; line-height:1.6;">{{ cm.message }}</p>
+      <hr style="border:none; border-top:1px solid #eee; margin:16px 0;">
+      <p style="font-size:12px; color:#666;">Received {{ cm.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+    </td></tr>
+  </table>
+</body>
+</html>

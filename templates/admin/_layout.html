@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin{% endblock %} — {{ settings.site_title }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { brand: { purple:'#5A2A82', gold:'#C9A227', ivory:'#F8F3E7', charcoal:'#1F1B2E' } }, fontFamily: { display:['"Cormorant Garamond"','serif'], body:['Inter','sans-serif'] } } } }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="font-body bg-gray-50">
+
+<header class="bg-brand-purple text-white">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+    <a href="{{ url_for('admin.dashboard') }}" class="font-display text-xl">⛪ {{ settings.site_title }} · Admin</a>
+    <nav class="flex gap-4 text-sm items-center">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('admin.dashboard') }}" class="hover:underline">Dashboard</a>
+        <a href="{{ url_for('admin.sermons_list') }}" class="hover:underline">Sermons</a>
+        <a href="{{ url_for('admin.events_list') }}" class="hover:underline">Events</a>
+        <a href="{{ url_for('admin.testimonies_list') }}" class="hover:underline">Testimonies</a>
+        <a href="{{ url_for('admin.requests_inbox') }}" class="hover:underline">Requests</a>
+        <a href="{{ url_for('admin.messages_inbox') }}" class="hover:underline">Messages</a>
+        {% if current_user.is_owner %}
+          <a href="{{ url_for('admin.users') }}" class="hover:underline">Users</a>
+          <a href="{{ url_for('admin.settings') }}" class="hover:underline">Settings</a>
+        {% endif %}
+        <a href="{{ url_for('admin.logout') }}" class="text-brand-gold hover:underline">Logout</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="max-w-6xl mx-auto px-4 mt-4 space-y-2">
+      {% for cat, msg in messages %}
+        <div class="rounded-lg px-4 py-3 text-sm
+          {% if cat == 'error' %}bg-red-50 text-red-800 border border-red-200
+          {% elif cat == 'success' %}bg-green-50 text-green-800 border border-green-200
+          {% else %}bg-amber-50 text-amber-800 border border-amber-200{% endif %}">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<main class="max-w-6xl mx-auto px-4 py-8">
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

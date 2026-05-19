@@ -1,0 +1,771 @@
+# Tamil translations for Spirit-Filled Proclamation.
+# Copyright (C) 2026
+# This file is distributed under the same license as the project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Spirit-Filled Proclamation 1.0\n"
+"Report-Msgid-Bugs-To: digital@fourdm.com\n"
+"POT-Creation-Date: 2026-05-09 10:43+0530\n"
+"PO-Revision-Date: 2026-05-09 00:08+0530\n"
+"Last-Translator: \n"
+"Language: ta\n"
+"Language-Team: ta\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: templates/_macros.html:12
+msgid "Morning Prayer"
+msgstr "காலை ஜெபம்"
+
+#: templates/_macros.html:13
+msgid "Midday Prayer"
+msgstr "மதிய ஜெபம்"
+
+#: templates/_macros.html:14
+msgid "Night Prayer"
+msgstr "இரவு ஜெபம்"
+
+#: templates/_macros.html:63
+msgid "Copy link"
+msgstr "இணைப்பை நகலெடு"
+
+#: templates/_macros.html:64
+msgid "Copied!"
+msgstr "நகலெடுக்கப்பட்டது!"
+
+#: templates/_macros.html:99
+msgid "Read & pray →"
+msgstr "வாசித்து ஜெபியுங்கள் →"
+
+#: templates/_macros.html:106
+msgid "Today's reflection will be posted soon."
+msgstr "இன்றைய தியானம் விரைவில் வெளியிடப்படும்."
+
+#: templates/_macros.html:107
+msgid "Check back at"
+msgstr "மீண்டும் வாருங்கள்"
+
+#: templates/_macros.html:120
+msgid "Liturgical Season"
+msgstr "வழிபாட்டுக் காலம்"
+
+#: templates/_macros.html:130 templates/readings.html:2
+msgid "Today's Readings"
+msgstr "இன்றைய வாசகங்கள்"
+
+#: templates/_macros.html:136 templates/readings.html:65
+msgid "First Reading"
+msgstr "முதல் வாசகம்"
+
+#: templates/_macros.html:143 templates/readings.html:128
+msgid "Gospel"
+msgstr "நற்செய்தி"
+
+#: templates/_macros.html:148
+msgid "Read full Mass readings →"
+msgstr "முழு திருப்பலி வாசகங்களை வாசிக்க →"
+
+#: templates/_macros.html:151
+msgid "Readings will appear here each morning."
+msgstr "வாசகங்கள் ஒவ்வொரு காலையும் இங்கே தோன்றும்."
+
+#: templates/about.html:2 templates/base.html:122
+msgid "About"
+msgstr "பற்றி"
+
+#: templates/about.html:11
+msgid "Founder & Preacher"
+msgstr "ஸ்தாபகர் & பிரசங்கி"
+
+#: templates/about.html:21
+msgid "Daily Prayer"
+msgstr "தினசரி ஜெபம்"
+
+#: templates/about.html:22
+msgid "Three times a day, lifting up the Body of Christ."
+msgstr "ஒரு நாளில் மூன்று முறை, கிறிஸ்துவின் சரீரத்தை உயர்த்துதல்."
+
+#: templates/about.html:26
+msgid "The Word"
+msgstr "வார்த்தை"
+
+#: templates/about.html:27
+msgid "Spirit-led reflection rooted in Scripture."
+msgstr "வேதத்தில் வேரூன்றிய ஆவியின் தியானம்."
+
+#: templates/about.html:31 templates/devotions.html:221
+msgid "Holy Spirit"
+msgstr "பரிசுத்த ஆவியானவர்"
+
+#: templates/about.html:32
+msgid "Healing, encouragement and renewal in Christ."
+msgstr "கிறிஸ்துவில் சுகமளிப்பு, ஊக்கம் மற்றும் புதுப்பித்தல்."
+
+#: templates/about.html:37
+msgid "Get in touch"
+msgstr "தொடர்பு கொள்ள"
+
+#: templates/base.html:64
+msgid "Join Father now"
+msgstr "இப்போது அருட்தந்தையுடன் சேருங்கள்"
+
+#: templates/base.html:81 templates/base.html:114
+msgid "Home"
+msgstr "முகப்பு"
+
+#: templates/base.html:82 templates/base.html:115
+msgid "Bible"
+msgstr "திருவிவிலியம்"
+#: templates/base.html:83 templates/base.html:116 templates/search.html:21
+msgid "Prayers"
+msgstr "ஜெபங்கள்"
+
+#: templates/base.html:84 templates/base.html:117
+msgid "Saints"
+msgstr "புனிதர்கள்"
+#: templates/base.html:85 templates/base.html:118 templates/search.html:35
+#: templates/sermons.html:2 templates/sermons.html:7
+msgid "Sermons"
+msgstr "பிரசங்கங்கள்"
+
+#: templates/base.html:86 templates/base.html:119 templates/devotions.html:2
+#: templates/devotions.html:10
+msgid "Devotions"
+msgstr "பக்தி முயற்சிகள்"
+
+#: templates/base.html:87 templates/base.html:120 templates/events.html:2
+msgid "Events"
+msgstr "நிகழ்வுகள்"
+
+#: templates/base.html:92 templates/base.html:126
+msgid "Search prayers…"
+msgstr "ஜெபங்களைத் தேடுங்கள்…"
+
+#: templates/base.html:121 templates/testimonies.html:3
+msgid "Testimonies"
+msgstr "சாட்சிகள்"
+
+#: templates/base.html:123 templates/contact.html:3 templates/donate.html:40
+msgid "Contact"
+msgstr "தொடர்பு"
+
+#: templates/base.html:124
+msgid "Donate"
+msgstr "காணிக்கை"
+
+#: templates/base.html:168
+msgid "Subscribe"
+msgstr "சந்தா செய்யுங்கள்"
+
+#: templates/base.html:169
+msgid "Get today's prayer in your inbox."
+msgstr "இன்றைய ஜெபத்தை உங்கள் மின்னஞ்சலில் பெறுங்கள்."
+
+#: templates/base.html:172
+msgid "Sign up"
+msgstr "பதிவு செய்யுங்கள்"
+
+#: templates/base.html:177
+msgid "Connect"
+msgstr "இணையுங்கள்"
+
+#: templates/base.html:200
+msgid "Admin"
+msgstr "நிர்வாகி"
+
+#: templates/base.html:213
+msgid "Pray"
+msgstr "ஜெபி"
+
+#: templates/base.html:221
+msgid "Get prayer reminders?"
+msgstr "ஜெப நினைவூட்டல்களைப் பெற விரும்புகிறீர்களா?"
+
+#: templates/base.html:222
+msgid "We'll gently remind you at morning, midday, and night prayer times."
+msgstr "காலை, மதியம், இரவு ஜெப வேளைகளில் மென்மையாக நினைவூட்டுவோம்."
+
+#: templates/base.html:224
+msgid "Yes, remind me"
+msgstr "ஆம், நினைவூட்டுங்கள்"
+
+#: templates/base.html:225
+msgid "Not now"
+msgstr "இப்போது வேண்டாம்"
+
+#: templates/bible_book.html:9 templates/bible_chapter.html:10
+#: templates/bible_index.html:3 templates/bible_index.html:9
+msgid "Holy Bible"
+msgstr "திருவிவிலியம்"
+#: templates/bible_book.html:18 templates/bible_index.html:19
+msgid "Old Testament"
+msgstr "பழைய ஏற்பாடு"
+#: templates/bible_book.html:20 templates/bible_index.html:38
+msgid "New Testament"
+msgstr "புதிய ஏற்பாடு"
+#: templates/bible_chapter.html:15 templates/bible_chapter.html:20
+#: templates/bible_chapter.html:69 templates/bible_chapter.html:81
+msgid "Chapter"
+msgstr "அதிகாரம்"
+#: templates/bible_chapter.html:58
+msgid "This chapter could not be loaded. Please try again shortly."
+msgstr "இந்த அதிகாரத்தை ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்."
+"இன்றைய வாசகங்களை ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் "
+"பாருங்கள்."
+
+#: templates/bible_chapter.html:75
+msgid "All chapters"
+msgstr "அனைத்து அதிகாரங்கள்"
+#: templates/bible_index.html:12
+msgid "Read all 73 books of the Catholic Bible."
+msgstr "கத்தோலிக்க பைபிளின் 73 புத்தகங்களையும் வாசியுங்கள்."
+#: templates/contact.html:8
+msgid "Get in Touch"
+msgstr "எங்களைத் தொடர்பு கொள்ளுங்கள்"
+
+#: templates/contact.html:9
+msgid "Reach out for spiritual guidance, retreats, or to invite Father."
+msgstr "ஆன்மீக வழிகாட்டுதல், தியான பயிற்சி, அல்லது அருட்தந்தையை அழைக்க தொடர்பு கொள்ளுங்கள்."
+
+#: templates/contact.html:16
+msgid "Email"
+msgstr "மின்னஞ்சல்"
+
+#: templates/contact.html:22
+msgid "Phone"
+msgstr "தொலைபேசி"
+
+#: templates/contact.html:28
+msgid "Address"
+msgstr "முகவரி"
+
+#: templates/devotions.html:13
+msgid "Pray the timeless prayers of the Church."
+msgstr "திருச்சபையின் நித்திய ஜெபங்களை ஜெபியுங்கள்."
+
+#: templates/devotions.html:21
+msgid "Holy Rosary"
+msgstr "பரிசுத்த செபமாலை"
+
+#: templates/devotions.html:21 templates/devotions.html:219
+msgid "Divine Mercy"
+msgstr "திவ்விய இரக்கம்"
+
+#: templates/devotions.html:21
+msgid "Novenas"
+msgstr "ஒன்பதுநாள் ஜெபம்"
+
+#: templates/devotions.html:21
+msgid "Angelus"
+msgstr "சர்வேசுர செபம்"
+
+#: templates/devotions.html:113
+msgid "The Holy Rosary"
+msgstr "பரிசுத்த செபமாலை"
+
+#: templates/devotions.html:114
+msgid ""
+"A Scripture-rooted meditation on the life of Christ through Mary. Pray "
+"one set of mysteries each day."
+msgstr "கிறிஸ்துவின் வாழ்க்கையை மரியாள் வழியாக தியானிக்கும் வேதத்தில் வேரூன்றிய தியானம். ஒவ்வொரு நாளும் ஒரு தொகுதி மறை உண்மைகளை ஜெபியுங்கள்."
+
+#: templates/devotions.html:118
+msgid "Joyful Mysteries"
+msgstr "ஆனந்த மறைபொருட்கள்"
+
+#: templates/devotions.html:119
+msgid "Sorrowful Mysteries"
+msgstr "துக்க மறைபொருட்கள்"
+
+#: templates/devotions.html:120
+msgid "Glorious Mysteries"
+msgstr "மகிமை மறைபொருட்கள்"
+
+#: templates/devotions.html:121
+msgid "Luminous Mysteries"
+msgstr "ஒளி மறைபொருட்கள்"
+
+#: templates/devotions.html:130
+msgid "How to pray"
+msgstr "எவ்வாறு ஜெபிப்பது"
+
+#: templates/devotions.html:132
+msgid "Make the Sign of the Cross."
+msgstr "சிலுவை அடையாளம் செய்யுங்கள்."
+
+#: templates/devotions.html:133
+msgid "On the crucifix, pray the Apostles' Creed."
+msgstr "சிலுவையில், திருத்தூதர்களின் விசுவாச அறிக்கையை ஜெபியுங்கள்."
+
+#: templates/devotions.html:134
+msgid "On the first bead, pray the Our Father."
+msgstr "முதல் மணியில், எங்கள் பிதாவே ஜெபத்தை ஜெபியுங்கள்."
+
+#: templates/devotions.html:135
+msgid "On the next three beads, pray three Hail Marys."
+msgstr "அடுத்த மூன்று மணிகளில், மூன்று அருள்நிறை மரியேதையை ஜெபியுங்கள்."
+
+#: templates/devotions.html:136
+msgid "Pray the Glory Be."
+msgstr "பிதாவுக்கு மகிமை ஜெபத்தை ஜெபியுங்கள்."
+
+#: templates/devotions.html:137
+msgid "Announce the first mystery; pray Our Father, ten Hail Marys, Glory Be."
+msgstr "முதல் மறை உண்மையை அறிவியுங்கள்; ஒரு பரலோக மந்திரம், பத்து அருள் நிறைந்த மரியே, ஒரு திரித்துவத் துதி."
+
+#: templates/devotions.html:138
+msgid "Repeat for the remaining four mysteries."
+msgstr "மீதமுள்ள நான்கு மறைபொருட்களுக்கும் இதையே மீண்டும் செய்யுங்கள்."
+
+#: templates/devotions.html:139
+msgid "Conclude with the Hail, Holy Queen."
+msgstr "“வாழி பரிசுத்த இராக்கினியே” ஜெபத்துடன் முடிக்கவும்."
+
+#: templates/devotions.html:180
+msgid "Chaplet of Divine Mercy"
+msgstr "திவ்விய இரக்கம் ஜெபமாலை"
+
+#: templates/devotions.html:181
+msgid "Prayed on rosary beads, especially at 3pm — the Hour of Mercy."
+msgstr "செபமாலை மணிகளில் ஜெபிக்கப்படுகிறது, குறிப்பாக மதியம் 3 மணிக்கு — இரக்கத்தின் வேளையில்."
+
+#: templates/devotions.html:183
+msgid "Begin with Our Father, Hail Mary and the Apostles' Creed."
+msgstr "பரலோக மந்திரம், அருள் நிறைந்த மரியே மற்றும் விசுவாச அறிக்கையுடன் தொடங்கவும்."
+
+#: templates/devotions.html:184
+msgid ""
+"On each \"Our Father\" bead pray: \"Eternal Father, I offer You the Body "
+"and Blood, Soul and Divinity of Your dearly beloved Son, Our Lord Jesus "
+"Christ, in atonement for our sins and those of the whole world.\""
+msgstr ""
+"ஒவ்வொரு “எங்கள் பிதாவே” மணியிலும் ஜெபியுங்கள்: “நித்திய பிதாவே, உமது "
+"அன்பு குமாரனாகிய எங்கள் ஆண்டவர் இயேசு கிறிஸ்துவின் சரீரம், இரத்தம், ஆத்மா"
+" மற்றும் தெய்வீகத்தை, எங்கள் பாவங்களுக்கும் முழு உலகின் பாவங்களுக்கும் "
+"பரிகாரமாக உமக்கு அர்ப்பணிக்கிறேன்.”"
+
+#: templates/devotions.html:185
+msgid ""
+"On each \"Hail Mary\" bead pray: \"For the sake of His sorrowful Passion,"
+" have mercy on us and on the whole world.\""
+msgstr ""
+"ஒவ்வொரு “அருள்நிறை மரியே” மணியிலும் ஜெபியுங்கள்: “அவருடைய துக்கப்பாடுகளை "
+"முன்னிட்டு, எங்கள் மீதும் முழு உலகின் மீதும் இரக்கமாயிரும்.”"
+
+#: templates/devotions.html:186
+msgid ""
+"Conclude three times: \"Holy God, Holy Mighty One, Holy Immortal One, "
+"have mercy on us and on the whole world.\""
+msgstr ""
+"மூன்று முறை முடிக்கவும்: “பரிசுத்த தேவனே, பரிசுத்த வல்லமையானவரே, பரிசுத்த"
+" அழியாதவரே, எங்கள் மீதும் முழு உலகின் மீதும் இரக்கமாயிரும்.”"
+
+#: templates/devotions.html:215
+msgid "Common Novenas"
+msgstr "பொதுவான ஒன்பதுநாள் ஜெபங்கள்"
+
+#: templates/devotions.html:216
+msgid ""
+"A novena is nine consecutive days of focused prayer for a specific "
+"intention."
+msgstr "ஒன்பதுநாள் ஜெபம் என்பது ஒரு குறிப்பிட்ட நோக்கத்திற்காக தொடர்ந்து ஒன்பது நாட்கள் கவனத்துடன் செய்யப்படும் ஜெபமாகும்."
+
+#: templates/devotions.html:219
+msgid "Sacred Heart of Jesus"
+msgstr "இயேசுவின் திருஇருதயம்"
+
+#: templates/devotions.html:219
+msgid "Immaculate Heart of Mary"
+msgstr "மரியாளின் மாசற்ற இருதயம்"
+
+#: templates/devotions.html:220
+msgid "Our Lady of Perpetual Help"
+msgstr "எப்போதும் உதவும் அன்னை"
+
+#: templates/devotions.html:220
+msgid "St. Joseph"
+msgstr "புனித யோசேப்பு"
+
+#: templates/devotions.html:220
+msgid "St. Jude (lost causes)"
+msgstr "புனித யூதா (கைவிடப்பட்ட காரியங்கள்)"
+
+#: templates/devotions.html:221
+msgid "St. Anthony of Padua"
+msgstr "பதுவை புனித அந்தோனியார்"
+
+#: templates/devotions.html:221
+msgid "St. Thérèse of Lisieux"
+msgstr "லிசியோ சின்ன புனித தெரசா"
+
+#: templates/devotions.html:226
+msgid "Watch Father's YouTube channel for guided novenas."
+msgstr "வழிநடத்தப்பட்ட ஒன்பதுநாள் ஜெபங்களுக்கு அருட்தந்தையின் YouTube சேனலைப் பாருங்கள்."
+
+#: templates/devotions.html:260
+msgid "The Angelus"
+msgstr "சர்வேசுர செபம்"
+
+#: templates/devotions.html:261
+msgid ""
+"Traditionally prayed at 6am, noon, and 6pm — perfect alongside Father's "
+"daily prayer times."
+msgstr "பாரம்பரியமாக காலை 6, மதியம் 12 மற்றும் மாலை 6 மணிக்கு ஜெபிக்கப்படுகிறது — அருட்தந்தையின் தினசரி ஜெப வேளைகளுக்கு பொருத்தமானது."
+
+#: templates/devotions.html:263
+msgid "The Angel of the Lord declared unto Mary,"
+msgstr "ஆண்டவரின் தூதர் மரியாளுக்கு அறிவித்தார்,"
+
+#: templates/devotions.html:263
+msgid "And she conceived of the Holy Spirit."
+msgstr "அவள் பரிசுத்த ஆவியால் கருத்தரித்தாள்."
+
+#: templates/devotions.html:264 templates/devotions.html:266
+#: templates/devotions.html:268
+msgid "Hail Mary…"
+msgstr "அருள்நிறை மரியே…"
+
+#: templates/devotions.html:265
+msgid "Behold the handmaid of the Lord."
+msgstr "இதோ ஆண்டவரின் அடியாள்."
+
+#: templates/devotions.html:265
+msgid "Be it done unto me according to thy word."
+msgstr "உமது வார்த்தையின்படியே எனக்கு ஆகட்டும்."
+
+#: templates/devotions.html:267
+msgid "And the Word was made flesh,"
+msgstr "வார்த்தை மாமிசமாயிற்று,"
+
+#: templates/devotions.html:267
+msgid "And dwelt among us."
+msgstr "நம்மிடையே வாசம் செய்தார்."
+
+#: templates/donate.html:2 templates/donate.html:8
+msgid "Support the Ministry"
+msgstr "ஊழியத்திற்கு ஆதரவளியுங்கள்"
+
+#: templates/donate.html:9
+msgid ""
+"Your generous gift sustains daily prayer, evangelization and outreach. "
+"May the Lord reward your kindness a hundredfold."
+msgstr "உங்கள் தாராள கொடை தினசரி ஜெபம், நற்செய்தி அறிவிப்பு மற்றும் சேவைப் பணிகளை நிலைநிறுத்துகிறது. ஆண்டவர் உங்கள் இரக்கத்திற்கு நூறு மடங்காக பலனளிப்பாராக."
+
+#: templates/donate.html:14
+msgid "Give via UPI"
+msgstr "UPI மூலம் கொடு"
+
+#: templates/donate.html:15
+msgid "Scan the QR with any UPI app or use the ID below."
+msgstr "ஏதேனும் UPI செயலியில் QR-ஐ ஸ்கேன் செய்யுங்கள் அல்லது கீழே உள்ள ID-ஐப் பயன்படுத்துங்கள்."
+
+#: templates/donate.html:23
+msgid "UPI ID"
+msgstr "UPI ID"
+
+#: templates/donate.html:25
+msgid "GPay · PhonePe · Paytm · BHIM"
+msgstr "GPay · PhonePe · Paytm · BHIM"
+
+#: templates/donate.html:33
+msgid "Bank Transfer"
+msgstr "வங்கி பரிமாற்றம்"
+
+#: templates/donate.html:39
+msgid "For any questions about giving, please contact us."
+msgstr "கொடை சம்பந்தமான ஏதேனும் கேள்விகளுக்கு, தயவுசெய்து எங்களைத் தொடர்பு கொள்ளுங்கள்."
+
+#: templates/events.html:7
+msgid "Upcoming Events"
+msgstr "வரவிருக்கும் நிகழ்வுகள்"
+
+#: templates/events.html:8
+msgid "Retreats, special masses and gatherings."
+msgstr "தியான பயிற்சிகள், சிறப்பு திருப்பலிகள் மற்றும் கூடுகைகள்."
+
+#: templates/events.html:26
+msgid "Sign up / details"
+msgstr "பதிவு செய்ய / விவரங்கள்"
+
+#: templates/events.html:33
+msgid "No upcoming events at the moment."
+msgstr "தற்போது வரவிருக்கும் நிகழ்வுகள் எதுவுமில்லை."
+
+#: templates/events.html:37
+msgid "Recent"
+msgstr "சமீபத்தியவை"
+
+#: templates/index.html:4
+msgid "Daily prayer, Spirit-led"
+msgstr "ஆவியால் வழிநடத்தப்படும் தினசரி ஜெபம்"
+
+#: templates/index.html:28
+msgid "Join Today's Prayer"
+msgstr "இன்றைய ஜெபத்தில் சேருங்கள்"
+
+#: templates/index.html:33
+msgid "Group"
+msgstr "குழு"
+
+#: templates/index.html:75 templates/saint.html:17
+msgid "Saint of the Day"
+msgstr "இன்றைய புனிதர்"
+#: templates/index.html:104
+msgid "Liturgical season"
+msgstr "வழிபாட்டுக் காலம்"
+
+#: templates/index.html:109
+msgid "Read the saint's story →"
+msgstr "புனிதரின் வாழ்க்கை வரலாற்றை வாசிக்க →"
+#: templates/index.html:121
+msgid "Today's Prayer"
+msgstr "இன்றைய ஜெபம்"
+
+#: templates/index.html:122
+msgid "Pray with Father at sunrise, midday, and at the close of day."
+msgstr "அருட்தந்தையுடன் சூரியோதயம், மதியம் மற்றும் நாள் முடிவில் ஜெபியுங்கள்."
+
+#: templates/index.html:137
+msgid "Latest Sermon"
+msgstr "சமீபத்திய பிரசங்கம்"
+
+#: templates/index.html:140
+msgid "All sermons →"
+msgstr "அனைத்து பிரசங்கங்களும் →"
+
+#: templates/index.html:165
+msgid "Share your testimony"
+msgstr "உங்கள் சாட்சியைப் பகிருங்கள்"
+
+#: templates/index.html:175
+msgid "Upcoming"
+msgstr "வரவிருப்பவை"
+
+#: templates/index.html:176
+msgid "All events →"
+msgstr "அனைத்து நிகழ்வுகளும் →"
+
+#: templates/index.html:195
+msgid "Send Your Prayer Intention"
+msgstr "உங்கள் ஜெப நோக்கத்தை அனுப்புங்கள்"
+
+#: templates/index.html:196
+msgid ""
+"Father will lift your intention before the Lord. All requests are kept "
+"private unless you choose otherwise."
+msgstr "அருட்தந்தை உங்கள் நோக்கத்தை ஆண்டவர் முன்னிலையில் கொண்டு வருவார். நீங்கள் வேறு வழியில் தேர்ந்தெடுக்காத வரை அனைத்து கோரிக்கைகளும் ரகசியமாக வைக்கப்படும்."
+
+#: templates/index.html:199
+msgid "Submit a prayer request"
+msgstr "ஜெப கோரிக்கை அனுப்புங்கள்"
+
+#: templates/newsletter_subscribe.html:3
+msgid "Daily Prayer Newsletter"
+msgstr "தினசரி ஜெப செய்திமடல்"
+
+#: templates/newsletter_subscribe.html:9
+msgid "Daily Prayer in Your Inbox"
+msgstr "உங்கள் மின்னஞ்சலில் தினசரி ஜெபம்"
+
+#: templates/newsletter_subscribe.html:10
+msgid "Receive Father's daily prayer reflection by email — never miss a day."
+msgstr "அருட்தந்தையின் தினசரி ஜெப தியானத்தை மின்னஞ்சல் வழியாகப் பெறுங்கள் — ஒரு நாளும் தவறவிட வேண்டாம்."
+
+#: templates/newsletter_subscribe.html:31
+msgid "Double opt-in. One-click unsubscribe in every email."
+msgstr "இரட்டை சந்தா உறுதிப்படுத்தல். ஒவ்வொரு மின்னஞ்சலிலும் ஒரே கிளிக்கில் சந்தா ரத்து."
+
+#: templates/prayer_detail.html:24
+msgid "Listen"
+msgstr "கேளுங்கள்"
+
+#: templates/prayer_detail.html:36
+msgid "Share with someone who needs prayer today:"
+msgstr "இன்று ஜெபம் தேவைப்படும் ஒருவருக்குப் பகிருங்கள்:"
+
+#: templates/prayer_detail.html:42
+msgid "Other prayers from today"
+msgstr "இன்றைய மற்ற ஜெபங்கள்"
+
+#: templates/prayer_detail.html:59
+msgid "Send your intention"
+msgstr "உங்கள் நோக்கத்தை அனுப்புங்கள்"
+
+#: templates/prayer_request.html:3
+msgid "Prayer Request"
+msgstr "ஜெப கோரிக்கை"
+
+#: templates/prayer_request.html:9
+msgid "Send Your Prayer Request"
+msgstr "உங்கள் ஜெப கோரிக்கையை அனுப்புங்கள்"
+
+#: templates/prayer_request.html:10
+msgid ""
+"Father will lift your intention before the Lord. All requests are "
+"confidential unless you choose otherwise."
+msgstr "அருட்தந்தை உங்கள் நோக்கத்தை ஆண்டவர் முன்னிலையில் கொண்டு வருவார். நீங்கள் வேறு வழியில் தேர்ந்தெடுக்காத வரை அனைத்து கோரிக்கைகளும் ரகசியமாக வைக்கப்படும்."
+
+#: templates/prayer_request.html:49
+msgid "Your information is kept private and never shared."
+msgstr "உங்கள் தகவல் ரகசியமாக வைக்கப்படுகிறது, பகிரப்படாது."
+
+#: templates/prayers_archive.html:3
+msgid "Daily Prayers"
+msgstr "தினசரி ஜெபங்கள்"
+
+#: templates/prayers_archive.html:8
+msgid "Daily Prayers Archive"
+msgstr "தினசரி ஜெபங்கள் தொகுப்பு"
+
+#: templates/prayers_archive.html:9
+msgid "Browse past reflections — morning, midday and night."
+msgstr "கடந்த தியானங்களை உலாவுங்கள் — காலை, மதியம் மற்றும் இரவு."
+
+#: templates/prayers_archive.html:14
+msgid "All"
+msgstr "அனைத்தும்"
+
+#: templates/prayers_archive.html:43 templates/sermons.html:41
+msgid "Previous"
+msgstr "முந்தைய"
+
+#: templates/prayers_archive.html:48 templates/sermons.html:43
+msgid "Next"
+msgstr "அடுத்து"
+
+#: templates/prayers_archive.html:53
+msgid "No prayers posted yet. Check back soon."
+msgstr "இன்னும் ஜெபங்கள் வெளியிடப்படவில்லை. விரைவில் மீண்டும் பாருங்கள்."
+
+#: templates/readings.html:3
+msgid "Daily Mass readings"
+msgstr "தினசரி திருப்பலி வாசகங்கள்"
+
+#: templates/readings.html:40
+msgid "Today's Mass Readings"
+msgstr "இன்றைய திருப்பலி வாசகங்கள்"
+
+#: templates/readings.html:58
+msgid "Today's readings could not be loaded. Please check back shortly."
+msgstr "இன்றைய வாசகங்களை ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் பாருங்கள்."
+"இன்றைய வாசகங்களை ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் "
+"பாருங்கள்."
+
+#: templates/readings.html:70 templates/readings.html:101
+msgid "The Word of the Lord."
+msgstr "ஆண்டவரின் வாக்கு."
+
+#: templates/readings.html:77
+msgid "Responsorial Psalm"
+msgstr "பதிலுரைப் பாடல்"
+
+#: templates/readings.html:96
+msgid "Second Reading"
+msgstr "இரண்டாம் வாசகம்"
+
+#: templates/readings.html:108
+msgid "Gospel Acclamation"
+msgstr "நற்செய்திக்கு முன் வாழ்த்தொலி"
+
+#: templates/readings.html:142
+msgid "The Gospel of the Lord."
+msgstr "ஆண்டவரின் நற்செய்தி."
+
+#: templates/readings.html:152
+msgid "Readings provided by Universalis Publishing."
+msgstr "வாசகங்கள் Universalis Publishing வழங்கியது."
+
+#: templates/readings.html:159 templates/saint.html:216
+msgid "Back to home"
+msgstr "முகப்புக்குத் திரும்பு"
+
+#: templates/saint.html:7
+msgid "Today's Saint"
+msgstr "இன்றைய புனிதர்"
+
+#: templates/saint.html:65
+msgid "Life & Legacy"
+msgstr "வாழ்க்கை வரலாறு"
+#: templates/saint.html:109
+msgid "Read full biography →"
+msgstr "முழு வாழ்க்கை வரலாற்றை வாசிக்க →"
+
+#: templates/saint.html:148
+msgid "Next Saint Feast"
+msgstr "வரும் புனிதர் திருநாள்"
+#: templates/saint.html:170
+msgid "Read more →"
+msgstr "மேலும் வாசிக்க →"
+
+#: templates/search.html:3 templates/search.html:8
+msgid "Search"
+msgstr "தேடல்"
+
+#: templates/search.html:11
+msgid "Find prayers and sermons…"
+msgstr "ஜெபங்கள் மற்றும் பிரசங்கங்களைத் தேடுங்கள்…"
+
+#: templates/search.html:18
+msgid "result(s) for"
+msgstr "தேடல் முடிவுகள்"
+
+#: templates/search.html:48
+msgid "No matches. Try different words."
+msgstr "பொருத்தங்கள் இல்லை. வேறு வார்த்தைகளை முயற்சி செய்யுங்கள்."
+
+#: templates/sermons.html:8
+msgid "Spirit-filled preaching to feed your soul."
+msgstr "உங்கள் ஆத்மாவை வளர்க்கும் ஆவியால் நிரப்பப்பட்ட பிரசங்கம்."
+
+#: templates/sermons.html:47
+msgid "Sermons will appear here once posted."
+msgstr "பிரசங்கங்கள் வெளியிடப்பட்டவுடன் இங்கே தோன்றும்."
+
+#: templates/testimonies.html:8
+msgid "Answered Prayers"
+msgstr "பதிலளிக்கப்பட்ட ஜெபங்கள்"
+
+#: templates/testimonies.html:9
+msgid "Stories of God's faithfulness from this community."
+msgstr "இந்த சமூகத்திலிருந்து கடவுளின் உண்மையின் கதைகள்."
+
+#: templates/testimonies.html:23
+msgid "Be the first to share what God has done."
+msgstr "கடவுள் செய்தவற்றை முதலில் பகிர்பவர் ஆகுங்கள்."
+
+#: templates/testimonies.html:27
+msgid "Share Your Testimony"
+msgstr "உங்கள் சாட்சியைப் பகிருங்கள்"
+
+#: templates/testimonies.html:28
+msgid "Encourage others by sharing how God answered your prayer."
+msgstr "கடவுள் உங்கள் ஜெபத்திற்கு எவ்வாறு பதிலளித்தார் என்பதைப் பகிர்வதன் மூலம் மற்றவர்களை ஊக்குவிக்கவும்."
+"கடவுள் உங்கள் ஜெபத்திற்கு எவ்வாறு பதிலளித்தார் என்பதைப் பகிர்வதன் மூலம் "
+"மற்றவர்களை ஊக்குவிக்கவும்."
+
+#: templates/errors/404.html:6
+msgid "Page not found"
+msgstr "பக்கம் கிடைக்கவில்லை"
+
+#: templates/errors/404.html:7
+msgid "The page you're looking for has gone the way of the saints."
+msgstr "நீங்கள் தேடும் பக்கம் புனிதர்களின் வழியில் சென்றுவிட்டது."
+
+#: templates/errors/404.html:8 templates/errors/500.html:8
+msgid "Return home"
+msgstr "முகப்புக்குத் திரும்பு"
+
+#: templates/errors/500.html:6
+msgid "Something went wrong"
+msgstr "ஏதோ தவறாகிவிட்டது"
+
+#: templates/errors/500.html:7
+msgid "Please try again in a moment. We have been notified."
+msgstr "சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும். எங்களுக்குத் தெரிவிக்கப்பட்டுள்ளது."
+"சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும். எங்களுக்குத் "
+"தெரிவிக்கப்பட்டுள்ளது."
+

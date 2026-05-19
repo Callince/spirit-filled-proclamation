@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import turnstile_widget %}
+{% block title %}{{ _('Daily Prayer Newsletter') }} — {{ settings.site_title }}{% endblock %}
+
+{% block content %}
+<section class="max-w-xl mx-auto px-4 py-12">
+  <div class="page-hero page-hero--center">
+    <img class="page-hero__img" src="{{ url_for('static', filename='img/newsletter-bg.webp') }}" alt="" loading="eager">
+    <div class="page-hero__overlay"></div>
+    <div class="page-hero__content">
+      <h1 class="page-hero__title">{{ _('Daily Prayer in Your Inbox') }}</h1>
+      <p class="page-hero__subtitle">{{ _('Receive Father\'s daily prayer reflection by email — never miss a day.') }}</p>
+    </div>
+  </div>
+  <header class="text-center mb-8">
+    <h1 class="sr-only">{{ _('Daily Prayer in Your Inbox') }}</h1>
+    <p class="text-gray-600 mt-3">{{ _('Receive Father\'s daily prayer reflection by email — never miss a day.') }}</p>
+  </header>
+
+  <form method="POST" class="bg-white rounded-3xl border border-brand-clay p-6 md:p-8 space-y-4 shadow-sm">
+    {{ form.hidden_tag() }}
+    <div style="display:none" aria-hidden="true">{{ form.website() }}</div>
+
+    <div>
+      <label class="text-sm font-medium">{% if lang == 'ta' %}மின்னஞ்சல் முகவரி{% else %}{{ form.email.label.text }}{% endif %}</label>
+      {{ form.email(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+      {% for e in form.email.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+    </div>
+    <div>
+      <label class="text-sm font-medium">{% if lang == 'ta' %}மொழி{% else %}{{ form.lang.label.text }}{% endif %}</label>
+      {{ form.lang(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
+    </div>
+
+    {{ turnstile_widget() }}
+    <button type="submit" class="w-full px-4 py-3 bg-brand-purple text-white rounded-full font-medium">
+      {% if lang == 'ta' %}சந்தா செய்யுங்கள்{% else %}{{ form.submit.label.text }}{% endif %}
+    </button>
+    <p class="text-xs text-center text-gray-500">{{ _('Double opt-in. One-click unsubscribe in every email.') }}</p>
+  </form>
+</section>
+{% endblock %}

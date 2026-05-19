@@ -1,0 +1,33 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h1 class="font-display text-3xl text-brand-purple mb-6">Contact Messages</h1>
+
+<div class="space-y-3">
+  {% for m in items %}
+    <article class="bg-white rounded-2xl border p-5 {% if not m.is_read %}ring-2 ring-brand-gold/30{% endif %}">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs text-gray-500">{{ m.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+          <p class="font-medium text-brand-purple">{{ m.name }} · <span class="text-gray-600 text-sm">{{ m.email }}</span></p>
+          {% if m.subject %}<p class="text-sm font-medium mt-1">{{ m.subject }}</p>{% endif %}
+        </div>
+        <div class="flex gap-1">
+          {% if not m.is_read %}
+          <form method="POST" action="{{ url_for('admin.message_action', item_id=m.id, action='read') }}">
+            <button class="px-2 py-1 text-xs bg-blue-600 text-white rounded">Mark read</button>
+          </form>
+          {% endif %}
+          <form method="POST" action="{{ url_for('admin.message_action', item_id=m.id, action='delete') }}" onsubmit="return confirm('Delete?');">
+            <button class="px-2 py-1 text-xs bg-red-600 text-white rounded">Delete</button>
+          </form>
+        </div>
+      </div>
+      <p class="text-sm text-gray-700 mt-3 whitespace-pre-line">{{ m.message }}</p>
+      <a href="mailto:{{ m.email }}" class="inline-block mt-3 text-xs text-brand-purple hover:underline">Reply by email →</a>
+    </article>
+  {% else %}
+    <p class="text-center text-gray-500 py-12">No messages.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import slot_icon, slot_label %}
+{% block title %}{{ _('Daily Prayers') }} — {{ settings.site_title }}{% endblock %}
+
+{% block content %}
+<section class="max-w-5xl mx-auto px-4 py-12">
+  <div class="page-hero page-hero--center">
+    <img class="page-hero__img" src="{{ url_for('static', filename='img/prayers.webp') }}" alt="" loading="eager">
+    <div class="page-hero__overlay"></div>
+    <div class="page-hero__content">
+      <h1 class="page-hero__title">{{ _('Daily Prayers Archive') }}</h1>
+      <p class="page-hero__subtitle">{{ _('Browse past reflections — morning, midday and night.') }}</p>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-2 justify-center mb-8">
+    <a href="{{ url_for('public.prayers_archive') }}"
+       class="px-5 py-2 rounded-full text-sm font-medium transition {% if not current_slot %}bg-brand-purple text-white shadow-md{% else %}bg-white border border-brand-purple/20 text-brand-purple hover:bg-brand-purple/5{% endif %}">{{ _('All') }}</a>
+    {% for slot in ['morning', 'midday', 'night'] %}
+      <a href="{{ url_for('public.prayers_archive', slot=slot) }}"
+         class="px-5 py-2 rounded-full text-sm font-medium transition flex items-center gap-1.5 {% if current_slot == slot %}bg-brand-purple text-white shadow-md{% else %}bg-white border border-brand-purple/20 text-brand-purple hover:bg-brand-purple/5{% endif %}">
+        {% if slot == 'morning' %}🌅{% elif slot == 'midday' %}☀️{% else %}🌙{% endif %}
+        {{ slot_label(slot) }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if pagination.items %}
+    <div class="grid md:grid-cols-2 gap-4">
+      {% for p in pagination.items %}
+        <a href="{{ url_for('public.prayer_detail', date_str=p.date.isoformat(), slot=p.slot) }}"
+           class="bg-white rounded-2xl p-5 border border-brand-clay hover:shadow-lg hover:-translate-y-0.5 transition group flex gap-4">
+          <div class="shrink-0">{{ slot_icon(p.slot) }}</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs text-brand-gold uppercase tracking-wide">{{ p.date | nice_date }} · {{ slot_label(p.slot) }}</p>
+            <h3 class="font-display text-xl text-brand-purple mt-1 group-hover:underline truncate">{{ p.title_for(lang) }}</h3>
+            {% if p.scripture_ref %}<p class="text-xs text-gray-500 mt-1">📖 {{ p.scripture_ref }}</p>{% endif %}
+            <p class="text-sm text-gray-700 mt-2 line-clamp-2">{{ p.body_for(lang) }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if pagination.pages > 1 %}
+      <nav class="mt-8 flex justify-center gap-2 text-sm">
+        {% if pagination.has_prev %}
+          <a href="{{ url_for('public.prayers_archive', page=pagination.prev_num, slot=current_slot) }}"
+             class="px-3 py-1 border rounded">{{ _('Previous') }}</a>
+        {% endif %}
+        <span class="px-3 py-1">{{ pagination.page }} / {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+          <a href="{{ url_for('public.prayers_archive', page=pagination.next_num, slot=current_slot) }}"
+             class="px-3 py-1 border rounded">{{ _('Next') }}</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="text-center py-16 bg-white rounded-2xl border border-brand-clay">
+      <svg class="h-16 w-16 mx-auto text-brand-purple/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <p class="text-gray-500 mt-4">{{ _('No prayers posted yet. Check back soon.') }}</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

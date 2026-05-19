@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('YouTube') }} — {{ settings.site_title }}{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 py-12"
+         x-data="{
+           open: false, vid: '', title: '', short: false,
+           play(id, isShort, t) { this.vid = id; this.short = isShort; this.title = t || ''; this.open = true; document.body.style.overflow='hidden'; },
+           close() { this.open = false; this.vid = ''; document.body.style.overflow=''; }
+         }"
+         @keydown.escape.window="close()">
+  <div class="page-hero page-hero--center">
+    <img class="page-hero__img" src="{{ url_for('static', filename='img/sermons.webp') }}" alt="" loading="eager">
+    <div class="page-hero__overlay"></div>
+    <div class="page-hero__content">
+      <h1 class="page-hero__title">{% if lang == 'ta' %}யூடியூப்{% else %}{{ _('YouTube') }}{% endif %}</h1>
+      <p class="page-hero__subtitle">{% if lang == 'ta' %}ஆவியால் நிறைந்த மறைப்பணி — பிரசங்கங்கள், பாடல்கள், திருப்பலி.{% else %}{{ _('Spirit-filled preaching, worship and Holy Mass.') }}{% endif %}</p>
+    </div>
+  </div>
+
+  {# ===== Videos / Shorts tabs ===== #}
+  <nav class="flex flex-wrap justify-center gap-2 mb-8">
+    <a href="{{ url_for('public.sermons', tab='sermons') }}"
+       class="px-5 py-2 rounded-full text-sm font-medium transition flex items-center gap-2
+              {% if tab == 'sermons' %}bg-brand-purple text-white shadow-md{% else %}bg-white border border-brand-purple/20 text-brand-purple hover:bg-brand-purple/5{% endif %}">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2 5h5l-4 3.5 1.5 5.5L12 14l-4.5 3 1.5-5.5L5 8h5z"/></svg>
+      {% if lang == 'ta' %}மறையுரைகள்{% else %}{{ _('Sermons') }}{% endif %}
+      <span class="text-xs opacity-70">{{ counts.sermons }}</span>
+    </a>
+    <a href="{{ url_for('public.sermons', tab='videos') }}"
+       class="px-5 py-2 rounded-full text-sm font-medium transition flex items-center gap-2
+              {% if tab == 'videos' %}bg-brand-purple text-white shadow-md{% else %}bg-white border border-brand-purple/20 text-brand-purple hover:bg-brand-purple/5{% endif %}">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v12H4zM10 9v6l5-3z"/></svg>
+      {% if lang == 'ta' %}வீடியோக்கள்{% else %}{{ _('Videos') }}{% endif %}
+      <span class="text-xs opacity-70">{{ counts.videos }}</span>
+    </a>
+    <a href="{{ url_for('public.sermons', tab='shorts') }}"
+       class="px-5 py-2 rounded-full text-sm font-medium transition flex items-center gap-2
+              {% if tab == 'shorts' %}bg-brand-purple text-white shadow-md{% else %}bg-white border border-brand-purple/20 text-brand-purple hover:bg-brand-purple/5{% endif %}">
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm1 6v6l5-3z"/></svg>
+      {% if lang == 'ta' %}ஷார்ட்ஸ்{% else %}{{ _('Shorts') }}{% endif %}
+      <span class="text-xs opacity-70">{{ counts.shorts }}</span>
+    </a>
+  </nav>
+
+  {% if pagination.items %}
+    {% if tab == 'shorts' %}
+      {# ===== SHORTS — vertical 9:16 grid ===== #}
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        {% for s in pagination.items %}
+          <button type="button"
+             @click='play({{ s.video_id|tojson }}, true, {{ s.title_for(lang)|tojson }})'
+             class="group bg-white rounded-2xl border border-brand-clay overflow-hidden hover:shadow-lg transition text-left w-full">
+            <div class="relative bg-black" style="aspect-ratio:9/16;">
+              {% if s.thumbnail_url or s.video_id %}
+                <img src="{{ s.thumbnail_url or ('https://i.ytimg.com/vi/' ~ s.video_id ~ '/hqdefault.jpg') }}"
+                     alt="{{ s.title_for(lang) }}" loading="lazy"
+                     class="w-full h-full object-cover">
+              {% endif %}
+              <span class="absolute inset-0 grid place-items-center">
+                <span class="h-12 w-12 rounded-full bg-red-600 grid place-items-center group-hover:scale-110 transition shadow-lg">
+                  <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </span>
+              {% if s.duration_label %}
+                <span class="absolute bottom-2 right-2 bg-black/75 text-white text-[10px] px-1.5 py-0.5 rounded">{{ s.duration_label }}</span>
+              {% endif %}
+            </div>
+            <div class="p-3">
+              <h3 class="font-display text-sm text-brand-purple leading-snug line-clamp-2">{{ s.title_for(lang) }}</h3>
+              <p class="text-[11px] text-gray-400 mt-1">{{ s.published_at | nice_date }}</p>
+            </div>
+          </button>
+        {% endfor %}
+      </div>
+    {% else %}
+      {# ===== VIDEOS — landscape 16:9 grid ===== #}
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for s in pagination.items %}
+          <button type="button"
+             @click='play({{ s.video_id|tojson }}, false, {{ s.title_for(lang)|tojson }})'
+             class="group bg-white rounded-2xl border border-brand-clay overflow-hidden hover:shadow-lg transition text-left w-full">
+            <div class="relative aspect-video bg-black">
+              {% if s.thumbnail_url or s.video_id %}
+                <img src="{{ s.thumbnail_url or ('https://i.ytimg.com/vi/' ~ s.video_id ~ '/hqdefault.jpg') }}"
+                     alt="{{ s.title_for(lang) }}" loading="lazy"
+                     class="w-full h-full object-cover">
+              {% endif %}
+              <span class="absolute inset-0 grid place-items-center">
+                <span class="h-14 w-14 rounded-full bg-red-600 grid place-items-center group-hover:scale-110 transition shadow-lg">
+                  <svg class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </span>
+              </span>
+              {% if s.duration_label %}
+                <span class="absolute bottom-2 right-2 bg-black/75 text-white text-xs px-1.5 py-0.5 rounded">{{ s.duration_label }}</span>
+              {% endif %}
+            </div>
+            <div class="p-4">
+              <p class="text-xs text-brand-gold uppercase">{{ s.published_at | nice_date }}</p>
+              <h3 class="font-display text-lg text-brand-purple mt-1 leading-snug line-clamp-2">{{ s.title_for(lang) }}</h3>
+              {% if s.description_for(lang) %}
+                <p class="text-sm text-gray-600 mt-2 line-clamp-2">{{ s.description_for(lang) }}</p>
+              {% endif %}
+            </div>
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if pagination.pages > 1 %}
+      <nav class="mt-8 flex justify-center gap-2 text-sm">
+        {% if pagination.has_prev %}<a href="{{ url_for('public.sermons', tab=tab, page=pagination.prev_num) }}" class="px-3 py-1 border rounded hover:bg-brand-purple/5">{{ _('Previous') }}</a>{% endif %}
+        <span class="px-3 py-1">{{ pagination.page }} / {{ pagination.pages }}</span>
+        {% if pagination.has_next %}<a href="{{ url_for('public.sermons', tab=tab, page=pagination.next_num) }}" class="px-3 py-1 border rounded hover:bg-brand-purple/5">{{ _('Next') }}</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="text-center py-16 bg-white rounded-2xl border border-brand-clay">
+      <svg class="h-16 w-16 mx-auto text-red-500/40" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.7 2 12 2 12s0 3.3.4 4.8c.2 1 1 1.6 1.8 1.8 1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.5.4-4.8.4-4.8s0-3.3-.4-4.8zM10 15V9l5 3-5 3z"/></svg>
+      <p class="text-gray-500 mt-4">
+        {% if tab == 'shorts' %}{{ _('No shorts yet.') }}{% elif tab == 'sermons' %}{{ _('No sermons marked yet. The priest curates these from the channel uploads.') }}{% else %}{{ _('Videos will appear here once posted.') }}{% endif %}
+      </p>
+      {% if settings.youtube_url %}
+        <a href="{{ settings.youtube_url }}" target="_blank" rel="noopener" class="inline-block mt-4 px-5 py-2 bg-red-600 text-white rounded-full text-sm hover:bg-red-700 transition">{{ _('Visit YouTube channel') }} →</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {# ===== In-app player modal ===== #}
+  <div x-show="open" x-cloak
+       class="fixed inset-0 z-[60] flex items-center justify-center p-4"
+       x-transition.opacity>
+    <div class="absolute inset-0 bg-black/85 backdrop-blur-sm" @click="close()"></div>
+
+    <div class="relative z-10 w-full"
+         :class="short ? 'max-w-[420px]' : 'max-w-4xl'">
+      <div class="flex items-center justify-between mb-2 px-1">
+        <p class="text-white/90 text-sm font-medium truncate pr-4" x-text="title"></p>
+        <button @click="close()"
+                class="shrink-0 h-9 w-9 grid place-items-center rounded-full bg-white/15 hover:bg-white/25 text-white transition"
+                aria-label="Close">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="relative w-full overflow-hidden rounded-2xl bg-black shadow-2xl"
+           :style="short ? 'aspect-ratio:9/16; max-height:85vh; margin:0 auto; width:auto;' : 'aspect-ratio:16/9;'">
+        <template x-if="open && vid">
+          <iframe class="absolute inset-0 w-full h-full"
+                  :src="'https://www.youtube-nocookie.com/embed/' + vid + '?autoplay=1&rel=0&modestbranding=1&playsinline=1'"
+                  title="YouTube player"
+                  frameborder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen></iframe>
+        </template>
+      </div>
+
+      <div class="flex justify-center mt-3">
+        <a :href="(short ? 'https://www.youtube.com/shorts/' : 'https://www.youtube.com/watch?v=') + vid"
+           target="_blank" rel="noopener"
+           class="inline-flex items-center gap-1.5 text-xs text-white/70 hover:text-white transition">
+          <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.7 2 12 2 12s0 3.3.4 4.8c.2 1 1 1.6 1.8 1.8 1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.5.4-4.8.4-4.8s0-3.3-.4-4.8zM10 15V9l5 3-5 3z"/></svg>
+          {{ _('Open on YouTube') }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

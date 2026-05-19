@@ -1,0 +1,40 @@
+{% extends 'admin/_layout.html' %}
+{% block title %}Testimonies{% endblock %}
+{% block content %}
+<h1 class="font-display text-3xl text-brand-purple mb-6">Testimony Moderation</h1>
+
+<div class="space-y-3">
+  {% for t in items %}
+    <article class="bg-white rounded-2xl border p-5 flex flex-col md:flex-row md:items-center gap-4">
+      <div class="flex-1">
+        <p class="text-xs uppercase tracking-wide
+          {% if t.status == 'approved' %}text-green-600
+          {% elif t.status == 'rejected' %}text-red-600
+          {% else %}text-amber-600{% endif %}">
+          {{ t.status }} · {{ t.created_at.strftime('%Y-%m-%d') }}
+        </p>
+        <p class="font-medium text-brand-purple">{{ t.name }}{% if t.location %}, {{ t.location }}{% endif %}</p>
+        <p class="text-sm text-gray-700 mt-2 whitespace-pre-line">{{ t.body_en }}</p>
+        {% if t.body_ta %}<p class="text-sm text-gray-700 mt-2 whitespace-pre-line border-l-2 border-brand-gold pl-3">{{ t.body_ta }}</p>{% endif %}
+      </div>
+      <div class="flex md:flex-col gap-2">
+        {% if t.status != 'approved' %}
+          <form method="POST" action="{{ url_for('admin.testimony_action', item_id=t.id, action='approve') }}">
+            <button class="px-3 py-1.5 bg-green-600 text-white rounded text-xs">Approve</button>
+          </form>
+        {% endif %}
+        {% if t.status != 'rejected' %}
+          <form method="POST" action="{{ url_for('admin.testimony_action', item_id=t.id, action='reject') }}">
+            <button class="px-3 py-1.5 bg-amber-600 text-white rounded text-xs">Reject</button>
+          </form>
+        {% endif %}
+        <form method="POST" action="{{ url_for('admin.testimony_action', item_id=t.id, action='delete') }}" onsubmit="return confirm('Delete permanently?');">
+          <button class="px-3 py-1.5 bg-red-600 text-white rounded text-xs">Delete</button>
+        </form>
+      </div>
+    </article>
+  {% else %}
+    <p class="text-center text-gray-500 py-12">No testimonies yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

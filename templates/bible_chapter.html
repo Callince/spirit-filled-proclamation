@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% set is_tamil = (lang == 'ta') %}
+{% block title %}{{ book.name }} {{ chapter }} — {{ settings.site_title }}{% endblock %}
+{% block description %}{{ book.name }} chapter {{ chapter }} — Catholic Bible{% endblock %}
+
+{% block content %}
+<article class="max-w-3xl mx-auto px-4 py-12">
+  <nav class="text-sm text-gray-500 mb-4">
+    <a href="{{ url_for('public.bible_index') }}" class="hover:underline text-brand-purple">
+      {% if is_tamil %}திருவிவிலியம்{% else %}{{ _('Holy Bible') }}{% endif %}
+    </a>
+    <span class="mx-2">›</span>
+    <a href="{{ url_for('public.bible_book', slug=book.slug) }}" class="hover:underline text-brand-purple">{{ book.name }}</a>
+    <span class="mx-2">›</span>
+    <span>{% if is_tamil %}அதிகாரம் {{ chapter }}{% else %}{{ _('Chapter') }} {{ chapter }}{% endif %}</span>
+  </nav>
+
+  <header class="text-center mb-8">
+    <p class="text-xs uppercase tracking-widest text-brand-gold">
+      {% if is_tamil %}அதிகாரம்{% else %}{{ _('Chapter') }}{% endif %}
+    </p>
+    <h1 class="font-display text-4xl md:text-5xl text-brand-purple mt-2"
+        {% if is_tamil %}lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;"{% endif %}>
+      {{ book.name }} {{ chapter }}
+    </h1>
+  </header>
+
+  {% if not is_tamil and not book.has_english %}
+    {# DR English merges these books into their parent — explain & redirect #}
+    <div class="bg-brand-gold/10 border border-brand-gold/30 rounded-2xl p-6 text-center">
+      <p class="text-brand-charcoal mb-3">
+        In the Douay-Rheims English Bible, {{ book.name_en }} is integrated into the parent book
+        ({% if book.slug == 'daniel-additions' %}<a href="{{ url_for('public.bible_book', slug='daniel') }}" class="underline text-brand-purple">Daniel</a>{% elif book.slug == 'esther-greek' %}<a href="{{ url_for('public.bible_book', slug='esther') }}" class="underline text-brand-purple">Esther</a>{% endif %})
+        rather than published as a separate book.
+      </p>
+      <p class="text-sm text-gray-600">
+        To read this section in Tamil, switch to <a href="{{ url_for('public.set_lang', lang='ta') }}" class="underline text-brand-purple">தமிழ்</a>.
+      </p>
+    </div>
+  {% elif payload and payload.verses %}
+    <section class="bg-white rounded-3xl shadow-sm border border-brand-clay p-6 md:p-10 mb-6">
+      <div class="prose max-w-none text-brand-charcoal leading-loose space-y-3"
+           {% if is_tamil %}lang="ta" style="font-family:'Noto Sans Tamil',sans-serif; font-size: 1.05rem;"{% endif %}>
+        {% for v in payload.verses %}
+          <p class="flex gap-2">
+            <sup class="text-brand-gold font-semibold text-sm leading-relaxed shrink-0 mt-0.5 min-w-[1.5rem]">{{ v.label or v.verse }}</sup>
+            <span>{{ v.text }}</span>
+          </p>
+        {% endfor %}
+      </div>
+    </section>
+  {% else %}
+    <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-6 text-center">
+      <p>
+        {% if is_tamil %}
+          இந்த அதிகாரத்தை ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.
+        {% else %}
+          {{ _('This chapter could not be loaded. Please try again shortly.') }}
+        {% endif %}
+      </p>
+    </div>
+  {% endif %}
+
+  {# Prev / Next navigation #}
+  <div class="flex items-center justify-between mt-8">
+    {% if prev_ch %}
+      <a href="{{ url_for('public.bible_chapter', slug=book.slug, chapter=prev_ch) }}"
+         class="px-4 py-2 bg-white border border-brand-purple/20 text-brand-purple rounded-full text-sm hover:bg-brand-purple/5">
+        ← {% if is_tamil %}அதிகாரம் {{ prev_ch }}{% else %}{{ _('Chapter') }} {{ prev_ch }}{% endif %}
+      </a>
+    {% else %}<span></span>{% endif %}
+
+    <a href="{{ url_for('public.bible_book', slug=book.slug) }}"
+       class="text-sm text-brand-purple hover:underline">
+      {% if is_tamil %}அனைத்து அதிகாரங்கள்{% else %}{{ _('All chapters') }}{% endif %}
+    </a>
+
+    {% if next_ch %}
+      <a href="{{ url_for('public.bible_chapter', slug=book.slug, chapter=next_ch) }}"
+         class="px-4 py-2 bg-brand-purple text-white rounded-full text-sm hover:bg-brand-purple/90">
+        {% if is_tamil %}அதிகாரம் {{ next_ch }}{% else %}{{ _('Chapter') }} {{ next_ch }}{% endif %} →
+      </a>
+    {% else %}<span></span>{% endif %}
+  </div>
+
+  {# Source attribution #}
+  <p class="text-xs text-gray-400 text-center mt-10 leading-relaxed">
+    {% if is_tamil %}
+      ஆதாரம்: <a href="{{ payload.source_url if payload else '#' }}" class="underline" target="_blank" rel="noopener">திருவிவிலியம் — catholicgallery.org</a>
+    {% else %}
+      Source: <a href="{{ payload.source_url if payload else '#' }}" class="underline" target="_blank" rel="noopener">Douay-Rheims Bible — drbo.org</a>
+    {% endif %}
+  </p>
+</article>
+{% endblock %}

@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import prayer_card, video_embed, share_buttons, liturgical_widget, readings_card %}
+
+{% block title %}{{ settings.site_title }} — {{ _('Daily prayer, Spirit-led') }}{% endblock %}
+
+{% block content %}
+
+{# Hero — Pentecost scene with worshippers band at the bottom #}
+<section class="hero-x relative overflow-hidden">
+  {# Soft golden sky gradient #}
+  <div class="hero-x__sky" aria-hidden="true"></div>
+
+  {# Halo of light from above, behind the dove #}
+  <div class="hero-x__glow" aria-hidden="true"></div>
+
+  {# Worshippers image at the bottom of the hero #}
+  <div class="hero-x__people" aria-hidden="true">
+    <img src="{{ url_for('static', filename='img/people.webp') }}"
+         alt="" loading="eager" decoding="async">
+  </div>
+
+  {# Stage #}
+  <div class="hero-x__stage">
+    <div class="hero-x__dove">
+      <div class="dove-halo"></div>
+      <img src="{{ url_for('static', filename='img/holy sprit.webp') }}"
+           alt="Holy Spirit"
+           class="dove-img"
+           loading="eager" decoding="async"
+           width="260" height="260">
+    </div>
+
+    <h1 class="hero-x__title font-display" data-reveal data-delay="120">
+      <span class="hero-title-glow">{{ settings.site_title or 'Spirit-Filled Proclamation' }}</span>
+    </h1>
+
+    <p class="hero-x__tagline"
+       {% if lang == 'ta' %}lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;"{% endif %}
+       data-reveal data-delay="240">
+      {% if lang == 'ta' %}{{ settings.site_tagline_ta }}{% else %}{{ settings.site_tagline_en }}{% endif %}
+    </p>
+
+    <div class="hero-x__ctas" data-reveal data-delay="360">
+      <a href="#today" class="hero-x__cta hero-x__cta--primary">
+        {{ _('Join Today\'s Prayer') }}
+      </a>
+      {% if settings.whatsapp_invite_link or settings.whatsapp_number %}
+        <a href="{% if settings.whatsapp_invite_link %}{{ settings.whatsapp_invite_link }}{% else %}https://wa.me/{{ settings.whatsapp_number }}{% endif %}"
+           class="hero-x__cta hero-x__cta--whatsapp" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 0 1 8.413 3.488 11.824 11.824 0 0 1 3.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 0 0 1.51 5.26l.241.391-1 3.65 3.738-.98z"/></svg>
+          WhatsApp {% if lang == 'ta' %}குழு{% else %}{{ _('Group') }}{% endif %}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {# Wave divider into ivory body #}
+  <svg viewBox="0 0 1440 80" class="hero-x__wave" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#F8F3E7" d="M0,40 C240,80 480,20 720,30 C960,40 1200,80 1440,40 L1440,80 L0,80 Z"/>
+  </svg>
+</section>
+
+{# Liturgical + Readings strip — clean section, no overlap #}
+<section class="max-w-6xl mx-auto px-4 mt-10 md:mt-12 grid md:grid-cols-3 gap-4" data-reveal>
+  <div class="md:col-span-1">{{ liturgical_widget(liturgical_season, liturgical_color) }}</div>
+  <div class="md:col-span-2">{{ readings_card(readings, tamil_reading, lang) }}</div>
+</section>
+
+{# Saint of the Day card #}
+{% if saint %}
+<section class="page-section" data-reveal>
+  <a href="{{ url_for('public.saint') }}"
+     class="tile group block overflow-hidden">
+    <div class="grid md:grid-cols-3 gap-0">
+      {% if saint.has_saint and saint.image %}
+        <div class="aspect-square md:aspect-auto bg-brand-charcoal/5 overflow-hidden">
+          <img src="{{ saint.image }}" alt="{{ saint.name_en }}"
+               class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+               loading="lazy" referrerpolicy="no-referrer">
+        </div>
+      {% elif saint.next_saint and saint.next_saint.image %}
+        <div class="aspect-square md:aspect-auto bg-brand-charcoal/5 overflow-hidden opacity-90">
+          <img src="{{ saint.next_saint.image }}" alt="{{ saint.next_saint.name_en }}"
+               class="w-full h-full object-cover" loading="lazy" referrerpolicy="no-referrer">
+        </div>
+      {% else %}
+        <div class="aspect-square md:aspect-auto bg-brand-charcoal/5 overflow-hidden">
+          <img src="{{ url_for('static', filename='img/saint-fallback.webp') }}"
+               alt="Saint" loading="lazy"
+               class="w-full h-full object-cover opacity-90">
+        </div>
+      {% endif %}
+
+      <div class="md:col-span-2 p-6 md:p-8 flex flex-col justify-center">
+        <p class="text-xs uppercase tracking-widest text-brand-gold flex items-center gap-2">
+          <span class="liturgical-dot" aria-hidden="true"></span>
+          {% if lang == 'ta' %}இன்றைய புனிதர்{% else %}{{ _("Saint of the Day") }}{% endif %}
+          {% if saint and saint.season %}
+            <span class="text-gray-400">·</span>
+            <span class="liturgical-badge">{{ saint.season }}</span>
+          {% endif %}
+        </p>
+
+        {% if saint.has_saint %}
+          <h3 class="font-display text-2xl md:text-3xl text-brand-purple mt-1 leading-tight">
+            {% if lang == 'ta' and saint.name_ta %}
+              <span lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">{{ saint.name_ta }}</span>
+            {% else %}
+              {{ saint.name_en }}
+            {% endif %}
+          </h3>
+          {% if saint.description %}
+            {% set bio = saint.description_ta if (lang == 'ta' and saint.description_ta) else saint.description %}
+            <p class="mt-3 text-sm text-gray-700 leading-relaxed line-clamp-3"
+               {% if lang == 'ta' and saint.description_ta %}lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;"{% endif %}>{{ bio }}</p>
+          {% endif %}
+        {% elif saint.next_saint %}
+          <h3 class="font-display text-xl text-brand-purple mt-1">
+            {% if lang == 'ta' %}இன்று குறிப்பிட்ட புனிதர் நினைவு இல்லை{% else %}No saint memorial today{% endif %}
+          </h3>
+          <p class="mt-2 text-sm text-gray-700">
+            {% if lang == 'ta' %}
+              வரும் நினைவு: <strong>{{ saint.next_saint.name_ta or saint.next_saint.name_en }}</strong>
+              ({{ saint.next_saint.days_away }} நாட்களில்)
+            {% else %}
+              Coming up: <strong>{{ saint.next_saint.name_en }}</strong>
+              (in {{ saint.next_saint.days_away }} day{% if saint.next_saint.days_away != 1 %}s{% endif %})
+            {% endif %}
+          </p>
+        {% else %}
+          <h3 class="font-display text-xl text-brand-purple mt-1">
+            {% if lang == 'ta' %}{{ saint.season or 'வழிபாட்டுக் காலம்' }}{% else %}{{ saint.season or _('Liturgical season') }}{% endif %}
+          </h3>
+        {% endif %}
+
+        <span class="mt-4 text-sm text-brand-purple font-medium group-hover:underline">
+          {% if lang == 'ta' %}வாழ்க்கை வரலாற்றை வாசியுங்கள் →{% else %}{{ _('Read the saint\'s story →') }}{% endif %}
+        </span>
+      </div>
+    </div>
+  </a>
+
+  {# Tomorrow's saint peek — loaded async, shown below the card #}
+  <div x-data="tomorrowSaint()" x-init="load()" x-show="ready" x-cloak
+       class="mt-3 text-sm text-center text-gray-600">
+    <a :href="link" class="inline-flex items-center gap-2 hover:text-brand-purple group">
+      <svg class="h-4 w-4 text-brand-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>
+      </svg>
+      <span>
+        {% if lang == 'ta' %}நாளை:{% else %}{{ _("Tomorrow:") }}{% endif %}
+        <strong class="text-brand-purple" x-text="name"></strong>
+      </span>
+      <span class="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition">→</span>
+    </a>
+  </div>
+</section>
+
+<script>
+  function tomorrowSaint() {
+    return {
+      ready: false,
+      name: '',
+      link: '#',
+      async load() {
+        try {
+          const t = new Date();
+          t.setDate(t.getDate() + 1);
+          const iso = t.toISOString().slice(0, 10);
+          const r = await fetch(`/api/saint/${iso}?lang={{ 'ta' if lang == 'ta' else 'en' }}&summary=true`);
+          if (!r.ok) return;
+          const d = await r.json();
+          if (!d.has_saint || !d.name) return;
+          this.name = d.name;
+          this.link = `/saint/${iso}`;
+          this.ready = true;
+        } catch (e) { /* fail silently */ }
+      },
+    };
+  }
+</script>
+{% endif %}
+
+{# Today's Three Prayers #}
+<section id="today" class="page-section">
+  <header class="text-center mb-10" data-reveal>
+    <p class="section-eyebrow">{{ today | nice_date }}</p>
+    <h2 class="section-title">{{ _('Today\'s Prayer') }}</h2>
+    <p class="section-lead">{{ _('Pray with Father at sunrise, midday, and at the close of day.') }}</p>
+  </header>
+
+  <div class="grid md:grid-cols-3 gap-5">
+    {% for slot in ['morning', 'midday', 'night'] %}
+      <div data-reveal data-delay="{{ loop.index0 * 120 }}">
+        {{ prayer_card(prayers_today.get(slot), slot, settings, lang) }}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{# Latest Sermon #}
+{% if latest_sermon %}
+<section class="page-section" data-reveal>
+  <header class="flex items-end justify-between mb-6">
+    <div>
+      <p class="section-eyebrow">{{ _('Latest Sermon') }}</p>
+      <h2 class="section-title-sm">{{ latest_sermon.title_for(lang) }}</h2>
+    </div>
+    <a href="{{ url_for('public.sermons') }}" class="text-sm text-brand-purple hover:underline whitespace-nowrap">{{ _('All sermons →') }}</a>
+  </header>
+  <div class="tile overflow-hidden">
+    {{ video_embed(latest_sermon.youtube_url, latest_sermon.title_for(lang)) }}
+  </div>
+  {% if latest_sermon.description_for(lang) %}
+    <p class="mt-4 text-gray-700 max-w-3xl">{{ latest_sermon.description_for(lang) }}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{# Testimonies rotator #}
+{% if testimonies %}
+<section class="page-section page-section--narrow" data-reveal>
+  <div x-data="{ i: 0, total: {{ testimonies|length }} }"
+       x-init="setInterval(() => i = (i+1) % total, 8000)"
+       class="text-white rounded-3xl p-8 md:p-12 relative overflow-hidden">
+    <img src="{{ url_for('static', filename='img/testimony-bg.webp') }}"
+         alt="" loading="lazy"
+         class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 bg-gradient-to-br from-brand-purple/95 via-brand-purple/85 to-brand-charcoal/95"></div>
+    <div class="relative">
+    <svg class="absolute top-4 left-4 h-12 w-12 opacity-20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 7H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v3l3-3h0v-8a2 2 0 0 0-2-2zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v3l3-3v-8a2 2 0 0 0-2-2z"/></svg>
+    {% for t in testimonies %}
+      <div x-show="i === {{ loop.index0 }}" x-transition class="text-center">
+        <p class="font-display text-xl md:text-2xl leading-relaxed">"{{ t.body_for(lang) | truncate(280) }}"</p>
+        <p class="mt-4 text-sm text-brand-gold">— {{ t.name }}{% if t.location %}, {{ t.location }}{% endif %}</p>
+      </div>
+    {% endfor %}
+    <div class="text-center mt-6">
+      <a href="{{ url_for('public.testimonies') }}" class="text-xs underline opacity-80">{{ _('Share your testimony') }}</a>
+    </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# Upcoming Events #}
+{% if events %}
+<section class="page-section" data-reveal>
+  <header class="flex items-end justify-between mb-6">
+    <h2 class="section-title-sm">{{ _('Upcoming') }}</h2>
+    <a href="{{ url_for('public.events') }}" class="text-sm text-brand-purple hover:underline whitespace-nowrap">{{ _('All events →') }}</a>
+  </header>
+  <div class="grid md:grid-cols-3 gap-5">
+    {% for ev in events %}
+      <article class="tile p-5"
+               data-reveal data-delay="{{ loop.index0 * 100 }}">
+        <p class="text-xs uppercase tracking-wide text-brand-gold">{{ ev.starts_at | nice_date }}</p>
+        <h3 class="font-display text-xl text-brand-purple mt-1">{{ ev.title_for(lang) }}</h3>
+        {% if ev.location %}<p class="text-sm text-gray-500 mt-1">📍 {{ ev.location }}</p>{% endif %}
+        {% if ev.description_for(lang) %}<p class="text-sm text-gray-700 mt-3 line-clamp-3">{{ ev.description_for(lang) }}</p>{% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# Prayer Request CTA #}
+<section class="page-section page-section--narrow page-section--last" data-reveal>
+  <div class="cta-band">
+    <svg class="h-12 w-12 mx-auto text-brand-purple opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/>
+    </svg>
+    <h2 class="font-display text-3xl text-brand-purple mt-3">{{ _('Send Your Prayer Intention') }}</h2>
+    <p class="mt-3 text-gray-700 max-w-lg mx-auto">{{ _('Father will lift your intention before the Lord. All requests are kept private unless you choose otherwise.') }}</p>
+    <a href="{{ url_for('public.prayer_request') }}"
+       class="cta-band__btn">
+      {{ _('Submit a prayer request') }}
+    </a>
+  </div>
+</section>
+
+{% endblock %}

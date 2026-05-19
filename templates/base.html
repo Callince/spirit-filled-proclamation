@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#5A2A82">
+  <title>{% block title %}{{ settings.site_title or 'Spirit-Filled Proclamation' }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ settings.site_tagline_en }}{% endblock %}">
+
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-180.png') }}">
+  <link rel="manifest" href="{{ url_for('public.manifest') }}">
+
+  {# Open Graph / social preview #}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
+  <meta property="og:description" content="{{ self.description() }}">
+  <meta property="og:image" content="{% block og_image %}{{ url_for('static', filename='img/og-cover.jpg', _external=True) }}{% endblock %}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="{{ self.og_image() }}">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              /* Vestments palette — refined evolution of the original */
+              purple:        '#5A2A82',  /* unchanged primary */
+              'purple-deep': '#3F1B5C',  /* hover/active */
+              gold:          '#B8862B',  /* antique brass — warmer than mustard */
+              'gold-soft':   '#F2E6C8',  /* soft gold tint for backgrounds */
+              ivory:         '#F5EFE0',  /* warmer cream page bg */
+              cream:         '#FBF7EE',  /* card surface */
+              clay:          '#E8E1D1',  /* warm neutral border (mist) */
+              charcoal:      '#1F1B2E',
+              stone:         '#6B6373',  /* muted text */
+              /* kept available but currently unused */
+              maroon:        '#7B1F2A'
+            }
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'serif'],
+            body: ['Inter', '"Noto Sans Tamil"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  {% if turnstile_site_key %}
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {% endif %}
+
+  {# Plausible Analytics — privacy-friendly, no cookies, no consent banner needed.
+     Only loaded when PLAUSIBLE_DOMAIN env var is set. #}
+  {% if plausible_domain %}
+    <script defer data-domain="{{ plausible_domain }}" src="{{ plausible_src }}"></script>
+  {% endif %}
+
+  <style>
+    :root { --liturgical-accent: {{ liturgical_color }}; }
+  </style>
+
+  {# Bilingual hreflang — Google ranks both EN and TA versions without cannibalising #}
+  <link rel="alternate" hreflang="en" href="{{ request.url_root.rstrip('/') }}{{ request.path }}">
+  <link rel="alternate" hreflang="ta" href="{{ request.url_root.rstrip('/') }}{{ request.path }}?lang=ta">
+  <link rel="alternate" hreflang="x-default" href="{{ request.url_root.rstrip('/') }}{{ request.path }}">
+  <link rel="canonical" href="{{ request.url_root.rstrip('/') }}{{ request.path }}">
+
+  {# Site-wide Organization + WebSite schema #}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "{{ request.url_root }}#organization",
+        "name": "{{ settings.site_title or 'Spirit-Filled Proclamation' }}",
+        "url": "{{ request.url_root }}",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "{{ request.url_root.rstrip('/') }}{{ url_for('static', filename='img/logo.png') }}"
+        },
+        "sameAs": [
+          {%- set socials = [] -%}
+          {%- if settings.youtube_url %}{% set _ = socials.append(settings.youtube_url) %}{% endif -%}
+          {%- if settings.instagram_url %}{% set _ = socials.append(settings.instagram_url) %}{% endif -%}
+          {%- if settings.facebook_url %}{% set _ = socials.append(settings.facebook_url) %}{% endif -%}
+          {%- for s in socials -%}"{{ s }}"{% if not loop.last %},{% endif %}{% endfor -%}
+        ],
+        "founder": {
+          "@type": "Person",
+          "name": "{{ settings.priest_name or 'Father' }}"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "{{ request.url_root }}#website",
+        "url": "{{ request.url_root }}",
+        "name": "{{ settings.site_title or 'Spirit-Filled Proclamation' }}",
+        "publisher": { "@id": "{{ request.url_root }}#organization" },
+        "inLanguage": ["en", "ta"],
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "{{ request.url_root }}search?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    ]
+  }
+  </script>
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="font-body bg-brand-ivory text-brand-charcoal antialiased">
+
+  {# Live banner #}
+  <div x-data="liveBanner()" x-init="poll()" x-show="visible" x-cloak
+       class="bg-red-600 text-white text-center py-2 text-sm font-medium sticky top-0 z-50">
+    <a :href="url" class="inline-flex items-center gap-2">
+      <span class="inline-block h-2 w-2 rounded-full bg-white animate-pulse"></span>
+      <span>🔴 LIVE NOW — <span x-text="title"></span> · {{ _('Join Father now') }}</span>
+    </a>
+  </div>
+
+  {# Header #}
+  <header class="bg-white border-b-2 border-brand-clay sticky top-0 z-40 shadow-sm" style="border-top: 3px solid var(--liturgical-accent);">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <a href="{{ url_for('public.index') }}" class="flex items-center gap-3 shrink-0">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo"
+             class="h-11 w-11 rounded-full object-cover ring-2 ring-brand-gold/40"
+             onerror="this.style.display='none'">
+        {% if lang == 'ta' %}
+          <span class="brand-ta font-display font-semibold text-brand-purple hidden md:inline" lang="ta">
+            தூய ஆவியாரால் நிறைந்து<br>நற்செய்தி அறிவித்திட
+          </span>
+        {% else %}
+          <span class="font-display text-lg lg:text-xl font-semibold text-brand-purple leading-tight whitespace-nowrap hidden sm:inline">
+            {{ settings.site_title or 'Spirit-Filled Proclamation' }}
+          </span>
+        {% endif %}
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-medium {% if lang == 'ta' %}lang-ta-nav{% endif %}">
+        <a href="{{ url_for('public.index') }}" class="hover:text-brand-purple whitespace-nowrap">{{ _('Home') }}</a>
+        <a href="{{ url_for('public.bible_index') }}" class="hover:text-brand-purple whitespace-nowrap">{% if lang == 'ta' %}திருவிவிலியம்{% else %}{{ _('Bible') }}{% endif %}</a>
+        <a href="{{ url_for('public.prayers_archive') }}" class="hover:text-brand-purple whitespace-nowrap">{{ _('Prayers') }}</a>
+        <a href="{{ url_for('public.saint') }}" class="hover:text-brand-purple whitespace-nowrap">{% if lang == 'ta' %}புனிதர்கள்{% else %}{{ _('Saints') }}{% endif %}</a>
+        <a href="{{ url_for('public.sermons') }}" class="hover:text-brand-purple whitespace-nowrap">{% if lang == 'ta' %}யூடியூப்{% else %}{{ _('YouTube') }}{% endif %}</a>
+        <a href="{{ url_for('public.devotions') }}" class="hover:text-brand-purple whitespace-nowrap">{% if lang == 'ta' %}பக்தி{% else %}{{ _('Devotions') }}{% endif %}</a>
+        <a href="{{ url_for('public.events') }}" class="hover:text-brand-purple whitespace-nowrap">{{ _('Events') }}</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <form action="{{ url_for('public.search') }}" method="get" class="hidden lg:block">
+          <input type="search" name="q" placeholder="{{ _('Search prayers…') }}"
+                 value="{{ search_q }}"
+                 class="border rounded-full px-3 py-1 text-sm w-44 focus:w-64 transition-all focus:outline-none focus:ring-2 focus:ring-brand-purple/30">
+        </form>
+
+        <div class="flex text-xs border border-brand-purple/30 rounded-full overflow-hidden">
+          <a href="{{ url_for('public.set_lang', lang='en') }}"
+             class="px-2 py-1 {% if lang == 'en' %}bg-brand-purple text-white{% else %}text-brand-purple{% endif %}">EN</a>
+          <a href="{{ url_for('public.set_lang', lang='ta') }}"
+             class="px-2 py-1 {% if lang == 'ta' %}bg-brand-purple text-white{% else %}text-brand-purple{% endif %}">தமிழ்</a>
+        </div>
+
+        <button class="lg:hidden text-brand-purple" x-data @click="$dispatch('toggle-mobile-nav')" aria-label="Menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    {# Mobile nav drawer #}
+    <div x-data="{ open: false }" @toggle-mobile-nav.window="open = !open"
+         x-show="open" x-cloak class="lg:hidden border-t bg-white">
+      <nav class="flex flex-col px-4 py-3 gap-3 text-sm">
+        <a href="{{ url_for('public.index') }}">{{ _('Home') }}</a>
+        <a href="{{ url_for('public.bible_index') }}">{% if lang == 'ta' %}திருவிவிலியம்{% else %}{{ _('Bible') }}{% endif %}</a>
+        <a href="{{ url_for('public.prayers_archive') }}">{{ _('Prayers') }}</a>
+        <a href="{{ url_for('public.saint') }}">{% if lang == 'ta' %}புனிதர்கள்{% else %}{{ _('Saints') }}{% endif %}</a>
+        <a href="{{ url_for('public.sermons') }}">{% if lang == 'ta' %}யூடியூப்{% else %}{{ _('YouTube') }}{% endif %}</a>
+        <a href="{{ url_for('public.devotions') }}">{{ _('Devotions') }}</a>
+        <a href="{{ url_for('public.events') }}">{{ _('Events') }}</a>
+        <a href="{{ url_for('public.testimonies') }}">{{ _('Testimonies') }}</a>
+        <a href="{{ url_for('public.about') }}">{{ _('About') }}</a>
+        <a href="{{ url_for('public.contact') }}">{{ _('Contact') }}</a>
+        <a href="{{ url_for('public.donate') }}">{{ _('Donate') }}</a>
+        <form action="{{ url_for('public.search') }}" method="get">
+          <input type="search" name="q" placeholder="{{ _('Search prayers…') }}"
+                 class="w-full border rounded-full px-3 py-1 text-sm">
+        </form>
+      </nav>
+    </div>
+  </header>
+
+  {# Flash messages #}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="max-w-3xl mx-auto px-4 mt-4 space-y-2">
+        {% for cat, msg in messages %}
+          <div class="rounded-lg px-4 py-3 text-sm
+            {% if cat == 'error' %}bg-red-50 text-red-800 border border-red-200
+            {% elif cat == 'success' %}bg-green-50 text-green-800 border border-green-200
+            {% else %}bg-amber-50 text-amber-800 border border-amber-200{% endif %}">
+            {{ msg }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="min-h-[60vh]">
+    {% block content %}{% endblock %}
+  </main>
+
+  {# Footer #}
+  <footer class="mt-16 bg-brand-charcoal text-brand-ivory">
+    <div class="max-w-6xl mx-auto px-4 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+
+      {# Brand block #}
+      <div>
+        <div class="flex items-center gap-3 mb-3">
+          <img src="{{ url_for('static', filename='img/logo.png') }}" alt=""
+               class="h-12 w-12 rounded-full" onerror="this.style.display='none'">
+          <span class="font-display text-xl">{{ settings.site_title }}</span>
+        </div>
+        <p class="text-sm opacity-80">
+          {% if lang == 'ta' %}{{ settings.site_tagline_ta }}{% else %}{{ settings.site_tagline_en }}{% endif %}
+        </p>
+      </div>
+
+      {# Explore links — About, Contact, Donate, Testimonies, etc. #}
+      <div>
+        <h3 class="font-display text-lg mb-3">
+          {% if lang == 'ta' %}மேலும் அறிய{% else %}{{ _('Explore') }}{% endif %}
+        </h3>
+        <ul class="space-y-2 text-sm">
+          <li><a href="{{ url_for('public.about') }}" class="opacity-80 hover:opacity-100 hover:text-brand-gold transition">{{ _('About') }}</a></li>
+          <li><a href="{{ url_for('public.testimonies') }}" class="opacity-80 hover:opacity-100 hover:text-brand-gold transition">{{ _('Testimonies') }}</a></li>
+          <li><a href="{{ url_for('public.prayer_request') }}" class="opacity-80 hover:opacity-100 hover:text-brand-gold transition">{% if lang == 'ta' %}ஜெப கோரிக்கை{% else %}{{ _('Prayer Request') }}{% endif %}</a></li>
+          <li><a href="{{ url_for('public.contact') }}" class="opacity-80 hover:opacity-100 hover:text-brand-gold transition">{{ _('Contact') }}</a></li>
+          <li><a href="{{ url_for('public.donate') }}" class="opacity-80 hover:opacity-100 hover:text-brand-gold transition">{{ _('Donate') }}</a></li>
+        </ul>
+      </div>
+
+      {# Subscribe block #}
+      <div>
+        <h3 class="font-display text-lg mb-3">{{ _('Subscribe') }}</h3>
+        <p class="text-sm opacity-80 mb-3">{{ _('Get today\'s prayer in your inbox.') }}</p>
+        <a href="{{ url_for('public.newsletter_subscribe') }}"
+           class="inline-block px-4 py-2 bg-brand-gold text-brand-charcoal rounded-full text-sm font-medium hover:scale-105 transition">
+          {{ _('Sign up') }}
+        </a>
+      </div>
+
+      {# Connect block — socials + contact #}
+      <div>
+        <h3 class="font-display text-lg mb-3">{{ _('Connect') }}</h3>
+        <div class="flex flex-wrap gap-2">
+          {% if settings.whatsapp_invite_link or settings.whatsapp_number %}
+            <a href="{% if settings.whatsapp_invite_link %}{{ settings.whatsapp_invite_link }}{% else %}https://wa.me/{{ settings.whatsapp_number }}{% endif %}"
+               class="px-3 py-2 bg-green-600 rounded-full text-sm hover:scale-105 transition" target="_blank" rel="noopener">WhatsApp</a>
+          {% endif %}
+          {% if settings.youtube_url %}
+            <a href="{{ settings.youtube_url }}" class="px-3 py-2 bg-red-600 rounded-full text-sm hover:scale-105 transition" target="_blank" rel="noopener">YouTube</a>
+          {% endif %}
+          {% if settings.instagram_url %}
+            <a href="{{ settings.instagram_url }}" class="px-3 py-2 bg-pink-600 rounded-full text-sm hover:scale-105 transition" target="_blank" rel="noopener">Instagram</a>
+          {% endif %}
+          {% if settings.facebook_url %}
+            <a href="{{ settings.facebook_url }}" class="px-3 py-2 bg-blue-700 rounded-full text-sm hover:scale-105 transition" target="_blank" rel="noopener">Facebook</a>
+          {% endif %}
+        </div>
+        <div class="mt-4 text-sm opacity-70 space-y-1">
+          {% if settings.contact_email %}<div>{{ settings.contact_email }}</div>{% endif %}
+          {% if settings.contact_phone %}<div>{{ settings.contact_phone }}</div>{% endif %}
+        </div>
+      </div>
+
+    </div>
+    <div class="border-t border-white/10 py-4 text-center text-xs opacity-70 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+      <span>© {{ current_year }} {{ settings.site_title }}</span>
+      <span class="opacity-60">·</span>
+      <a href="{{ url_for('public.api_docs') }}" class="underline hover:text-brand-gold">{{ _('Developers / API') }}</a>
+      <span class="opacity-60">·</span>
+      <a href="{{ url_for('public.sitemap') }}" class="underline hover:text-brand-gold">{{ _('Sitemap') }}</a>
+      <span class="opacity-60">·</span>
+      <a href="{{ url_for('admin.login') }}" class="underline hover:text-brand-gold">{{ _('Admin') }}</a>
+    </div>
+  </footer>
+
+  {# Sticky mobile social strip #}
+  <div class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-brand-clay z-40">
+    <div class="grid grid-cols-4 text-xs text-center">
+      {% if settings.whatsapp_invite_link or settings.whatsapp_number %}
+        <a href="{% if settings.whatsapp_invite_link %}{{ settings.whatsapp_invite_link }}{% else %}https://wa.me/{{ settings.whatsapp_number }}{% endif %}"
+           class="py-2 text-green-700">WhatsApp</a>
+      {% else %}<span></span>{% endif %}
+      {% if settings.youtube_url %}<a href="{{ settings.youtube_url }}" class="py-2 text-red-700">YouTube</a>{% else %}<span></span>{% endif %}
+      {% if settings.instagram_url %}<a href="{{ settings.instagram_url }}" class="py-2 text-pink-700">Instagram</a>{% else %}<span></span>{% endif %}
+      <a href="{{ url_for('public.prayer_request') }}" class="py-2 text-brand-purple font-semibold">{{ _('Pray') }}</a>
+    </div>
+  </div>
+
+  {# Push subscription prompt — appears once after 30s engagement #}
+  {% if turnstile_site_key or true %}
+  <div x-data="pushPrompt()" x-init="setTimeout(maybeShow, 30000)" x-show="visible" x-cloak
+       class="fixed bottom-20 md:bottom-4 right-4 max-w-xs bg-white shadow-2xl rounded-2xl border border-brand-purple/20 p-4 z-40">
+    <p class="text-sm font-medium text-brand-purple mb-2">{{ _('Get prayer reminders?') }}</p>
+    <p class="text-xs text-gray-600 mb-3">{{ _('We\'ll gently remind you at morning, midday, and night prayer times.') }}</p>
+    <div class="flex gap-2">
+      <button @click="subscribe()" class="flex-1 px-3 py-1.5 bg-brand-purple text-white rounded-full text-sm">{{ _('Yes, remind me') }}</button>
+      <button @click="dismiss()" class="px-3 py-1.5 text-gray-500 text-sm">{{ _('Not now') }}</button>
+    </div>
+  </div>
+  {% endif %}
+
+  {# PWA install prompt — appears once Chrome/Edge declares the site installable.
+     Fires only if user engaged for >20s and hasn't dismissed it previously. #}
+  <div x-data="pwaInstall()" x-init="init()" x-show="visible" x-cloak
+       class="fixed bottom-20 md:bottom-4 left-4 max-w-sm bg-white shadow-2xl rounded-2xl border border-brand-gold/40 p-4 z-40"
+       x-transition:enter="transition ease-out duration-300"
+       x-transition:enter-start="opacity-0 translate-y-4"
+       x-transition:enter-end="opacity-100 translate-y-0">
+    <div class="flex items-start gap-3">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt=""
+           class="h-12 w-12 rounded-full ring-2 ring-brand-gold/40 shrink-0"
+           onerror="this.style.display='none'">
+      <div class="flex-1">
+        <p class="text-sm font-medium text-brand-purple">
+          {% if lang == 'ta' %}வீட்டுத் திரையில் சேர்க்கவா?{% else %}{{ _('Install to home screen?') }}{% endif %}
+        </p>
+        <p class="text-xs text-gray-600 mt-1">
+          {% if lang == 'ta' %}வேகமாக ஏறுவதற்கு + ஆஃப்லைனில் கூட பயன்படுத்த{% else %}{{ _('Faster access + works offline. No app-store install.') }}{% endif %}
+        </p>
+        <div class="flex gap-2 mt-3">
+          <button @click="install()"
+                  class="flex-1 px-3 py-1.5 bg-brand-purple text-white rounded-full text-sm hover:bg-brand-purple-deep transition">
+            {% if lang == 'ta' %}சேர்க்க{% else %}{{ _('Install') }}{% endif %}
+          </button>
+          <button @click="dismiss()" class="px-3 py-1.5 text-gray-500 text-sm hover:text-gray-700">
+            {% if lang == 'ta' %}பிறகு{% else %}{{ _('Later') }}{% endif %}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Capture install prompt *before* Alpine init so we don't miss the event
+    window.SFP = window.SFP || {};
+    window.SFP.deferredInstall = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      window.SFP.deferredInstall = e;
+      window.dispatchEvent(new CustomEvent('sfp-installable'));
+    });
+    window.addEventListener('appinstalled', () => {
+      window.SFP.deferredInstall = null;
+      localStorage.setItem('sfp-pwa-installed', '1');
+    });
+
+    function pwaInstall() {
+      return {
+        visible: false,
+        init() {
+          // Already installed (display-mode: standalone or installed flag)?
+          if (window.matchMedia('(display-mode: standalone)').matches ||
+              localStorage.getItem('sfp-pwa-installed') === '1') return;
+          // Previously dismissed in the last 7 days?
+          const dismissedAt = +(localStorage.getItem('sfp-pwa-dismissed-at') || 0);
+          if (Date.now() - dismissedAt < 7 * 24 * 3600e3) return;
+          // Listen for the install-available event
+          window.addEventListener('sfp-installable', () => {
+            // Wait ~20s of engagement before showing
+            setTimeout(() => {
+              if (window.SFP.deferredInstall) this.visible = true;
+            }, 20000);
+          });
+          // If the event already fired before init (race condition):
+          if (window.SFP.deferredInstall) {
+            setTimeout(() => { this.visible = true; }, 20000);
+          }
+        },
+        async install() {
+          const ev = window.SFP.deferredInstall;
+          if (!ev) { this.visible = false; return; }
+          ev.prompt();
+          const choice = await ev.userChoice;
+          window.SFP.deferredInstall = null;
+          this.visible = false;
+          if (choice.outcome === 'dismissed') {
+            localStorage.setItem('sfp-pwa-dismissed-at', Date.now().toString());
+          }
+        },
+        dismiss() {
+          localStorage.setItem('sfp-pwa-dismissed-at', Date.now().toString());
+          this.visible = false;
+        },
+      };
+    }
+  </script>
+
+  <script>
+    window.SFP = {
+      vapidPublicKey: "{{ config.VAPID_PUBLIC if config and config.VAPID_PUBLIC else '' }}",
+      lang: "{{ lang }}"
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

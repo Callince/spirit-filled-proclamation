@@ -1,0 +1,1033 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('Devotions') }} — {{ settings.site_title }}{% endblock %}
+
+{% set is_tamil = (lang == 'ta') %}
+
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 py-12" x-data="{ tab: 'daily' }">
+  <header class="text-center mb-8">
+    <h1 class="font-display text-4xl text-brand-purple">
+      {% if is_tamil %}பாரம்பரிய செபங்கள்{% else %}{{ _('Devotions') }}{% endif %}
+    </h1>
+    <p class="text-gray-600 mt-2">
+      {% if is_tamil %}திருச்சபையின் நித்திய செபங்களை செபியுங்கள்.{% else %}{{ _('Pray the timeless prayers of the Church.') }}{% endif %}
+    </p>
+  </header>
+
+  <nav class="flex flex-wrap justify-center gap-2 mb-8">
+    {% if is_tamil %}
+      {% set tabs = [
+        ('daily',    'அன்றாட செபம்'),
+        ('rosary',   'செபமாலை'),
+        ('chaplet',  'இரக்கச் செபமாலை'),
+        ('stations', 'சிலுவைப் பாதை'),
+        ('litanies', 'லித்தனிய செபங்கள்'),
+        ('eucharist', 'திருநற்கருணை'),
+        ('novena',   'ஒன்பது நாள்'),
+        ('angelus',  'ஆண்டவரின் தூதர்'),
+      ] %}
+    {% else %}
+      {% set tabs = [
+        ('daily',    _('Daily Prayers')),
+        ('rosary',   _('Holy Rosary')),
+        ('chaplet',  _('Divine Mercy')),
+        ('stations', _('Stations of the Cross')),
+        ('litanies', _('Litanies')),
+        ('eucharist', _('Eucharistic Prayers')),
+        ('novena',   _('Novenas')),
+        ('angelus',  _('Angelus')),
+      ] %}
+    {% endif %}
+    {% for key, label in tabs %}
+      <button @click="tab = '{{ key }}'"
+              :class="tab === '{{ key }}' ? 'bg-brand-purple text-white' : 'bg-white border border-brand-purple/20 text-brand-purple'"
+              class="px-4 py-2 rounded-full text-sm">{{ label }}</button>
+    {% endfor %}
+  </nav>
+
+  {# ========== DAILY PRAYERS ========== #}
+  <div x-show="tab === 'daily'" x-transition>
+    <article class="bg-white rounded-2xl border border-brand-clay shadow-sm overflow-hidden">
+    <div class="relative aspect-[16/5] overflow-hidden bg-brand-purple/10">
+      <img src="{{ url_for('static', filename='img/devotion-daily.webp') }}"
+           alt="" loading="lazy"
+           class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+    </div>
+    <div class="p-6 md:p-10">
+
+    {% if is_tamil %}
+      <h2 class="font-display text-2xl text-brand-purple">அன்றாட செபங்கள்</h2>
+      <p class="text-gray-700 mt-3">ஒவ்வொரு நாளும் கத்தோலிக்கர்கள் சொல்லும் அடிப்படை செபங்கள் — காலை எழுந்தவுடன், உணவுக்கு முன், இரவில் தூங்குவதற்கு முன்.</p>
+
+      <div class="mt-8 space-y-8 text-gray-800 leading-relaxed">
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">சிலுவை அடையாளம்</p>
+          <p class="mt-2">தந்தை, மகன், தூய ஆவியின் பெயரால். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">விண்ணுலகச் செபம் (கடவுள் தந்த செபம்)</p>
+          <p class="mt-2">விண்ணுலகில் இருக்கிற எங்கள் தந்தையே, உமது பெயர் தூயதெனப் போற்றப்பெறுக. உமது அரசு வருக. உமது திருவுளம் விண்ணுலகில் நிறைவேறுவது போல மண்ணுலகிலும் நிறைவேறுக. எங்கள் அன்றாட உணவை இன்று எங்களுக்குத் தாரும். எங்களுக்குத் தீமை செய்தோரை நாங்கள் மன்னிப்பது போல எங்கள் பாவங்களை மன்னியும். எங்களைச் சோதனைக்கு உட்படுத்தாதேயும். தீமையிலிருந்து எங்களை விடுவித்தருளும். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">அருள் நிறை மரியே</p>
+          <p class="mt-2">அருள் நிறைந்த மரியே வாழ்க! ஆண்டவர் உம்முடனே. பெண்களுக்குள் ஆசி பெற்றவர் நீரே. உம்முடைய திருவயிற்றின் கனியாகிய இயேசுவும் ஆசி பெற்றவரே. தூய மரியாயே, இறைவனின் தாயே, பாவிகளாய் இருக்கிற எங்களுக்காக இப்பொழுதும் எங்கள் இறப்பின் வேளையிலும் வேண்டிக் கொள்ளும். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">திரித்துவ மன்றாட்டு</p>
+          <p class="mt-2">தந்தைக்கும் மகனுக்கும் தூய ஆவிக்கும் மாட்சி உண்டாகுக. தொடக்கத்தில் இருந்தது போல இப்பொழுதும் எப்பொழுதும் என்றென்றும் இருப்பதாக. ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">விசுவாசச் செபம்</p>
+          <p class="mt-2">என் இறைவா, தாங்கள் வெளிப்படுத்திய அனைத்தையும், திருச்சபை எனக்குக் கற்பித்துத் தருகின்ற அனைத்தையும், நீர் சத்தியமாதலால் நான் உறுதியாக விசுவசிக்கிறேன். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">நம்பிக்கைச் செபம்</p>
+          <p class="mt-2">என் இறைவா, நீர் வாக்களித்தபடியே, இயேசு கிறிஸ்துவின் தகுதிகளால் என் பாவங்கள் மன்னிக்கப்பட்டு, உமது அருளால் இம்மண்ணுலகில் வாழ்ந்து, என்றும் உம்மிடம் வாழும் வாழ்வை அடைவேன் என்று நான் உறுதியாக நம்புகிறேன். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">அன்புச் செபம்</p>
+          <p class="mt-2">என் இறைவா, எல்லாவற்றிற்கும் மேலாக, உமது எல்லையற்ற நற்பண்புக்காக உம்மை முழு இதயத்துடன் நேசிக்கிறேன். உமக்காக என்னையும், எனக்காக மற்றவர்களையும் என்னை நானே நேசிப்பது போல் நேசிக்கிறேன். உமக்கு எதிராக நான் செய்த பாவங்களுக்காக மன்னிப்பு கேட்கிறேன். எனக்குத் தீமை செய்தவர்களை மன்னிக்கிறேன். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">காலை ஒப்புக்கொடுத்தல்</p>
+          <p class="mt-2">இயேசுவின் திரு இருதயமே, இன்றைய நாளின் என் எண்ணங்கள், சொற்கள், செயல்கள், மகிழ்ச்சிகள், துன்பங்கள் அனைத்தையும் — உமது தூய தாயின் மாசற்ற இருதயத்தின் வழியாக, திருப்பலிப் பீடத்தில் தினமும் காணிக்கையாக்கப்படும் உமது பலியோடு இணைத்து, மீட்பாளரின் சாதனையில் பங்கேற்க உமக்கு ஒப்புக் கொடுக்கிறேன். குறிப்பாக, இம்மாதத்திற்காக திருத்தந்தை அறிவித்த நோக்கங்களுக்காக ஒப்புக் கொடுக்கிறேன். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">மனத்தாப மன்றாட்டு</p>
+          <p class="mt-2">இறைவா, என் இறைவா, என் பாவங்களைக் குறித்து உளமாற வருந்துகிறேன். நரக நெருப்பின் தண்டனைக்காகவும், விண்ணகத்தின் இழப்புக்காகவும் மட்டுமின்றி, எல்லா நற்பண்புகளுக்கும் தலையான உம்மை நான் புண்படுத்தியதற்காகவும் வருந்துகிறேன். உமது அருளின் துணையால், இனிமேல் பாவம் செய்யேன், பாவத்திற்கு வழிநடத்தும் சந்தர்ப்பங்களைத் தவிர்ப்பேன் என்று உறுதியாக நிச்சயிக்கிறேன். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">காவல் தூதர் செபம்</p>
+          <p class="mt-2">கடவுளின் தூதரே, எனக்கு அளிக்கப்பட்ட கருணை நிறை காவலரே, கடவுளின் அன்பு என்னை உமக்கு ஒப்படைத்துள்ளது. இன்றைய நாளில் எனக்கு ஒளி காட்டும். என்னைக் காத்தும், வழிநடத்தியும், ஆட்கொண்டும் அருளும். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">புனித மிக்கேலின் செபம்</p>
+          <p class="mt-2">தலைமை தூதரே, புனித மிக்கேலே, போரில் எங்களைக் காத்தருளும். சாத்தானின் தீய தந்திரங்களுக்கு எதிராக எங்கள் பாதுகாப்பாக இரும். கடவுள் அவனைக் கடிந்து கொள்வாராக என்று நாங்கள் தாழ்மையுடன் வேண்டுகிறோம். வானக படைகளின் தலைவரே, ஆன்மாக்களை அழிக்கச் சுற்றித் திரியும் சாத்தானையும், மற்ற தீய ஆவிகளையும் கடவுளின் வல்லமையால் நரகத்தில் அமிழ்த்தியருளும். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">நினைவு கூரும் செபம் (Memorare)</p>
+          <p class="mt-2">இனிமை மிகு கன்னி மரியே நினைவுகூரும்: உமது பாதுகாப்பை நாடி, உமது பரிந்துரையைக் கேட்டு, உமது உதவியை வேண்டிய எவரும் கைவிடப்பட்டது இதுவரை கேட்கப்படவில்லை. இந்த நம்பிக்கையால் கனிவு கொண்டு, கன்னியர்களுக்கு அரசியே, என் தாயே, உம்மிடம் ஓடி வருகிறேன். உமக்கு முன் பாவிகளாக நின்று கதறுகிறேன். வார்த்தை ஊனுருவான தாயே, என் வேண்டுதலைப் புறக்கணியாமல், உமது தயவில் அவற்றைக் கேட்டருளும். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">கிறிஸ்துவின் ஆன்மா (Anima Christi)</p>
+          <p class="mt-2">கிறிஸ்துவின் ஆன்மாவே, என்னைத் தூயவனாக்கும்.<br>
+          கிறிஸ்துவின் திரு உடலே, என்னை மீட்டருளும்.<br>
+          கிறிஸ்துவின் திரு இரத்தமே, என்னைக் களிப்பூட்டும்.<br>
+          கிறிஸ்துவின் விலா நீரே, என்னைக் கழுவியருளும்.<br>
+          கிறிஸ்துவின் பாடுகளே, என்னை வலுப்படுத்தும்.<br>
+          ஓ! நல்ல இயேசுவே, என் வேண்டுதலைக் கேட்டருளும்.<br>
+          உமது காயங்களில் என்னை மறைத்தருளும்.<br>
+          உம்மை விட்டுப் பிரிய என்னை விடாதேயும்.<br>
+          தீய எதிரியிடமிருந்து என்னைக் காத்தருளும்.<br>
+          என் இறப்பின் நேரத்தில் என்னை அழைத்தருளும்.<br>
+          உமது புனிதர்களோடு என்றென்றும் உம்மைப் போற்றும்படி,<br>
+          உம்மருகே என்னை வரவழைத்தருளும். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">உணவுக்கு முன் செபம்</p>
+          <p class="mt-2">இறைவா, உமது நற்கொடைகளுக்காக உமக்கு நன்றி. உமது கருணையால் இப்போது நாங்கள் உண்ணப் போகும் இவ்வுணவையும் ஆசீர்வதித்தருளும். எங்கள் ஆண்டவர் இயேசு கிறிஸ்துவின் வழியாக கேட்கிறோம். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">உணவுக்குப் பின் செபம்</p>
+          <p class="mt-2">எல்லாம் வல்ல இறைவா, உமது நற்கொடைகளுக்காக உமக்கு நன்றி. இறந்த விசுவாசிகளின் ஆன்மாக்கள், கடவுளின் இரக்கத்தால் சமாதானத்தில் இளைப்பாறுவார்களாக. ஆமென்.</p>
+        </div>
+
+      </div>
+
+    {% else %}
+      <h2 class="font-display text-2xl text-brand-purple">Daily Prayers</h2>
+      <p class="text-gray-700 mt-3">Foundational prayers every Catholic prays each day — on rising, before meals, before bed.</p>
+
+      <div class="mt-8 space-y-8 text-gray-800 leading-relaxed">
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Sign of the Cross</p>
+          <p class="mt-2">In the name of the Father, and of the Son, and of the Holy Spirit. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Our Father</p>
+          <p class="mt-2">Our Father, who art in heaven, hallowed be thy name; thy kingdom come; thy will be done on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses as we forgive those who trespass against us; and lead us not into temptation, but deliver us from evil. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Hail Mary</p>
+          <p class="mt-2">Hail Mary, full of grace, the Lord is with thee; blessed art thou among women, and blessed is the fruit of thy womb, Jesus. Holy Mary, Mother of God, pray for us sinners, now and at the hour of our death. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Glory Be</p>
+          <p class="mt-2">Glory be to the Father, and to the Son, and to the Holy Spirit. As it was in the beginning, is now, and ever shall be, world without end. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Act of Faith</p>
+          <p class="mt-2">O my God, I firmly believe that you are one God in three divine Persons, Father, Son, and Holy Spirit; I believe that your divine Son became man and died for our sins, and that he will come to judge the living and the dead. I believe these and all the truths which the Holy Catholic Church teaches, because you have revealed them, who can neither deceive nor be deceived. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Act of Hope</p>
+          <p class="mt-2">O my God, relying on your almighty power and infinite mercy and promises, I hope to obtain pardon of my sins, the help of your grace, and life everlasting, through the merits of Jesus Christ, my Lord and Redeemer. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Act of Love</p>
+          <p class="mt-2">O my God, I love you above all things, with my whole heart and soul, because you are all-good and worthy of all love. I love my neighbour as myself for the love of you. I forgive all who have injured me, and ask pardon of all whom I have injured. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Morning Offering</p>
+          <p class="mt-2">O Jesus, through the Immaculate Heart of Mary, I offer you my prayers, works, joys, and sufferings of this day in union with the Holy Sacrifice of the Mass throughout the world. I offer them for all the intentions of your Sacred Heart: the salvation of souls, reparation for sin, and the reunion of all Christians. I offer them for the intentions of our bishops and of all Apostles of Prayer, and in particular for those recommended by our Holy Father this month. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Act of Contrition</p>
+          <p class="mt-2">O my God, I am heartily sorry for having offended you, and I detest all my sins, because I dread the loss of heaven and the pains of hell; but most of all because they offend you, my God, who are all good and deserving of all my love. I firmly resolve, with the help of your grace, to confess my sins, to do penance, and to amend my life. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Guardian Angel Prayer</p>
+          <p class="mt-2">Angel of God, my guardian dear, to whom God's love commits me here; ever this day be at my side, to light and guard, to rule and guide. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">St. Michael the Archangel</p>
+          <p class="mt-2">St. Michael the Archangel, defend us in battle. Be our defence against the wickedness and snares of the devil. May God rebuke him, we humbly pray; and do thou, O Prince of the heavenly host, by the power of God, thrust into hell Satan and all the evil spirits who prowl about the world seeking the ruin of souls. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Memorare</p>
+          <p class="mt-2">Remember, O most gracious Virgin Mary, that never was it known that anyone who fled to your protection, implored your help, or sought your intercession was left unaided. Inspired by this confidence, I fly unto you, O Virgin of virgins, my Mother; to you do I come, before you I stand, sinful and sorrowful. O Mother of the Word Incarnate, despise not my petitions, but in your mercy hear and answer me. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Anima Christi</p>
+          <p class="mt-2">Soul of Christ, sanctify me.<br>Body of Christ, save me.<br>Blood of Christ, inebriate me.<br>Water from the side of Christ, wash me.<br>Passion of Christ, strengthen me.<br>O good Jesus, hear me.<br>Within thy wounds hide me.<br>Suffer me not to be separated from thee.<br>From the malicious enemy defend me.<br>In the hour of my death call me<br>and bid me come unto thee,<br>that with thy saints I may praise thee for ever and ever. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Grace Before Meals</p>
+          <p class="mt-2">Bless us, O Lord, and these your gifts, which we are about to receive from your bounty, through Christ our Lord. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Grace After Meals</p>
+          <p class="mt-2">We give you thanks, almighty God, for all your benefits, who live and reign for ever and ever. And may the souls of the faithful departed, through the mercy of God, rest in peace. Amen.</p>
+        </div>
+
+      </div>
+    {% endif %}
+
+    </div>
+    </article>
+  </div>
+
+  {# ========== ROSARY ========== #}
+  <div x-show="tab === 'rosary'" x-transition>
+    <article class="bg-white rounded-2xl border border-brand-clay shadow-sm overflow-hidden">
+    <div class="relative aspect-[16/5] overflow-hidden bg-brand-purple/10">
+      <img src="{{ url_for('static', filename='img/devotion-rosary.webp') }}"
+           alt="" loading="lazy"
+           class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+    </div>
+    <div class="p-6 md:p-10">
+
+    {% if is_tamil %}
+      <h2 class="font-display text-2xl text-brand-purple">தூய செபமாலை</h2>
+      <p class="text-gray-700 mt-3">அன்னை மரியா வழியாக கிறிஸ்துவின் வாழ்வைத் தியானிக்கும், வேதத்தில் வேரூன்றிய செபம். ஒவ்வொரு நாளும் ஒரு தொகுதி மறை உண்மைகளைச் செபியுங்கள்.</p>
+
+      <div class="mt-6 grid sm:grid-cols-2 gap-3">
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">திங்கள் & சனி</p>
+          <p class="font-display text-lg text-brand-purple">மகிழ்ச்சி நிறை மறை உண்மைகள்</p>
+        </div>
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">செவ்வாய் & வெள்ளி</p>
+          <p class="font-display text-lg text-brand-purple">துயர மறை உண்மைகள்</p>
+        </div>
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">புதன் & ஞாயிறு</p>
+          <p class="font-display text-lg text-brand-purple">மகிமை மறை உண்மைகள்</p>
+        </div>
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">வியாழன்</p>
+          <p class="font-display text-lg text-brand-purple">ஒளி மறை உண்மைகள்</p>
+        </div>
+      </div>
+
+      <h3 class="font-display text-xl text-brand-purple mt-8">செபமாலை எவ்வாறு செபிப்பது</h3>
+      <ol class="list-decimal pl-6 mt-3 space-y-2 text-gray-700 leading-relaxed">
+        <li>சிலுவை அடையாளம் செய்து <strong>விசுவாச அறிக்கை</strong> சொல்லுங்கள்.</li>
+        <li>பெரிய மணியில் <strong>ஒரு விண்ணுலகச் செபம்</strong>.</li>
+        <li>அடுத்த மூன்று சிறிய மணிகளில் <strong>மூன்று அருள் நிறை மரியே</strong> (விசுவாசம், நம்பிக்கை, அன்பு என்னும் கொடைகளுக்காக).</li>
+        <li><strong>திரித்துவ மன்றாட்டு</strong> சொல்லுங்கள்.</li>
+        <li>முதல் மறை உண்மையை அறிவித்துத் தியானியுங்கள்: ஒரு விண்ணுலகச் செபம், பத்து அருள் நிறை மரியே, ஒரு திரித்துவ மன்றாட்டு.</li>
+        <li>ஒவ்வொரு பத்து மணி முடிந்ததும் <strong>ஃபாத்திமா செபம்</strong> சொல்லுங்கள் (“ஓ! எம் இயேசுவே…”).</li>
+        <li>மீதமுள்ள நான்கு மறை உண்மைகளுக்கும் இவ்வாறே மீண்டும் செய்யுங்கள்.</li>
+        <li>“வாழ்க அரசியே” செபத்துடன் முடிக்கவும்.</li>
+      </ol>
+
+      <h3 class="font-display text-xl text-brand-purple mt-10">செபமாலை செபங்கள்</h3>
+
+      <div class="mt-4 space-y-6 text-gray-800 leading-relaxed">
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">விசுவாச அறிக்கை</p>
+          <p class="mt-2">எல்லாம் வல்ல தந்தையாகிய கடவுளை விசுவசிக்கிறேன்; அவரே விண்ணுலகையும் மண்ணுலகையும் படைத்தவர். அவருடைய ஒரே மகனாகிய நம் ஆண்டவர் இயேசு கிறிஸ்துவையும் விசுவசிக்கிறேன். அவர் தூய ஆவியால் கருவுற்று, கன்னி மரியாவிடமிருந்து பிறந்தார். பொந்தியு பிலாத்தின் அதிகாரத்தில் பாடுபட்டு, சிலுவையில் அறையப்பட்டு, இறந்து, அடக்கம் செய்யப்பட்டார். பாதாளத்தில் இறங்கினார். மூன்றாம் நாள் இறந்தோரிடமிருந்து உயிர்த்தெழுந்தார். விண்ணுலகிற்கு எழுந்தருளினார். எல்லாம் வல்ல தந்தையாகிய கடவுளின் வலப்பக்கத்தில் வீற்றிருக்கிறார். அங்கிருந்து உயிருள்ளோரையும் இறந்தோரையும் தீர்ப்பிட வருவார். தூய ஆவியை விசுவசிக்கிறேன். தூய கத்தோலிக்கத் திருச்சபையை விசுவசிக்கிறேன். புனிதர்களின் ஒன்றிப்பை விசுவசிக்கிறேன். பாவ மன்னிப்பை விசுவசிக்கிறேன். உடலின் உயிர்ப்பை விசுவசிக்கிறேன். முடிவில்லா வாழ்வை விசுவசிக்கிறேன். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">விண்ணுலகச் செபம்</p>
+          <p class="mt-2">விண்ணுலகில் இருக்கிற எங்கள் தந்தையே, உமது பெயர் தூயதெனப் போற்றப்பெறுக. உமது அரசு வருக. உமது திருவுளம் விண்ணுலகில் நிறைவேறுவது போல மண்ணுலகிலும் நிறைவேறுக. எங்கள் அன்றாட உணவை இன்று எங்களுக்குத் தாரும். எங்களுக்குத் தீமை செய்தோரை நாங்கள் மன்னிப்பது போல எங்கள் பாவங்களை மன்னியும். எங்களைச் சோதனைக்கு உட்படுத்தாதேயும். தீமையிலிருந்து எங்களை விடுவித்தருளும். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">அருள் நிறை மரியே (மங்கள வார்த்தைச் செபம்)</p>
+          <p class="mt-2">அருள் நிறைந்த மரியே வாழ்க! ஆண்டவர் உம்முடனே. பெண்களுக்குள் ஆசி பெற்றவர் நீரே. உம்முடைய திருவயிற்றின் கனியாகிய இயேசுவும் ஆசி பெற்றவரே. தூய மரியாயே, இறைவனின் தாயே, பாவிகளாய் இருக்கிற எங்களுக்காக இப்பொழுதும் எங்கள் இறப்பின் வேளையிலும் வேண்டிக் கொள்ளும். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">திரித்துவ மன்றாட்டு</p>
+          <p class="mt-2">தந்தைக்கும் மகனுக்கும் தூய ஆவிக்கும் மாட்சி உண்டாகுக. தொடக்கத்தில் இருந்தது போல இப்பொழுதும் எப்பொழுதும் என்றென்றும் இருப்பதாக. ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">ஃபாத்திமா செபம் (ஒவ்வொரு பத்து மணி முடிந்ததும்)</p>
+          <p class="mt-2">ஓ! எம் இயேசுவே, எங்கள் பாவங்களை மன்னியும். எங்களை நரக நெருப்பினின்று காப்பாற்றும். ஆன்மாக்கள் அனைத்தையும், சிறப்பாக உமது இரக்கம் மிக்க உதவியை வேண்டியிருப்போரை, விண்ணகம் சேர்த்தருளும். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">வாழ்க அரசியே</p>
+          <p class="mt-2">வாழ்க அரசியே! எங்கள் வாழ்வே, எங்கள் இனிமையே, எங்கள் நம்பிக்கையே வாழ்க! ஏவையின் நாடு கடத்தப்பட்ட மக்களாகிய நாங்கள் உம்மை நோக்கி மன்றாடுகிறோம். இக்கண்ணீர்க் கணவாயில் இருந்து உம்மை நோக்கியே ஏக்கத்துடன் கதறுகிறோம், புலம்புகிறோம். எனவே, எங்கள் பரிந்துரையாளரே, உமது இரக்கம் மிகுந்த கண்களை எங்கள்மேல் திருப்பியருளும். இந்நாடு கடத்தல் முடிந்த பின் உம் திருவயிற்றின் கனியாகிய இயேசுவை எங்களுக்குக் காட்டியருளும். கருணை மிக்கவளே, அன்பு நிறைந்தவளே, இனிமை மிகுந்த கன்னி மரியே! கடவுளின் தூய தாயே, கிறிஸ்துநாதரின் வாக்குறுதிகளுக்கு நாங்கள் தகுதியுள்ளவர்களாக மாற எங்களுக்காக வேண்டிக் கொள்ளும். ஆமென்.</p>
+        </div>
+      </div>
+
+      <h3 class="font-display text-xl text-brand-purple mt-10">நான்கு தொகுதி மறை உண்மைகள்</h3>
+
+      <div class="mt-4 space-y-5">
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">திங்கள் & சனி · மகிழ்ச்சி நிறை மறை உண்மைகள்</p>
+          <ol class="list-decimal pl-6 mt-2 space-y-1 text-gray-700">
+            <li>அதிதூதர் கபிரியேல் அன்னை மரியாவிடம் ஆண்டவரின் மங்கள வார்த்தை அறிவித்தது <em class="text-gray-500">(தாழ்ச்சி)</em></li>
+            <li>அன்னை மரியா எலிசபெத்தம்மாளைச் சந்தித்தது <em class="text-gray-500">(பிறரன்பு)</em></li>
+            <li>இயேசு பெத்லகேமில் பிறந்தது <em class="text-gray-500">(எளிமை)</em></li>
+            <li>இயேசு கோயிலில் காணிக்கையாக ஒப்புக்கொடுக்கப்பட்டது <em class="text-gray-500">(கீழ்ப்படிதல்)</em></li>
+            <li>தொலைந்த இயேசு கோயிலில் காணப்பட்டது <em class="text-gray-500">(இறை விருப்பத்தைத் தேடல்)</em></li>
+          </ol>
+        </div>
+
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">செவ்வாய் & வெள்ளி · துயர மறை உண்மைகள்</p>
+          <ol class="list-decimal pl-6 mt-2 space-y-1 text-gray-700">
+            <li>கெத்சமனித் தோட்டத்தில் இயேசு மரண வேதனைப் பட்டது <em class="text-gray-500">(தந்தையின் சித்தத்திற்கு இணங்குதல்)</em></li>
+            <li>இயேசு தூணில் கட்டப்பட்டுச் சாட்டையால் அடிக்கப்பட்டது <em class="text-gray-500">(தூய்மை)</em></li>
+            <li>இயேசுவின் தலையில் முள் முடி சூட்டப்பட்டது <em class="text-gray-500">(மன உரம்)</em></li>
+            <li>இயேசு சிலுவை சுமந்து கல்வாரிக்குச் சென்றது <em class="text-gray-500">(பொறுமை)</em></li>
+            <li>இயேசு சிலுவையில் அறையப்பட்டு மரித்தது <em class="text-gray-500">(மீட்பு)</em></li>
+          </ol>
+        </div>
+
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">புதன் & ஞாயிறு · மகிமை மறை உண்மைகள்</p>
+          <ol class="list-decimal pl-6 mt-2 space-y-1 text-gray-700">
+            <li>இயேசு இறந்தோரிடமிருந்து உயிர்த்தெழுந்தது <em class="text-gray-500">(விசுவாசம்)</em></li>
+            <li>இயேசு விண்ணகத்திற்கு எழுந்தருளியது <em class="text-gray-500">(நம்பிக்கை)</em></li>
+            <li>தூய ஆவியானவர் சீடர்கள் மீது இறங்கியது <em class="text-gray-500">(தூய ஆவியின் கொடைகள்)</em></li>
+            <li>அன்னை மரியா உடல், ஆன்மாவுடன் விண்ணகம் சேர்க்கப்பட்டது <em class="text-gray-500">(நற்சாவின் வரம்)</em></li>
+            <li>அன்னை மரியா விண்ணகத்திலும் மண்ணகத்திலும் அரசியாக முடிசூட்டப்பட்டது <em class="text-gray-500">(மரியாவின் பரிந்துரை)</em></li>
+          </ol>
+        </div>
+
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">வியாழன் · ஒளி மறை உண்மைகள்</p>
+          <ol class="list-decimal pl-6 mt-2 space-y-1 text-gray-700">
+            <li>இயேசு யோர்தான் ஆற்றில் திருமுழுக்கு பெற்றது <em class="text-gray-500">(மீட்பின் தொடக்கம்)</em></li>
+            <li>கானா ஊர்த் திருமணத்தில் இயேசு செய்த அதிசயம் <em class="text-gray-500">(மரியாவின் பரிந்துரை)</em></li>
+            <li>இயேசு இறையரசின் நற்செய்தியை அறிவித்தது <em class="text-gray-500">(மனமாற்றம்)</em></li>
+            <li>தாபோர் மலையில் இயேசு உருமாறியது <em class="text-gray-500">(மகிமையின் நம்பிக்கை)</em></li>
+            <li>இயேசு திருநற்கருணையை ஏற்படுத்தியது <em class="text-gray-500">(திருநற்கருணை அன்பு)</em></li>
+          </ol>
+        </div>
+      </div>
+
+    {% else %}
+      <h2 class="font-display text-2xl text-brand-purple">{{ _('The Holy Rosary') }}</h2>
+      <p class="text-gray-700 mt-3">{{ _('A Scripture-rooted meditation on the life of Christ through Mary. Pray one set of mysteries each day.') }}</p>
+
+      <div class="mt-6 grid sm:grid-cols-2 gap-3">
+        {% for day, mysteries in [
+          ('Monday & Saturday', _('Joyful Mysteries')),
+          ('Tuesday & Friday', _('Sorrowful Mysteries')),
+          ('Wednesday & Sunday', _('Glorious Mysteries')),
+          ('Thursday', _('Luminous Mysteries')),
+        ] %}
+          <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+            <p class="text-xs uppercase text-brand-gold tracking-wide">{{ day }}</p>
+            <p class="font-display text-lg text-brand-purple">{{ mysteries }}</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <h3 class="font-display text-xl text-brand-purple mt-8">{{ _('How to pray') }}</h3>
+      <ol class="list-decimal pl-6 mt-3 space-y-1 text-gray-700">
+        <li>{{ _('Make the Sign of the Cross.') }}</li>
+        <li>{{ _('On the crucifix, pray the Apostles\' Creed.') }}</li>
+        <li>{{ _('On the first bead, pray the Our Father.') }}</li>
+        <li>{{ _('On the next three beads, pray three Hail Marys.') }}</li>
+        <li>{{ _('Pray the Glory Be.') }}</li>
+        <li>{{ _('Announce the first mystery; pray Our Father, ten Hail Marys, Glory Be.') }}</li>
+        <li>{{ _('Repeat for the remaining four mysteries.') }}</li>
+        <li>{{ _('Conclude with the Hail, Holy Queen.') }}</li>
+      </ol>
+
+      <h3 class="font-display text-xl text-brand-purple mt-10">{{ _('The Four Sets of Mysteries') }}</h3>
+      <div class="mt-4 space-y-5">
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">Monday &amp; Saturday · Joyful Mysteries</p>
+          <ol class="list-decimal pl-6 mt-2 space-y-1 text-gray-700">
+            <li>The Annunciation of the Angel Gabriel to Mary <em class="text-gray-500">(humility)</em></li>
+            <li>The Visitation of Mary to Elizabeth <em class="text-gray-500">(charity)</em></li>
+            <li>The Nativity of Our Lord in Bethlehem <em class="text-gray-500">(poverty of spirit)</em></li>
+            <li>The Presentation of Jesus in the Temple <em class="text-gray-500">(obedience)</em></li>
+            <li>The Finding of the Child Jesus in the Temple <em class="text-gray-500">(seeking God's will)</em></li>
+          </ol>
+        </div>
+
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">Tuesday &amp; Friday · Sorrowful Mysteries</p>
+          <ol class="list-decimal pl-6 mt-2 space-y-1 text-gray-700">
+            <li>The Agony of Jesus in the Garden of Gethsemane <em class="text-gray-500">(conformity to God's will)</em></li>
+            <li>The Scourging of Jesus at the Pillar <em class="text-gray-500">(purity)</em></li>
+            <li>The Crowning of Jesus with Thorns <em class="text-gray-500">(moral courage)</em></li>
+            <li>The Carrying of the Cross to Calvary <em class="text-gray-500">(patience)</em></li>
+            <li>The Crucifixion and Death of Jesus <em class="text-gray-500">(self-denial)</em></li>
+          </ol>
+        </div>
+
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">Wednesday &amp; Sunday · Glorious Mysteries</p>
+          <ol class="list-decimal pl-6 mt-2 space-y-1 text-gray-700">
+            <li>The Resurrection of Jesus from the dead <em class="text-gray-500">(faith)</em></li>
+            <li>The Ascension of Jesus into Heaven <em class="text-gray-500">(hope)</em></li>
+            <li>The Descent of the Holy Spirit at Pentecost <em class="text-gray-500">(gifts of the Spirit)</em></li>
+            <li>The Assumption of Mary into Heaven <em class="text-gray-500">(grace of a happy death)</em></li>
+            <li>The Coronation of Mary as Queen of Heaven and Earth <em class="text-gray-500">(Mary's intercession)</em></li>
+          </ol>
+        </div>
+
+        <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">Thursday · Luminous Mysteries (Mysteries of Light)</p>
+          <ol class="list-decimal pl-6 mt-2 space-y-1 text-gray-700">
+            <li>The Baptism of Jesus in the Jordan <em class="text-gray-500">(beginning of redemption)</em></li>
+            <li>The Wedding Feast at Cana <em class="text-gray-500">(Mary's intercession)</em></li>
+            <li>The Proclamation of the Kingdom of God <em class="text-gray-500">(conversion)</em></li>
+            <li>The Transfiguration on Mount Tabor <em class="text-gray-500">(hope of glory)</em></li>
+            <li>The Institution of the Holy Eucharist <em class="text-gray-500">(Eucharistic love)</em></li>
+          </ol>
+        </div>
+      </div>
+    {% endif %}
+
+    </div>
+    </article>
+  </div>
+
+  {# ========== DIVINE MERCY ========== #}
+  <div x-show="tab === 'chaplet'" x-transition x-cloak>
+    <article class="bg-white rounded-2xl border border-brand-clay shadow-sm overflow-hidden">
+    <div class="relative aspect-[16/5] overflow-hidden bg-brand-purple/10">
+      <img src="{{ url_for('static', filename='img/devotion-mercy.webp') }}"
+           alt="" loading="lazy"
+           class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+    </div>
+    <div class="p-6 md:p-10">
+    {% if is_tamil %}
+      <h2 class="font-display text-2xl text-brand-purple">இரக்கத்தின் செபமாலை</h2>
+      <p class="text-gray-700 mt-3">செபமாலை மணிகளில் செபிக்கப்படுகிறது, குறிப்பாக மதியம் 3 மணிக்கு — இரக்கத்தின் வேளையில்.</p>
+
+      <div class="mt-5 space-y-4 text-gray-800 leading-relaxed">
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">தொடக்கத்தில்</p>
+          <p class="mt-2">விண்ணுலகச் செபம், அருள் நிறை மரியே, விசுவாச அறிக்கை — ஒவ்வொன்றாகச் சொல்லுங்கள்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">ஒவ்வொரு “பெரிய மணி”யில்</p>
+          <p class="mt-2">“நித்திய தந்தையே, உமது அன்பான திருமகனாகிய எங்கள் ஆண்டவர் இயேசு கிறிஸ்துவின் திரு உடலையும், திரு இரத்தத்தையும், திரு ஆன்மாவையும், தெய்வீகத்தையும் — எங்கள் பாவங்களுக்காகவும் உலகெங்கும் உள்ள மக்களின் பாவங்களுக்காகவும் பரிகாரமாக உமக்குக் காணிக்கையாக ஒப்புக் கொடுக்கிறேன்.”</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">ஒவ்வொரு “சிறிய மணி”யில் (10 முறை)</p>
+          <p class="mt-2">“அவரது துயரப் பாடுகளை முன்னிட்டு, எங்களுக்கும் உலகெங்கும் உள்ள மக்களுக்கும் இரக்கம் காட்டியருளும்.”</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">ஐந்து பத்துகள் முடிந்ததும் (மூன்று முறை)</p>
+          <p class="mt-2">“தூய கடவுளே, தூய வல்லமை மிக்கவரே, தூய அழியாதவரே, எங்களுக்கும் உலகெங்கும் உள்ள மக்களுக்கும் இரக்கம் காட்டியருளும்.”</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">முடிவில்</p>
+          <p class="mt-2">“ஓ இரக்கம் மிக்க இயேசுவே! நான் உம்மை நம்புகிறேன். ஓ இயேசுவே, மரியாயே, யோசேப்பே — நான் உங்களை நேசிக்கிறேன், ஆன்மாக்களை மீட்டருளும். ஆமென்.”</p>
+        </div>
+      </div>
+    {% else %}
+      <h2 class="font-display text-2xl text-brand-purple">{{ _('Chaplet of Divine Mercy') }}</h2>
+      <p class="text-gray-700 mt-3">{{ _('Prayed on rosary beads, especially at 3pm — the Hour of Mercy.') }}</p>
+      <ol class="list-decimal pl-6 mt-4 space-y-2 text-gray-700">
+        <li>{{ _('Begin with Our Father, Hail Mary and the Apostles\' Creed.') }}</li>
+        <li>{{ _('On each "Our Father" bead pray: "Eternal Father, I offer You the Body and Blood, Soul and Divinity of Your dearly beloved Son, Our Lord Jesus Christ, in atonement for our sins and those of the whole world."') }}</li>
+        <li>{{ _('On each "Hail Mary" bead pray: "For the sake of His sorrowful Passion, have mercy on us and on the whole world."') }}</li>
+        <li>{{ _('Conclude three times: "Holy God, Holy Mighty One, Holy Immortal One, have mercy on us and on the whole world."') }}</li>
+      </ol>
+    {% endif %}
+    </div>
+    </article>
+  </div>
+
+  {# ========== STATIONS OF THE CROSS ========== #}
+  <div x-show="tab === 'stations'" x-transition x-cloak>
+    <article class="bg-white rounded-2xl border border-brand-clay shadow-sm overflow-hidden">
+    <div class="relative aspect-[16/5] overflow-hidden bg-brand-purple/10">
+      <img src="{{ url_for('static', filename='img/devotion-stations.webp') }}"
+           alt="" loading="lazy"
+           class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+    </div>
+    <div class="p-6 md:p-10">
+
+    {% if is_tamil %}
+      <h2 class="font-display text-2xl text-brand-purple">சிலுவைப் பாதை</h2>
+      <p class="text-gray-700 mt-3">இயேசுவின் பாடுகள் முதல் அடக்கம் வரை — 14 நிலைகள். குறிப்பாக தவக் காலத்தின் வெள்ளிக்கிழமைகளில் செபிக்கப்படுகிறது.</p>
+
+      <p class="mt-5 italic text-brand-purple">ஒவ்வொரு நிலையின் முன்: <strong>த.</strong> ஆண்டவராகிய இயேசுவே, உம்மை வழிபடுகிறோம், போற்றுகிறோம். <strong>ம.</strong> ஏனெனில், உமது தூய சிலுவையால் உலகை மீட்டருளினீர்.</p>
+
+      <ol class="list-decimal pl-6 mt-6 space-y-4 text-gray-700 leading-relaxed">
+        <li><strong class="text-brand-purple">இயேசு மரண தண்டனைக்கு உள்ளாக்கப்பட்டார்.</strong><br><span class="text-sm">பிலாத்து கூட்டத்தின் ஆரவாரத்திற்கு அஞ்சி, குற்றமற்ற இயேசுவை மரணத்திற்கு ஒப்படைத்தான். ஆண்டவரே, என் வாழ்வில் சத்தியத்திற்காக நிற்க அருள் தாரும்.</span></li>
+
+        <li><strong class="text-brand-purple">இயேசு சிலுவையைச் சுமக்கச் செய்யப்பட்டார்.</strong><br><span class="text-sm">இயேசு தாமாகவே சிலுவையை ஏற்றுக்கொண்டார். என் வாழ்வின் சிலுவைகளை முறுமுறுக்காமல் ஏற்க கற்றுக் கொள்ள வேண்டும்.</span></li>
+
+        <li><strong class="text-brand-purple">இயேசு முதல் முறை சிலுவையோடு கீழே விழுந்தார்.</strong><br><span class="text-sm">பளு தாங்காமல் இயேசு பூமியில் வீழ்ந்தார். வீழும் போதெல்லாம் மீண்டும் எழுந்திட எனக்குப் பெலன் தாரும்.</span></li>
+
+        <li><strong class="text-brand-purple">இயேசு தம் தாயைச் சந்தித்தார்.</strong><br><span class="text-sm">மரியாவின் இதயத்தில் தீர்க்கதரிசன வாள் ஊடுருவியது. தாய் மரியாவே, துன்பத்தில் என்னை வழிநடத்திச் செல்லும்.</span></li>
+
+        <li><strong class="text-brand-purple">சீரேன் ஊர் சீமோன் சிலுவை சுமக்க உதவினார்.</strong><br><span class="text-sm">அன்னியன் ஒருவன் இயேசுவின் சிலுவை சுமக்க கட்டாயப்படுத்தப்பட்டான். தயங்காமல் அயலானின் சுமைகளைப் பகிர அருள் தாரும்.</span></li>
+
+        <li><strong class="text-brand-purple">வெரோனிக்கா இயேசுவின் முகத்தைத் துடைத்தாள்.</strong><br><span class="text-sm">அவளது சிறு செயல் இயேசுவின் முகச் சாயலைப் பெற்றது. சிறு இரக்கச் செயல்களில் கிறிஸ்துவைக் காண அருள் தாரும்.</span></li>
+
+        <li><strong class="text-brand-purple">இயேசு இரண்டாம் முறை சிலுவையோடு கீழே விழுந்தார்.</strong><br><span class="text-sm">அதே வீழ்ச்சி, மீண்டும் அதே பாவம் — மீண்டும் என்னை எழுப்பும் ஆண்டவரே.</span></li>
+
+        <li><strong class="text-brand-purple">இயேசு எருசலேமின் பெண்களை ஆற்றினார்.</strong><br><span class="text-sm">தம்மிலும் தம் பிள்ளைகளில் வருத்தப்படும்படி இயேசு கூறினார். உலகின் துன்பத்தைக் கண்டு என் இதயம் கடினப்படாமல் இருக்க அருள் தாரும்.</span></li>
+
+        <li><strong class="text-brand-purple">இயேசு மூன்றாம் முறை கீழே விழுந்தார்.</strong><br><span class="text-sm">களைப்பின் உச்சத்தில் இயேசு வீழ்ந்தார். வெகுதூரம் சென்ற பாவத்திலிருந்தும் என்னை எழுப்பும் ஆற்றல் உமதே.</span></li>
+
+        <li><strong class="text-brand-purple">இயேசு ஆடைகள் களையப்பட்டார்.</strong><br><span class="text-sm">அவமானத்தோடு நிர்வாணமாக நிற்க இயேசு வேகமாய் ஏற்றுக்கொண்டார். தற்பெருமையின் ஆடைகளிலிருந்து என்னை விடுவித்தருளும்.</span></li>
+
+        <li><strong class="text-brand-purple">இயேசு சிலுவையில் அறையப்பட்டார்.</strong><br><span class="text-sm">ஆணிகள் தம்மை ஊடுருவியும், இயேசு “தந்தையே, அவர்களை மன்னியும்” என்று வேண்டினார். மன்னிக்கும் அருளை எனக்குத் தாரும்.</span></li>
+
+        <li><strong class="text-brand-purple">இயேசு சிலுவையில் மரித்தார்.</strong><br><span class="text-sm">“எல்லாம் நிறைவேறிற்று” — இயேசு தம் ஆவியை விட்டார். என் வாழ்வின் இறுதியிலும் உமது கையில் என் ஆவியை ஒப்படைக்கிறேன்.</span></li>
+
+        <li><strong class="text-brand-purple">இயேசு சிலுவையிலிருந்து இறக்கப்பட்டார்.</strong><br><span class="text-sm">மரியா தம் மகனைத் தம் மடியில் ஏற்றுக்கொண்டார். வேதனை நிறை தாயே, என் இறப்பின் வேளையில் என்னை ஏற்றுக்கொள்ளும்.</span></li>
+
+        <li><strong class="text-brand-purple">இயேசு கல்லறையில் வைக்கப்பட்டார்.</strong><br><span class="text-sm">மரித்த இயேசு கல்லறையில் வைக்கப்பட்டார். மூன்றாம் நாளில் உயிர்த்தெழும் நம்பிக்கையில் என் அன்றாட சாவுகளை நான் ஏற்றுக் கொள்கிறேன்.</span></li>
+      </ol>
+
+      <div class="mt-8 bg-brand-ivory rounded-xl p-5 border border-brand-clay">
+        <p class="text-sm uppercase tracking-wide text-brand-gold">முடிவில் (உயிர்ப்பு)</p>
+        <p class="mt-2 text-sm">ஆண்டவராகிய இயேசுவே, உமது பாடுகள் எங்களின் மீட்பாக மாறிற்று. உமது மரணம் எங்களுக்கு வாழ்வாயிற்று. உமது சிலுவையை ஏற்றுக் கொண்டு உம்மைப் பின்தொடரும் அருள் தாருமேன். ஆமென்.</p>
+      </div>
+
+    {% else %}
+      <h2 class="font-display text-2xl text-brand-purple">Stations of the Cross</h2>
+      <p class="text-gray-700 mt-3">Christ's journey from condemnation to the tomb — 14 stations. Traditionally prayed on Fridays of Lent.</p>
+
+      <p class="mt-5 italic text-brand-purple">At each station: <strong>V.</strong> We adore you, O Christ, and we praise you. <strong>R.</strong> Because by your holy cross you have redeemed the world.</p>
+
+      <ol class="list-decimal pl-6 mt-6 space-y-4 text-gray-700 leading-relaxed">
+        <li><strong class="text-brand-purple">Jesus is condemned to death.</strong><br><span class="text-sm">Pilate, fearing the crowd, hands over the innocent Jesus to be crucified. Lord, grant me courage to stand for truth in my life.</span></li>
+        <li><strong class="text-brand-purple">Jesus takes up his cross.</strong><br><span class="text-sm">Jesus willingly accepts the cross. Teach me to embrace the crosses of my own life without complaint.</span></li>
+        <li><strong class="text-brand-purple">Jesus falls the first time.</strong><br><span class="text-sm">The weight overcomes him and he falls. Strengthen me to rise again each time I fall.</span></li>
+        <li><strong class="text-brand-purple">Jesus meets his Mother.</strong><br><span class="text-sm">A sword pierces Mary's heart. Mother of Sorrows, walk with me in my suffering.</span></li>
+        <li><strong class="text-brand-purple">Simon of Cyrene helps Jesus carry the cross.</strong><br><span class="text-sm">A stranger is pressed into service. Open my eyes to the chance to share my neighbour's burdens.</span></li>
+        <li><strong class="text-brand-purple">Veronica wipes the face of Jesus.</strong><br><span class="text-sm">Her small act of mercy receives Christ's image. Let me see Christ in small kindnesses.</span></li>
+        <li><strong class="text-brand-purple">Jesus falls the second time.</strong><br><span class="text-sm">The same fall, the same sin — Lord, raise me up again.</span></li>
+        <li><strong class="text-brand-purple">Jesus consoles the women of Jerusalem.</strong><br><span class="text-sm">"Weep not for me, but for yourselves and your children." Soften my heart toward the world's pain.</span></li>
+        <li><strong class="text-brand-purple">Jesus falls the third time.</strong><br><span class="text-sm">Exhausted, he falls again. Yet your power lifts even those who have fallen far.</span></li>
+        <li><strong class="text-brand-purple">Jesus is stripped of his garments.</strong><br><span class="text-sm">Stripped of dignity, Christ accepts it. Strip me of pride.</span></li>
+        <li><strong class="text-brand-purple">Jesus is nailed to the cross.</strong><br><span class="text-sm">"Father, forgive them, for they know not what they do." Grant me the grace to forgive.</span></li>
+        <li><strong class="text-brand-purple">Jesus dies on the cross.</strong><br><span class="text-sm">"It is finished." Into your hands I commend my spirit at the end of my life.</span></li>
+        <li><strong class="text-brand-purple">Jesus is taken down from the cross.</strong><br><span class="text-sm">Mary receives her son into her lap. Mother of Sorrows, receive me at my death.</span></li>
+        <li><strong class="text-brand-purple">Jesus is laid in the tomb.</strong><br><span class="text-sm">In the hope of the third day, I accept the small deaths of my daily life.</span></li>
+      </ol>
+
+      <div class="mt-8 bg-brand-ivory rounded-xl p-5 border border-brand-clay">
+        <p class="text-sm uppercase tracking-wide text-brand-gold">Concluding Prayer (Resurrection)</p>
+        <p class="mt-2 text-sm">Lord Jesus Christ, your Passion has become our salvation, your death our life. Grant us the grace to take up the cross and follow you. Amen.</p>
+      </div>
+    {% endif %}
+
+    </div>
+    </article>
+  </div>
+
+  {# ========== LITANIES ========== #}
+  <div x-show="tab === 'litanies'" x-transition x-cloak>
+    <article class="bg-white rounded-2xl border border-brand-clay shadow-sm overflow-hidden">
+    <div class="relative aspect-[16/5] overflow-hidden bg-brand-purple/10">
+      <img src="{{ url_for('static', filename='img/devotion-litanies.webp') }}"
+           alt="" loading="lazy"
+           class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+    </div>
+    <div class="p-6 md:p-10">
+
+    {% if is_tamil %}
+      <h2 class="font-display text-2xl text-brand-purple">லித்தனிய செபங்கள்</h2>
+      <p class="text-gray-700 mt-3">அழைப்பு–மறுமொழி வடிவில் அமைந்த தியான செபங்கள். ஒருவர் முதல் வரியைச் சொல்ல, மற்றவர்கள் “எங்களுக்காக வேண்டிக் கொள்ளும்” / “எங்கள் மீது இரக்கம் வையும்” என்று மறுமொழி கூறுவர்.</p>
+
+      {# Sacred Heart Litany #}
+      <h3 class="font-display text-xl text-brand-purple mt-8">இயேசுவின் திரு இருதயப் பாடல்</h3>
+      <p class="text-sm text-gray-600 mt-2">(ஜூன் மாதம் இயேசுவின் திரு இருதய மாதம்)</p>
+      <div class="mt-3 grid sm:grid-cols-2 gap-x-6 gap-y-1 text-sm">
+        <p>இறைவா, எங்கள் மீது இரக்கம் வையும்.</p>
+        <p>கிறிஸ்துவே, எங்கள் மீது இரக்கம் வையும்.</p>
+        <p>இறைவா, எங்கள் மீது இரக்கம் வையும்.</p>
+        <p>கிறிஸ்துவே, எங்கள் வேண்டுதலைக் கேட்டருளும்.</p>
+        <p>விண்ணுலகில் இருக்கிற தந்தையே,</p>
+        <p>உலகை மீட்ட மகனாகிய இறைவா,</p>
+        <p>தூய ஆவியாகிய இறைவா,</p>
+        <p>தூய திரித்துவமாகிய ஒரே இறைவா,</p>
+      </div>
+
+      <p class="text-xs uppercase tracking-wide text-brand-gold mt-5">இயேசுவின் திரு இருதயமே...</p>
+      <p class="text-xs text-gray-500">(மறுமொழி: “எங்கள் மீது இரக்கம் வையும்”)</p>
+      <ul class="list-disc pl-6 mt-2 space-y-1 text-sm text-gray-700 columns-2">
+        <li>நித்திய தந்தையின் மகனின் இருதயமே</li>
+        <li>தூய ஆவியால் கன்னி தாயில் உருவாக்கப்பட்ட இருதயமே</li>
+        <li>இறைவார்த்தையோடு தனிப்பட்ட முறையில் ஒன்றித்த இருதயமே</li>
+        <li>எல்லையற்ற மாட்சி பெற்ற இருதயமே</li>
+        <li>இறைவனின் தூய ஆலயமே</li>
+        <li>உன்னதரின் கூடாரமே</li>
+        <li>இறைவனின் வீடே, விண்ணகத்தின் வாயிலே</li>
+        <li>அன்பின் சுடரோளி நிறை இருதயமே</li>
+        <li>நீதி, அன்பின் இல்லமே</li>
+        <li>நற்குணம், அன்பு நிறை இருதயமே</li>
+        <li>எல்லா நற்பண்புகளின் ஆழமே</li>
+        <li>எல்லாப் புகழுக்கும் தகுந்த இருதயமே</li>
+        <li>எல்லா இதயங்களின் அரசே, மையமே</li>
+        <li>ஞானமும் அறிவும் நிறை இருதயமே</li>
+        <li>இறைத்தன்மை முழுவதும் வாழும் இருதயமே</li>
+        <li>உமது தந்தை மகிழ்ந்த இருதயமே</li>
+        <li>எங்கள் அனைவரின் ஆழ்ந்த அன்பின் ஊற்றே</li>
+        <li>முடிவில்லாக் குன்றுகளின் விழைவே</li>
+        <li>பொறுமையும் பேரிரக்கமும் நிறை இருதயமே</li>
+        <li>உம்மை அழைப்போருக்கு எல்லா நிறை அளிப்பவரே</li>
+        <li>வாழ்வின், புனிதத்தின் ஊற்றே</li>
+        <li>எங்கள் பாவங்களுக்கு பரிகாரமே</li>
+        <li>நிந்தைகளால் நிறையப்பெற்ற இருதயமே</li>
+        <li>எங்கள் தீமைகளால் நொறுக்கப்பட்ட இருதயமே</li>
+        <li>சாவு வரை கீழ்ப்படிந்த இருதயமே</li>
+        <li>ஈட்டியால் ஊடுருவப்பட்ட இருதயமே</li>
+        <li>எல்லா ஆறுதலின் ஊற்றே</li>
+        <li>எங்கள் வாழ்வே, உயிர்ப்பே</li>
+        <li>எங்கள் சமாதானமும் ஒப்புரவுமாகிய இருதயமே</li>
+        <li>பாவத்திற்கான பரிகாரமே</li>
+        <li>உம்மில் நம்பிக்கை வைப்போரின் மீட்பே</li>
+        <li>உம்மில் இறப்போரின் நம்பிக்கையே</li>
+        <li>எல்லா புனிதர்களின் மகிழ்வே</li>
+      </ul>
+
+      <div class="mt-6 space-y-2 text-sm">
+        <p><strong>த.</strong> ஆட்டுக்குட்டியாகிய இறைவா, உலகின் பாவங்களைப் போக்குபவரே, <strong>ம.</strong> எங்களைத் தப்புவித்தருளும்.</p>
+        <p><strong>த.</strong> மனத்தாழ்மையும் தயவும் நிறை இயேசுவே, <strong>ம.</strong> எங்கள் இதயங்களை உமது இதயம் போலாக்கும்.</p>
+        <p class="mt-4">செபிப்போமாக: எல்லாம் வல்ல நித்திய இறைவா, உமது அன்பு மகனின் இருதயத்தைப் பாருமே; எங்கள் பெயரால் அவர் உமக்குச் செலுத்திய துதிகளையும் பரிகாரத் தியாகங்களையும் ஏற்றருளும். உமது இரக்கத்தை நாடி வேண்டிக் கொள்ளும் நாங்கள் மன்னிப்பும் அருளும் பெறும்படி, அதே கிறிஸ்து எங்கள் ஆண்டவரின் வழியாக கேட்கிறோம். ஆமென்.</p>
+      </div>
+
+      {# Litany of Loreto — Marian #}
+      <h3 class="font-display text-xl text-brand-purple mt-10">தூய மரியாயின் லொரேத்தோ பாடல்</h3>
+      <p class="text-sm text-gray-600 mt-2">(மறுமொழி: “எங்களுக்காக வேண்டிக் கொள்ளும்”)</p>
+      <ul class="list-disc pl-6 mt-2 space-y-1 text-sm text-gray-700 columns-2">
+        <li>தூய மரியாயே</li>
+        <li>இறைவனின் தூய தாயே</li>
+        <li>கன்னியர்களில் தூயவரே</li>
+        <li>கிறிஸ்துவின் தாயே</li>
+        <li>திருச்சபையின் தாயே</li>
+        <li>இறை அருளின் தாயே</li>
+        <li>தூய்மை மிக்க தாயே</li>
+        <li>கறையற்ற தாயே</li>
+        <li>மாசற்ற தாயே</li>
+        <li>அன்பின் தாயே</li>
+        <li>அதிசயத்துக்குரிய தாயே</li>
+        <li>நல்வழிகாட்டும் தாயே</li>
+        <li>படைப்பாளரின் தாயே</li>
+        <li>மீட்பரின் தாயே</li>
+        <li>மிக்க விவேகமுள்ள கன்னியே</li>
+        <li>மதிப்புக்குரிய கன்னியே</li>
+        <li>எல்லோராலும் புகழப்படத் தக்க கன்னியே</li>
+        <li>வலிமை மிக்க கன்னியே</li>
+        <li>இரக்கம் மிக்க கன்னியே</li>
+        <li>உண்மை நிறை கன்னியே</li>
+        <li>நீதியின் கண்ணாடியே</li>
+        <li>ஞானத்தின் இருப்பிடமே</li>
+        <li>எங்கள் மகிழ்ச்சிக்குக் காரணியே</li>
+        <li>ஆவியின் கலனே</li>
+        <li>மதிப்புக்குரிய கலனே</li>
+        <li>பக்தியின் சிறப்பு கலனே</li>
+        <li>தாவீதின் மாடமே</li>
+        <li>பொற்கோபுரமே</li>
+        <li>தந்தம் ஆலயமே</li>
+        <li>பொன் வீடே</li>
+        <li>ஒப்பந்தப் பேழையே</li>
+        <li>விண்ணுலக வாயிலே</li>
+        <li>விடியற்கால விண்மீனே</li>
+        <li>நோயாளிகளின் ஆரோக்கியமே</li>
+        <li>பாவிகளின் புகலிடமே</li>
+        <li>நாடு கடத்தப்பட்டோரின் ஆறுதலே</li>
+        <li>துயருற்றோரின் ஆறுதலே</li>
+        <li>கிறிஸ்தவர்களின் உதவியே</li>
+        <li>தூதர்களின் அரசியே</li>
+        <li>தந்தையர்களின் அரசியே</li>
+        <li>இறைவாக்கினர்களின் அரசியே</li>
+        <li>திருத்தூதர்களின் அரசியே</li>
+        <li>மறைசாட்சிகளின் அரசியே</li>
+        <li>உறுதியாளர்களின் அரசியே</li>
+        <li>கன்னியர்களின் அரசியே</li>
+        <li>எல்லாப் புனிதர்களின் அரசியே</li>
+        <li>உற்பவியில் கறையின்றிப் பிறந்த அரசியே</li>
+        <li>விண்ணுலகிற்கு எடுத்துக்கொள்ளப்பட்ட அரசியே</li>
+        <li>தூய செபமாலையின் அரசியே</li>
+        <li>குடும்பத்தின் அரசியே</li>
+        <li>சமாதானத்தின் அரசியே</li>
+      </ul>
+
+    {% else %}
+      <h2 class="font-display text-2xl text-brand-purple">Litanies</h2>
+      <p class="text-gray-700 mt-3">Call-and-response prayers of devotion. The leader says each invocation; all respond with the refrain.</p>
+
+      <h3 class="font-display text-xl text-brand-purple mt-8">Litany of the Sacred Heart of Jesus</h3>
+      <p class="text-sm text-gray-600 mt-1">(Refrain: <em>have mercy on us</em>)</p>
+      <ul class="list-disc pl-6 mt-3 space-y-1 text-sm text-gray-700 columns-2">
+        <li>Heart of Jesus, Son of the Eternal Father</li>
+        <li>Heart of Jesus, formed by the Holy Spirit in the womb of the Virgin Mother</li>
+        <li>Heart of Jesus, substantially united to the Word of God</li>
+        <li>Heart of Jesus, of infinite majesty</li>
+        <li>Heart of Jesus, sacred temple of God</li>
+        <li>Heart of Jesus, tabernacle of the Most High</li>
+        <li>Heart of Jesus, house of God and gate of heaven</li>
+        <li>Heart of Jesus, burning furnace of charity</li>
+        <li>Heart of Jesus, abode of justice and love</li>
+        <li>Heart of Jesus, full of goodness and love</li>
+        <li>Heart of Jesus, abyss of all virtues</li>
+        <li>Heart of Jesus, most worthy of all praise</li>
+        <li>Heart of Jesus, king and centre of all hearts</li>
+        <li>Heart of Jesus, in whom are all the treasures of wisdom and knowledge</li>
+        <li>Heart of Jesus, in whom dwells the fullness of divinity</li>
+        <li>Heart of Jesus, in whom the Father was well pleased</li>
+        <li>Heart of Jesus, of whose fullness we have all received</li>
+        <li>Heart of Jesus, desire of the everlasting hills</li>
+        <li>Heart of Jesus, patient and most merciful</li>
+        <li>Heart of Jesus, enriching all who invoke you</li>
+        <li>Heart of Jesus, fountain of life and holiness</li>
+        <li>Heart of Jesus, propitiation for our sins</li>
+        <li>Heart of Jesus, loaded down with reproaches</li>
+        <li>Heart of Jesus, bruised for our offences</li>
+        <li>Heart of Jesus, obedient unto death</li>
+        <li>Heart of Jesus, pierced with a lance</li>
+        <li>Heart of Jesus, source of all consolation</li>
+        <li>Heart of Jesus, our life and resurrection</li>
+        <li>Heart of Jesus, our peace and reconciliation</li>
+        <li>Heart of Jesus, victim for our sins</li>
+        <li>Heart of Jesus, salvation of those who hope in you</li>
+        <li>Heart of Jesus, hope of those who die in you</li>
+        <li>Heart of Jesus, delight of all the saints</li>
+      </ul>
+
+      <p class="mt-4 italic text-brand-purple">Jesus, meek and humble of heart, make our hearts like unto thine.</p>
+
+      <h3 class="font-display text-xl text-brand-purple mt-10">Litany of Loreto (Blessed Virgin Mary)</h3>
+      <p class="text-sm text-gray-600 mt-1">(Refrain: <em>pray for us</em>)</p>
+      <ul class="list-disc pl-6 mt-3 space-y-1 text-sm text-gray-700 columns-2">
+        <li>Holy Mary</li>
+        <li>Holy Mother of God</li>
+        <li>Holy Virgin of Virgins</li>
+        <li>Mother of Christ</li>
+        <li>Mother of the Church</li>
+        <li>Mother of divine grace</li>
+        <li>Mother most pure</li>
+        <li>Mother most chaste</li>
+        <li>Mother inviolate</li>
+        <li>Mother undefiled</li>
+        <li>Mother most amiable</li>
+        <li>Mother most admirable</li>
+        <li>Mother of good counsel</li>
+        <li>Mother of our Creator</li>
+        <li>Mother of our Saviour</li>
+        <li>Virgin most prudent</li>
+        <li>Virgin most venerable</li>
+        <li>Virgin most renowned</li>
+        <li>Virgin most powerful</li>
+        <li>Virgin most merciful</li>
+        <li>Virgin most faithful</li>
+        <li>Mirror of justice</li>
+        <li>Seat of wisdom</li>
+        <li>Cause of our joy</li>
+        <li>Spiritual vessel</li>
+        <li>Vessel of honour</li>
+        <li>Singular vessel of devotion</li>
+        <li>Mystical rose</li>
+        <li>Tower of David</li>
+        <li>Tower of ivory</li>
+        <li>House of gold</li>
+        <li>Ark of the covenant</li>
+        <li>Gate of heaven</li>
+        <li>Morning star</li>
+        <li>Health of the sick</li>
+        <li>Refuge of sinners</li>
+        <li>Comforter of the afflicted</li>
+        <li>Help of Christians</li>
+        <li>Queen of Angels</li>
+        <li>Queen of Patriarchs</li>
+        <li>Queen of Prophets</li>
+        <li>Queen of Apostles</li>
+        <li>Queen of Martyrs</li>
+        <li>Queen of Confessors</li>
+        <li>Queen of Virgins</li>
+        <li>Queen of all Saints</li>
+        <li>Queen conceived without original sin</li>
+        <li>Queen assumed into heaven</li>
+        <li>Queen of the most holy Rosary</li>
+        <li>Queen of families</li>
+        <li>Queen of peace</li>
+      </ul>
+
+      <h3 class="font-display text-xl text-brand-purple mt-10">Litany of St. Joseph</h3>
+      <p class="text-sm text-gray-600 mt-1">(Refrain: <em>pray for us</em>)</p>
+      <ul class="list-disc pl-6 mt-3 space-y-1 text-sm text-gray-700 columns-2">
+        <li>St. Joseph</li>
+        <li>Illustrious son of David</li>
+        <li>Light of patriarchs</li>
+        <li>Spouse of the Mother of God</li>
+        <li>Chaste guardian of the Virgin</li>
+        <li>Foster father of the Son of God</li>
+        <li>Watchful defender of Christ</li>
+        <li>Head of the Holy Family</li>
+        <li>Joseph most just</li>
+        <li>Joseph most chaste</li>
+        <li>Joseph most prudent</li>
+        <li>Joseph most courageous</li>
+        <li>Joseph most obedient</li>
+        <li>Joseph most faithful</li>
+        <li>Mirror of patience</li>
+        <li>Lover of poverty</li>
+        <li>Model of artisans</li>
+        <li>Glory of domestic life</li>
+        <li>Guardian of virgins</li>
+        <li>Pillar of families</li>
+        <li>Solace of the afflicted</li>
+        <li>Hope of the sick</li>
+        <li>Patron of the dying</li>
+        <li>Terror of demons</li>
+        <li>Protector of the Holy Church</li>
+      </ul>
+    {% endif %}
+
+    </div>
+    </article>
+  </div>
+
+  {# ========== EUCHARISTIC PRAYERS ========== #}
+  <div x-show="tab === 'eucharist'" x-transition x-cloak>
+    <article class="bg-white rounded-2xl border border-brand-clay shadow-sm overflow-hidden">
+    <div class="relative aspect-[16/5] overflow-hidden bg-brand-purple/10">
+      <img src="{{ url_for('static', filename='img/devotion-eucharist.webp') }}"
+           alt="" loading="lazy"
+           class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+    </div>
+    <div class="p-6 md:p-10">
+
+    {% if is_tamil %}
+      <h2 class="font-display text-2xl text-brand-purple">திருநற்கருணை செபங்கள்</h2>
+      <p class="text-gray-700 mt-3">திருநற்கருணை உள்வாங்கும் முன்னும் பின்னும் சொல்லப்படும் தனிப்பட்ட பக்திச் செபங்கள்.</p>
+
+      <div class="mt-8 space-y-8 text-gray-800 leading-relaxed">
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">திருநற்கருணை உள்வாங்கும் முன் (தோமாஸ் அக்வைனாஸ்)</p>
+          <p class="mt-2">எல்லாம் வல்ல, என்றும் உள்ள இறைவா, இதோ உமது அன்பு மகனாகிய எங்கள் ஆண்டவர் இயேசு கிறிஸ்துவின் திருநற்கருணை உணவை உள்வாங்க உமக்கு முன் வருகிறேன். ஒரு நோயாளி தம் வாழ்வைத் தரும் மருத்துவரை அணுகுவது போலவும், அசுத்தமாய் உள்ளவன் இரக்கத்தின் ஊற்றை அணுகுவது போலவும், குருடன் நித்திய ஒளியை அணுகுவது போலவும், வறியவன் விண்ணகத்தின் தலைவரை அணுகுவது போலவும், நான் உமது எல்லையற்ற இரக்கத்தை வேண்டி நிற்கிறேன். எனது நோயை நீக்கும், எனது அசுத்தங்களைக் கழுவும், எனது குருட்டை அகற்றும், எனது வறுமையை நிறைவாக்கும். உமது தூய திரு உடலையும், திரு இரத்தத்தையும் என் வாழ்வின் பரிசாகவும், என் இறப்பின் வேளையில் என் ஆற்றலாகவும் ஆக்கியருளும். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">திருநற்கருணை உள்வாங்கிய பின் (தோமாஸ் அக்வைனாஸ்)</p>
+          <p class="mt-2">தூய ஆண்டவராகிய தந்தையே, எல்லாம் வல்ல, என்றும் உள்ள இறைவா, பாவியாகிய எனக்கு உமது மகன் இயேசு கிறிஸ்துவின் தூய திரு உடலையும் திரு இரத்தத்தையும் வழங்கியதற்காக நன்றி தெரிவிக்கிறேன். எனது தகுதியை அடிப்படையாகக் கொண்டல்ல, உமது இரக்கத்தின் கருணையால் மட்டுமே இதனை அளித்தீர். இவ்வுள்வாங்கல் என் பாவங்களுக்குத் தண்டனை அல்ல, மீட்பின் காரணமாக மாறட்டும். விசுவாசத்தின் கவசமாகவும், நற்செயல்களின் கேடயமாகவும், என் தீய நாட்டங்களுக்கு எதிராக ஒளியாகவும், எனது இரசனைக்கு உணர்வாகவும், அன்பின் வாக்களிப்பாகவும், என் பகைவர்களுக்கு எதிராக வலிமை பெற்ற கவசமாகவும், எனது நற்பண்புகளின் வழிகாட்டியாகவும், விசுவாசத்தில் உறுதிப்படுத்தும் கோட்டையாகவும், நம்பிக்கையில் வளர்ச்சியாகவும், அன்பின் தீப்பற்றலாகவும், மாறும் வரம் ஆகட்டும். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">திருநற்கருணை உள்வாங்கிய பின் (சுருக்கம்)</p>
+          <p class="mt-2">ஆண்டவராகிய இயேசுவே, என்னில் தங்கியிருந்து, என்னை உமதுவயப்படுத்தும். உமது இரக்கத்திற்காக நன்றி. உமது அன்புக்காக நன்றி. உமது நிறைவில் என்னை உமக்கே அர்ப்பணிக்கிறேன். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">திருநற்கருணை வழிபாட்டிற்கு முன் (Adoremus)</p>
+          <p class="mt-2">திருநற்கருணையில் தங்கியிருக்கும் இயேசுவே, உம்மை வழிபடுகிறேன், போற்றுகிறேன், உமக்கு நன்றி கூறுகிறேன், உம்மை நேசிக்கிறேன். உலகெங்கும் உள்ள திருநற்கருணை சபையங்களில் உமக்கு செலுத்தப்படாத பக்திக்காக, என் உளமார்ந்த அன்பினால் பரிகாரம் செய்கிறேன். ஆமென்.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">ஆன்மீக ஒன்றிப்பு (Spiritual Communion — திருப்பலிக்குச் செல்ல முடியாத போது)</p>
+          <p class="mt-2">என் இயேசுவே, மிகவும் தூய திருநற்கருணையில் நீர் உண்மையாக இருக்கிறீர் என்று நான் விசுவசிக்கிறேன். எல்லாவற்றிற்கும் மேலாக நான் உம்மை நேசிக்கிறேன். உம்மை என் ஆன்மாவில் பெற விரும்புகிறேன். திருநற்கருணையில் உம்மை உள்வாங்க இப்போது முடியாதலால், ஆன்மீக ரீதியில் என் இதயத்திற்கு வாரும். உம்மை ஏற்கனவே பெற்றதைப் போல் நான் உம்மை அரவணைக்கிறேன், என்னை முழுவதுமாக உமக்கு இணைக்கிறேன். உம்மை விட்டு என்றும் பிரிய நான் விடாதேயும். ஆமென்.</p>
+        </div>
+      </div>
+
+    {% else %}
+      <h2 class="font-display text-2xl text-brand-purple">Eucharistic Prayers</h2>
+      <p class="text-gray-700 mt-3">Personal devotions for before and after receiving Holy Communion.</p>
+
+      <div class="mt-8 space-y-8 text-gray-800 leading-relaxed">
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Before Communion (St. Thomas Aquinas)</p>
+          <p class="mt-2">Almighty and ever-living God, I approach the sacrament of your only-begotten Son, our Lord Jesus Christ. I come sick to the doctor of life, unclean to the fountain of mercy, blind to the radiance of eternal light, and poor and needy to the Lord of heaven and earth. Lord, in your great generosity, heal my sickness, wash away my defilement, enlighten my blindness, enrich my poverty. May I receive the bread of angels, the King of kings, the Lord of lords, with humble reverence, with the purity and faith, the repentance and love that will benefit my soul's salvation. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">After Communion (St. Thomas Aquinas)</p>
+          <p class="mt-2">Lord, Father all-powerful and ever-living God, I thank you, for even though I am a sinner, your unprofitable servant, not because of my worth but in the kindness of your mercy, you have fed me with the precious Body and Blood of your Son, our Lord Jesus Christ. I pray that this Holy Communion may not bring me condemnation and punishment, but forgiveness and salvation. May it be a helmet of faith and a shield of good will. May it purify me from evil ways and put an end to my evil passions. May it bring me charity and patience, humility and obedience, and growth in the power to do good. May it be my strong defence against all my enemies, visible and invisible, and the perfect calming of all my evil impulses, bodily and spiritual. May it unite me more closely to you, the one true God, and lead me safely through death to everlasting happiness with you. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Adoration of the Blessed Sacrament</p>
+          <p class="mt-2">O Jesus, present in the Blessed Sacrament, I adore you, I praise you, I thank you, I love you. In reparation for the indifference and ingratitude shown to you in tabernacles throughout the world, I offer you my heart. Amen.</p>
+        </div>
+
+        <div>
+          <p class="text-sm uppercase tracking-wide text-brand-gold">Act of Spiritual Communion</p>
+          <p class="mt-2">My Jesus, I believe that you are present in the Most Holy Sacrament. I love you above all things, and I desire to receive you into my soul. Since I cannot at this moment receive you sacramentally, come at least spiritually into my heart. I embrace you as if you were already there and unite myself wholly to you. Never permit me to be separated from you. Amen.</p>
+        </div>
+      </div>
+    {% endif %}
+
+    </div>
+    </article>
+  </div>
+
+  {# ========== NOVENAS ========== #}
+  <div x-show="tab === 'novena'" x-transition x-cloak>
+    <article class="bg-white rounded-2xl border border-brand-clay shadow-sm overflow-hidden">
+    <div class="relative aspect-[16/5] overflow-hidden bg-brand-purple/10">
+      <img src="{{ url_for('static', filename='img/devotion-novena.webp') }}"
+           alt="" loading="lazy"
+           class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+    </div>
+    <div class="p-6 md:p-10">
+    {% if is_tamil %}
+      <h2 class="font-display text-2xl text-brand-purple">பொதுவான ஒன்பது நாள் செபங்கள்</h2>
+      <p class="text-gray-700 mt-3">ஒரு குறிப்பிட்ட நோக்கத்திற்காக தொடர்ந்து ஒன்பது நாட்கள் ஒருமனத்துடன் செய்யப்படும் செபம்.</p>
+      <ul class="grid sm:grid-cols-2 gap-3 mt-6">
+        {% for n in [
+          'இயேசுவின் திரு இருதயம்',
+          'திவ்விய இரக்கம்',
+          'மாசற்ற இருதய மரியாள்',
+          'நித்திய சகாய மாதா',
+          'புனித யோசேப்பு',
+          'புனித யூதா (கைவிடப்பட்ட காரியங்களுக்கு)',
+          'பதுவை புனித அந்தோனியார்',
+          'பரிசுத்த ஆவியானவர்',
+          'லிசியோ சின்ன புனித தெரசா',
+        ] %}
+          <li class="bg-brand-ivory rounded-xl px-4 py-3 border border-brand-clay">{{ n }}</li>
+        {% endfor %}
+      </ul>
+      <p class="text-sm text-gray-500 mt-6">வழிநடத்தப்பட்ட ஒன்பது நாள் செபங்களுக்கு அருட்தந்தையின் YouTube சேனலைப் பாருங்கள்.</p>
+    {% else %}
+      <h2 class="font-display text-2xl text-brand-purple">{{ _('Common Novenas') }}</h2>
+      <p class="text-gray-700 mt-3">{{ _('A novena is nine consecutive days of focused prayer for a specific intention.') }}</p>
+      <ul class="grid sm:grid-cols-2 gap-3 mt-6">
+        {% for n in [
+          _('Sacred Heart of Jesus'), _('Divine Mercy'), _('Immaculate Heart of Mary'),
+          _('Our Lady of Perpetual Help'), _('St. Joseph'), _('St. Jude (lost causes)'),
+          _('St. Anthony of Padua'), _('Holy Spirit'), _('St. Thérèse of Lisieux'),
+        ] %}
+          <li class="bg-brand-ivory rounded-xl px-4 py-3 border border-brand-clay">{{ n }}</li>
+        {% endfor %}
+      </ul>
+      <p class="text-sm text-gray-500 mt-6">{{ _('Watch Father\'s YouTube channel for guided novenas.') }}</p>
+    {% endif %}
+    </div>
+    </article>
+  </div>
+
+  {# ========== ANGELUS ========== #}
+  <div x-show="tab === 'angelus'" x-transition x-cloak>
+    <article class="bg-white rounded-2xl border border-brand-clay shadow-sm overflow-hidden">
+    <div class="relative aspect-[16/5] overflow-hidden bg-brand-purple/10">
+      <img src="{{ url_for('static', filename='img/devotion-angelus.webp') }}"
+           alt="" loading="lazy"
+           class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+    </div>
+    <div class="p-6 md:p-10">
+    {% if is_tamil %}
+      <h2 class="font-display text-2xl text-brand-purple">ஆண்டவரின் தூதர் செபம் (திரிகாலச் செபம்)</h2>
+      <p class="text-gray-700 mt-3">பாரம்பரியமாக காலை 6, மதியம் 12, மாலை 6 மணிக்கு செபிக்கப்படுகிறது — அருட்தந்தையின் தினசரி செப வேளைகளுக்குப் பொருத்தமானது.</p>
+
+      <div class="mt-6 space-y-4 text-gray-800 leading-relaxed">
+        <p><strong>த.</strong> ஆண்டவரின் தூதர் மரியாவுக்கு அறிவித்தார்.<br>
+           <strong>ம.</strong> அவர் தூய ஆவியால் கருவுற்றார்.</p>
+        <p class="italic text-brand-purple">அருள் நிறை மரியே…</p>
+
+        <p><strong>த.</strong> இதோ ஆண்டவரின் அடிமை.<br>
+           <strong>ம.</strong> உமது வார்த்தையின்படியே எனக்கு ஆகட்டும்.</p>
+        <p class="italic text-brand-purple">அருள் நிறை மரியே…</p>
+
+        <p><strong>த.</strong> வார்த்தை மனிதரானார்.<br>
+           <strong>ம.</strong> நம் நடுவே குடியிருந்தார்.</p>
+        <p class="italic text-brand-purple">அருள் நிறை மரியே…</p>
+
+        <p><strong>த.</strong> கடவுளின் தூய தாயே, எங்களுக்காக வேண்டிக் கொள்ளும்.<br>
+           <strong>ம.</strong> கிறிஸ்துநாதரின் வாக்குறுதிகளுக்கு நாங்கள் தகுதியுள்ளவர்களாக மாற எங்களுக்காக வேண்டிக் கொள்ளும்.</p>
+
+        <div class="border-t border-brand-clay pt-4 mt-2">
+          <p class="text-sm uppercase tracking-wide text-brand-gold">முடிவில்</p>
+          <p class="mt-2">செபிப்போமாக: ஆண்டவராகிய எங்கள் கடவுளே, தூதரின் மங்கள வார்த்தை வழியாக உமது திருமகனாகிய இயேசு கிறிஸ்துவின் மனித அவதாரத்தை அறிந்த நாங்கள், அவரது பாடுகள், சாவு, உயிர்ப்பின் வழியாக விண்ணக மாட்சியை அடையும்படி உமது அருளை எங்கள் இதயங்களில் பொழியுமாறு உம்மை மன்றாடுகிறோம். எங்கள் ஆண்டவராகிய அதே கிறிஸ்துவின் வழியாக கேட்கிறோம். ஆமென்.</p>
+        </div>
+      </div>
+    {% else %}
+      <h2 class="font-display text-2xl text-brand-purple">{{ _('The Angelus') }}</h2>
+      <p class="text-gray-700 mt-3">{{ _('Traditionally prayed at 6am, noon, and 6pm — perfect alongside Father\'s daily prayer times.') }}</p>
+      <div class="mt-6 space-y-4 text-gray-800">
+        <p><strong>V.</strong> {{ _('The Angel of the Lord declared unto Mary,') }}<br><strong>R.</strong> {{ _('And she conceived of the Holy Spirit.') }}</p>
+        <p>{{ _('Hail Mary…') }}</p>
+        <p><strong>V.</strong> {{ _('Behold the handmaid of the Lord.') }}<br><strong>R.</strong> {{ _('Be it done unto me according to thy word.') }}</p>
+        <p>{{ _('Hail Mary…') }}</p>
+        <p><strong>V.</strong> {{ _('And the Word was made flesh,') }}<br><strong>R.</strong> {{ _('And dwelt among us.') }}</p>
+        <p>{{ _('Hail Mary…') }}</p>
+      </div>
+    {% endif %}
+    </div>
+    </article>
+  </div>
+
+  <p class="text-xs text-gray-400 text-center mt-10">
+    {% if is_tamil %}
+      தமிழ் ஜெபங்கள் ஆதாரம்: <a href="https://www.shtcg.org/prayers.php" class="underline">Sacred Heart Tamil Catholic Group</a> &amp; பாரம்பரிய கத்தோலிக்க ஜெபங்கள்.
+    {% endif %}
+  </p>
+
+</section>
+{% endblock %}

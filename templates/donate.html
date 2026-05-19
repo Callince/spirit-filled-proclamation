@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{ _('Support the Ministry') }} — {{ settings.site_title }}{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-4 py-12">
+  <div class="page-hero page-hero--center">
+    <img class="page-hero__img" src="{{ url_for('static', filename='img/donate.webp') }}" alt="" loading="eager">
+    <div class="page-hero__overlay"></div>
+    <div class="page-hero__content">
+      <h1 class="page-hero__title">{{ _('Support the Ministry') }}</h1>
+      <p class="page-hero__subtitle">{{ _('Your gift sustains daily prayer, evangelization and outreach.') }}</p>
+    </div>
+  </div>
+
+  <p class="text-center text-gray-600 max-w-xl mx-auto -mt-4 mb-10 italic">
+    {% if lang == 'ta' %}“ஒவ்வொருவரும் தம் இதயத்திற்கேற்பத் தந்தருளுங்கள்; கடவுள் மகிழ்ச்சியுடன் கொடுப்போரை நேசிக்கிறார்.” — 2 கொரி. 9:7{% else %}{{ _('“Each one must give as he has decided in his heart, for God loves a cheerful giver.” — 2 Cor. 9:7') }}{% endif %}
+  </p>
+
+  {% if settings.upi_id %}
+    <div class="bg-white rounded-3xl border border-brand-clay p-6 md:p-8 shadow-sm">
+      <h2 class="font-display text-2xl text-brand-purple text-center">{{ _('Give via UPI') }}</h2>
+      <p class="text-center text-gray-600 mt-2">{{ _('Scan the QR with any UPI app or use the ID below.') }}</p>
+
+      <div class="mt-6 grid sm:grid-cols-2 gap-6 items-center">
+        <div class="text-center">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=upi://pay?pa={{ settings.upi_id|urlencode }}&pn={{ settings.site_title|urlencode }}"
+               alt="UPI QR" class="mx-auto rounded-xl border" loading="lazy">
+        </div>
+        <div class="text-center sm:text-left">
+          <p class="text-xs uppercase text-brand-gold tracking-wide">{{ _('UPI ID') }}</p>
+          <p class="font-mono text-lg text-brand-purple mt-1 break-all">{{ settings.upi_id }}</p>
+          <p class="text-xs text-gray-500 mt-3">{{ _('GPay · PhonePe · Paytm · BHIM') }}</p>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if settings.bank_details_en %}
+    <div class="bg-white rounded-3xl border border-brand-clay p-6 md:p-8 shadow-sm mt-6">
+      <h2 class="font-display text-2xl text-brand-purple">{{ _('Bank Transfer') }}</h2>
+      <pre class="mt-3 text-sm text-gray-800 whitespace-pre-wrap font-body">{% if lang == 'ta' and settings.bank_details_ta %}{{ settings.bank_details_ta }}{% else %}{{ settings.bank_details_en }}{% endif %}</pre>
+    </div>
+  {% endif %}
+
+  <div class="text-center mt-10 text-sm text-gray-600">
+    <p>{{ _('For any questions about giving, please contact us.') }}</p>
+    <a href="{{ url_for('public.contact') }}" class="text-brand-purple underline">{{ _('Contact') }}</a>
+  </div>
+</section>
+{% endblock %}

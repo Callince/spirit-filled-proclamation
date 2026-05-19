@@ -1,0 +1,186 @@
+import os
+from datetime import datetime, date
+
+from flask import Flask, g, request, session, render_template, url_for
+from flask_babel import format_datetime, get_locale
+
+from config import Config, DevelopmentConfig, ProductionConfig
+from extensions import db, migrate, login_manager, babel, mail, limiter, scheduler
+from models import (
+    DEFAULT_SETTINGS,
+    SiteSetting,
+    DailyPrayer,
+    Sermon,
+    Event,
+)
+
+
+def select_locale():
+    lang = session.get("lang")
+    if lang in ("en", "ta"):
+        return lang
+    return request.accept_languages.best_match(["en", "ta"]) or "en"
+
+
+def create_app(config=None):
+    app = Flask(__name__, instance_relative_config=True)
+
+    if config is None:
+        config = ProductionConfig if os.environ.get("FLASK_ENV") == "production" else DevelopmentConfig
+    app.config.from_object(config)
+
+    os.makedirs(app.instance_path, exist_ok=True)
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+
+    db.init_app(app)
+    migrate.init_app(app, db)
+    login_manager.init_app(app)
+    babel.init_app(app, locale_selector=select_locale)
+    mail.init_app(app)
+    limiter.init_app(app)
+
+    from routes.public import bp as public_bp
+    from routes.admin import bp as admin_bp
+    from routes.api import bp as api_bp
+
+    app.register_blueprint(public_bp)
+    app.register_blueprint(admin_bp, url_prefix="/admin")
+    app.register_blueprint(api_bp, url_prefix="/api")
+
+    register_template_helpers(app)
+    register_error_handlers(app)
+    register_cli(app)
+
+    with app.app_context():
+        # Idempotent: creates any missing tables. On a fresh Render Postgres
+        # this builds the full current schema; on an existing DB it's a no-op.
+        # (Note: create_all does NOT add new columns to pre-existing tables —
+        # schema changes after first deploy need a migration.)
+        try:
+            db.create_all()
+        except Exception:
+            app.logger.warning("db.create_all() failed at startup", exc_info=True)
+        seed_default_settings()
+
+    if app.config.get("SCHEDULER_ENABLED") and not app.debug and not app.testing:
+        from jobs import register_jobs
+        register_jobs(app, scheduler)
+        if not scheduler.running:
+            scheduler.start()
+
+    @app.before_request
+    def _set_lang():
+        g.lang = select_locale()
+
+    @app.context_processor
+    def _ctx():
+        from services.liturgy import current_season
+        lang = g.get("lang", "en")
+        season_en, color, season_ta = current_season(date.today())
+        return {
+            "current_year": datetime.utcnow().year,
+            "lang": lang,
+            "settings": _settings_dict(),
+            "liturgical_season": season_ta if lang == "ta" else season_en,
+            "liturgical_season_en": season_en,
+            "liturgical_color": color,
+            "search_q": request.args.get("q", ""),
+            "turnstile_site_key": app.config["TURNSTILE_SITE_KEY"],
+            "plausible_domain": app.config.get("PLAUSIBLE_DOMAIN", ""),
+            "plausible_src": app.config.get("PLAUSIBLE_SRC", ""),
+        }
+
+    return app
+
+
+def _settings_dict():
+    rows = SiteSetting.query.all()
+    return {r.key: r.value or "" for r in rows}
+
+
+def seed_default_settings():
+    try:
+        existing = {row.key for row in SiteSetting.query.all()}
+    except Exception:
+        return
+    added = False
+    for key, value in DEFAULT_SETTINGS.items():
+        if key not in existing:
+            db.session.add(SiteSetting(key=key, value=value))
+            added = True
+    if added:
+        db.session.commit()
+
+
+def register_template_helpers(app):
+    @app.template_filter("youtube_id")
+    def youtube_id(url):
+        if not url:
+            return ""
+        import re
+        patterns = [
+            r"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/|youtube\.com/live/)([\w-]{11})",
+        ]
+        for p in patterns:
+            m = re.search(p, url)
+            if m:
+                return m.group(1)
+        return ""
+
+    @app.template_filter("youtube_thumb")
+    def youtube_thumb(url):
+        vid = youtube_id(url)
+        return f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg" if vid else ""
+
+    @app.template_filter("nice_date")
+    def nice_date(value):
+        if not value:
+            return ""
+        if isinstance(value, str):
+            return value
+        try:
+            return format_datetime(value, "EEEE, d MMMM y")
+        except Exception:
+            return value.strftime("%A, %d %B %Y")
+
+    @app.template_filter("nice_time")
+    def nice_time(value):
+        if not value:
+            return ""
+        try:
+            return format_datetime(value, "h:mm a")
+        except Exception:
+            return value.strftime("%I:%M %p")
+
+
+def register_error_handlers(app):
+    @app.errorhandler(404)
+    def _404(e):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(500)
+    def _500(e):
+        return render_template("errors/500.html"), 500
+
+
+def register_cli(app):
+    from cli import register_commands
+    register_commands(app)
+
+
+app = create_app()
+
+
+if __name__ == "__main__":
+    # NOTE: On Windows, opening http://localhost:5000/ in a browser causes
+    # a 2-second per-request delay because Windows resolves "localhost" to
+    # IPv6 (::1) first and waits for the IPv6 connection to time out before
+    # falling back to IPv4. The Flask dev server is IPv4-only.
+    #
+    # Use http://127.0.0.1:5000/ instead — every page loads in ~15 ms.
+    print("\n" + "=" * 60)
+    print("  Spirit-Filled Proclamation — dev server")
+    print("  Open: http://127.0.0.1:5000/   (NOT http://localhost:5000/)")
+    print("        Using localhost on Windows adds a 2s IPv6 timeout.")
+    print("=" * 60 + "\n")
+    app.run(host="0.0.0.0", port=5000, debug=True)
