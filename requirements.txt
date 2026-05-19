@@ -20,8 +20,6 @@ itsdangerous>=2.1
 Werkzeug>=3.0
 gunicorn>=21.2
 
-# Production database driver (Render/Heroku Postgres)
-psycopg2-binary>=2.9
 # Babel needs this to compile .po → .mo at build time
 Babel>=2.14
 

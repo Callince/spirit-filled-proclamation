@@ -79,7 +79,10 @@ class Config:
     BACKUP_BUCKET = os.environ.get("BACKUP_BUCKET", "")
     AWS_REGION = os.environ.get("AWS_REGION", "ap-south-1")
 
-    UPLOAD_FOLDER = str(BASE_DIR / "static" / "uploads" / "audio")
+    # Overridable so a Render persistent Disk path can be injected in prod
+    UPLOAD_FOLDER = os.environ.get(
+        "UPLOAD_FOLDER", str(BASE_DIR / "static" / "uploads" / "audio")
+    )
     MAX_CONTENT_LENGTH = 20 * 1024 * 1024  # 20 MB
 
     RATELIMIT_DEFAULT = "200 per hour"
