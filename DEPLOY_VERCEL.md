@@ -1,0 +1,77 @@
+# Deploying to Vercel
+
+> ⚠️ **Vercel is a sub-optimal host for this app.** It runs short-lived
+> serverless functions with a read-only filesystem and no always-on process.
+> Render (`DEPLOY.md`) or a DigitalOcean Droplet (`DEPLOY_DROPLET.md`) are
+> better fits. Use Vercel only if you specifically need its CDN/DX.
+>
+> What does NOT work on Vercel and the workaround:
+> | Feature | Problem | Workaround |
+> |---|---|---|
+> | Database | No persistent disk | **External Postgres** (Neon/Supabase, free) |
+> | Scheduler (12 PM YouTube sync…) | No background process | **External cron** → `/api/cron/*` |
+> | Audio uploads | Read-only FS | **S3** (boto3 already a dep) or skip |
+> | Disk caches | `/tmp` wiped per cold start | Auto — just slower (refetch) |
+> | Cold saint fetch (15–30 s) | 10 s timeout on Hobby (free) | **Pre-warm via cron** + Pro plan (60 s) |
+
+## 1. Get an external Postgres (required)
+Create a free database at **Neon** (<https://neon.tech>) or **Supabase**.
+Copy its connection string (looks like `postgres://user:pw@host/db`).
+`config.py` auto-rewrites `postgres://` → `postgresql://`.
+
+## 2. Push the repo to GitHub (already done)
+```bash
+git push origin main
+```
+
+## 3. Import into Vercel
+1. <https://vercel.com/new> → import `spirit-filled-proclamation`.
+2. Framework Preset: **Other**. Vercel detects `vercel.json` + `api/index.py`.
+3. Leave build/output blank — `@vercel/python` builds the function.
+
+## 4. Environment variables (Settings → Environment Variables)
+| Key | Value |
+|---|---|
+| `DATABASE_URL` | your Neon/Supabase connection string |
+| `SECRET_KEY` | `python -c "import secrets;print(secrets.token_urlsafe(48))"` |
+| `CRON_TOKEN` | another `secrets.token_urlsafe(32)` |
+| `SCHEDULER_ENABLED` | `0` |
+| `FLASK_ENV` | `production` |
+| `BASE_URL` | `https://<your-project>.vercel.app` |
+| `UPLOAD_FOLDER` | `/tmp/uploads/audio` (note: audio won't persist) |
+| `MAIL_DEFAULT_SENDER`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `YOUTUBE_API_KEY`, `YOUTUBE_CHANNEL_ID`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `ADMIN_EMAIL` | same as local `.env` |
+
+Deploy.
+
+## 5. First-run schema + admin
+The schema auto-creates on first request (`db.create_all()`). To seed the
+priest's login, run locally against the **prod** DB:
+```bash
+# in D:\vimal with the prod DATABASE_URL exported
+set DATABASE_URL=postgresql://...   &&  .venv\Scripts\flask --app app seed-admin
+```
+(Vercel has no shell; you seed from your machine pointed at the same DB.)
+
+## 6. Scheduled jobs (external cron)
+Vercel Cron on the free plan is **once-daily max** and needs `vercel.json`
+`crons` entries. Simpler: use **cron-job.org** hitting (token from step 4):
+```
+https://<proj>.vercel.app/api/cron/saint-prewarm?token=CRON_TOKEN   # 11:30 PM IST — avoids the 10s timeout next morning
+https://<proj>.vercel.app/api/cron/readings?token=CRON_TOKEN        # 04:00 AM
+https://<proj>.vercel.app/api/cron/youtube-sync?token=CRON_TOKEN    # 12:00 PM
+```
+`saint-prewarm` is important on Vercel: it warms the saint cache overnight so
+the first daytime visitor doesn't hit the 15–30 s fetch (which would time out
+on the free 10 s limit).
+
+## 7. Gmail OAuth redirect URI
+Google Cloud → Credentials → add:
+`https://<proj>.vercel.app/admin/mail/oauth/callback`
+
+## Known limitations on Vercel
+- **Audio uploads vanish** between deploys/cold-starts — wire S3 or avoid.
+- **Saint/OG images** can't be written to `static/` (read-only); they fall
+  back to remote URLs / the bundled fallback image automatically.
+- **First request after idle** is slow (cold start + uncached fetches).
+- **10 s function timeout** on Hobby — upgrade to Pro (60 s) if any page
+  still times out after pre-warming.

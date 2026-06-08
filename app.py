@@ -23,14 +23,25 @@ def select_locale():
 
 
 def create_app(config=None):
-    app = Flask(__name__, instance_relative_config=True)
+    # On read-only serverless hosts (Vercel/Lambda) only /tmp is writable, so
+    # point Flask's instance folder there. Harmless everywhere else.
+    instance_override = None
+    if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        instance_override = os.path.abspath("/tmp/instance")
+        os.environ.setdefault("UPLOAD_FOLDER", os.path.abspath("/tmp/uploads/audio"))
+
+    app = Flask(__name__, instance_relative_config=True, instance_path=instance_override)
 
     if config is None:
         config = ProductionConfig if os.environ.get("FLASK_ENV") == "production" else DevelopmentConfig
     app.config.from_object(config)
 
-    os.makedirs(app.instance_path, exist_ok=True)
-    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    # Best-effort writable dirs — never crash the app if the FS is read-only.
+    for _d in (app.instance_path, app.config["UPLOAD_FOLDER"]):
+        try:
+            os.makedirs(_d, exist_ok=True)
+        except OSError:
+            app.logger.warning("Could not create dir %s (read-only FS?)", _d)
 
     db.init_app(app)
     migrate.init_app(app, db)
