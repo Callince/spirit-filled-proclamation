@@ -26,6 +26,10 @@ gunicorn>=21.2
 psycopg2-binary>=2.9
 # Babel needs this to compile .po → .mo at build time
 Babel>=2.14
+# Turso / libSQL dialect for serverless SQLite (Vercel). Linux-only marker:
+# the Rust driver has manylinux wheels but no Windows wheel, and local dev
+# uses plain sqlite anyway, so skip it off-Linux.
+sqlalchemy-libsql>=0.1 ; sys_platform == "linux"
 
 # Gmail OAuth (send mail via Google API instead of SMTP app password)
 google-auth>=2.30

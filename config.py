@@ -14,18 +14,43 @@ def _bool(value, default=False):
 
 def _normalize_db_url(url: str) -> str:
     """Render/Heroku hand out 'postgres://…' but SQLAlchemy 2.x needs
-    'postgresql://' (and we prefer the psycopg v3 driver)."""
+    'postgresql://'."""
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)
     return url
 
 
-class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
-    SQLALCHEMY_DATABASE_URI = _normalize_db_url(
+def _resolve_database_uri() -> str:
+    """Pick the DB connection string, preferring Turso (libSQL) when set.
+
+    Turso is SQLite-compatible but remote, so it works on serverless hosts
+    (Vercel) where a local SQLite file can't persist. Configure with either:
+
+      TURSO_DATABASE_URL = libsql://<db>-<org>.turso.io   (from `turso db show`)
+      TURSO_AUTH_TOKEN   = <token>                        (from `turso db tokens create`)
+
+    …and we build the SQLAlchemy URL:
+      sqlite+libsql://<db>-<org>.turso.io/?authToken=<token>&secure=true
+
+    Falls back to DATABASE_URL (Postgres/SQLite), then a local SQLite file.
+    """
+    turso_url = os.environ.get("TURSO_DATABASE_URL", "").strip()
+    turso_token = os.environ.get("TURSO_AUTH_TOKEN", "").strip()
+    if turso_url:
+        host = turso_url.replace("libsql://", "").replace("https://", "").rstrip("/")
+        q = f"?authToken={turso_token}&secure=true" if turso_token else "?secure=true"
+        return f"sqlite+libsql://{host}/{q}"
+
+    return _normalize_db_url(
         os.environ.get("DATABASE_URL", f"sqlite:///{BASE_DIR / 'instance' / 'app.db'}")
     )
+
+
+class Config:
+    SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
+    SQLALCHEMY_DATABASE_URI = _resolve_database_uri()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # libSQL/Turso is remote SQLite — don't keep stale pooled connections.
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     # External-cron shared secret (free Render web services sleep, so the

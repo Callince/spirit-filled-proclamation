@@ -14,10 +14,24 @@
 > | Disk caches | `/tmp` wiped per cold start | Auto — just slower (refetch) |
 > | Cold saint fetch (15–30 s) | 10 s timeout on Hobby (free) | **Pre-warm via cron** + Pro plan (60 s) |
 
-## 1. Get an external Postgres (required)
-Create a free database at **Neon** (<https://neon.tech>) or **Supabase**.
-Copy its connection string (looks like `postgres://user:pw@host/db`).
-`config.py` auto-rewrites `postgres://` → `postgresql://`.
+## 1. Get a Turso (libSQL) database — SQLite that works on serverless
+Turso is SQLite-compatible but **remote**, so it persists on Vercel (a local
+SQLite *file* can't). Free tier is generous.
+
+```bash
+# install the Turso CLI (PowerShell)
+irm get.tur.so/install.ps1 | iex      # or: npm i -g turso
+turso auth signup                      # opens browser
+turso db create spiritfilledproclamation --location sin   # Singapore
+turso db show spiritfilledproclamation --url   # -> libsql://...-....turso.io
+turso db tokens create spiritfilledproclamation           # -> eyJhbGc...  (the token)
+```
+Keep the **URL** and the **token** for step 4. (`config.py` turns them into
+the `sqlite+libsql://…?authToken=…&secure=true` SQLAlchemy URL automatically.)
+
+> Alternative: a free **Neon/Supabase Postgres** also works — set `DATABASE_URL`
+> to its connection string instead of the two `TURSO_*` vars. `config.py`
+> rewrites `postgres://` → `postgresql://`.
 
 ## 2. Push the repo to GitHub (already done)
 ```bash
@@ -32,7 +46,8 @@ git push origin main
 ## 4. Environment variables (Settings → Environment Variables)
 | Key | Value |
 |---|---|
-| `DATABASE_URL` | your Neon/Supabase connection string |
+| `TURSO_DATABASE_URL` | `libsql://…-….turso.io` (from `turso db show … --url`) |
+| `TURSO_AUTH_TOKEN` | the `eyJ…` token (from `turso db tokens create …`) |
 | `SECRET_KEY` | `python -c "import secrets;print(secrets.token_urlsafe(48))"` |
 | `CRON_TOKEN` | another `secrets.token_urlsafe(32)` |
 | `SCHEDULER_ENABLED` | `0` |
@@ -43,14 +58,20 @@ git push origin main
 
 Deploy.
 
-## 5. First-run schema + admin
-The schema auto-creates on first request (`db.create_all()`). To seed the
-priest's login, run locally against the **prod** DB:
-```bash
-# in D:\vimal with the prod DATABASE_URL exported
-set DATABASE_URL=postgresql://...   &&  .venv\Scripts\flask --app app seed-admin
-```
-(Vercel has no shell; you seed from your machine pointed at the same DB.)
+## 5. First-run schema + admin (automatic — no shell needed)
+The schema auto-creates on first request (`db.create_all()`), and the owner
+login **auto-creates from env vars** on first boot (so you don't need a shell,
+which Vercel lacks). Add these to the Vercel env vars for the first deploy:
+
+| Key | Value |
+|---|---|
+| `ADMIN_EMAIL` | `spiritfilledproclamation@gmail.com` |
+| `ADMIN_PASSWORD` | a strong password you'll log in with |
+| `ADMIN_NAME` | `Father` (optional) |
+
+On the first request the app creates the owner account, then never touches it
+again (it only seeds when the users table is empty). **After you've logged in
+once, remove `ADMIN_PASSWORD`** from the env vars and redeploy for safety.
 
 ## 6. Scheduled jobs (external cron)
 Vercel Cron on the free plan is **once-daily max** and needs `vercel.json`

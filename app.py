@@ -72,6 +72,7 @@ def create_app(config=None):
         except Exception:
             app.logger.warning("db.create_all() failed at startup", exc_info=True)
         seed_default_settings()
+        _auto_seed_owner(app)
 
     if app.config.get("SCHEDULER_ENABLED") and not app.debug and not app.testing:
         from jobs import register_jobs
@@ -121,6 +122,33 @@ def seed_default_settings():
             added = True
     if added:
         db.session.commit()
+
+
+def _auto_seed_owner(app):
+    """Create the owner login on first boot from env vars — needed on
+    serverless hosts (Vercel) where there's no shell to run `flask seed-admin`.
+
+    Set ADMIN_EMAIL + ADMIN_PASSWORD in the host's env. Runs only when the
+    users table is empty, so it never overwrites an existing account. Once an
+    owner exists you can remove ADMIN_PASSWORD from the env.
+    """
+    from models import User
+    email = os.environ.get("ADMIN_EMAIL", "").strip()
+    password = os.environ.get("ADMIN_PASSWORD", "").strip()
+    if not (email and password):
+        return
+    try:
+        if User.query.count() > 0:
+            return
+        name = os.environ.get("ADMIN_NAME", "Father")
+        user = User(email=email, name=name, role="owner", is_active=True)
+        user.set_password(password)
+        db.session.add(user)
+        db.session.commit()
+        app.logger.info("Auto-seeded owner account %s", email)
+    except Exception:
+        db.session.rollback()
+        app.logger.warning("Auto-seed owner failed", exc_info=True)
 
 
 def register_template_helpers(app):
