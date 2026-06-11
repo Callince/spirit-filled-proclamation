@@ -15,7 +15,9 @@ requests>=2.31
 pywebpush>=2.0
 cryptography>=42.0
 Pillow>=10.2
-boto3>=1.34
+# boto3 (S3 backups) is optional & large (~90MB) — install separately if you
+# use S3 backups: `pip install boto3`. Omitted so serverless bundles (Vercel)
+# stay under the 250MB function limit. Local-disk backups need no boto3.
 itsdangerous>=2.1
 Werkzeug>=3.0
 gunicorn>=21.2

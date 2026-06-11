@@ -38,7 +38,13 @@ def _make_archive():
 
 
 def _upload_to_s3(local_path: Path) -> str:
-    import boto3
+    try:
+        import boto3
+    except ImportError as e:
+        raise RuntimeError(
+            "S3 backup requires boto3 — install it with `pip install boto3` "
+            "(omitted from the default install to keep serverless bundles small)."
+        ) from e
 
     bucket = current_app.config.get("BACKUP_BUCKET")
     region = current_app.config.get("AWS_REGION", "ap-south-1")
