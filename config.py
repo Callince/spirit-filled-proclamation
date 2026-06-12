@@ -20,38 +20,43 @@ def _normalize_db_url(url: str) -> str:
     return url
 
 
-def _resolve_database_uri() -> str:
-    """Pick the DB connection string, preferring Turso (libSQL) when set.
+def _resolve_database() -> tuple:
+    """Return (SQLALCHEMY_DATABASE_URI, SQLALCHEMY_ENGINE_OPTIONS).
 
-    Turso is SQLite-compatible but remote, so it works on serverless hosts
-    (Vercel) where a local SQLite file can't persist. Configure with either:
+    Prefers Turso (libSQL) when TURSO_DATABASE_URL is set — remote SQLite that
+    works on serverless (Vercel). Two non-obvious requirements of the
+    sqlalchemy-libsql + libsql-experimental stack:
 
-      TURSO_DATABASE_URL = libsql://<db>-<org>.turso.io   (from `turso db show`)
-      TURSO_AUTH_TOKEN   = <token>                        (from `turso db tokens create`)
-
-    …and we build the SQLAlchemy URL:
-      sqlite+libsql://<db>-<org>.turso.io/?authToken=<token>&secure=true
+      1. The driver URL must be https://host/?... (note the slash before "?").
+         A single slash yields "https://host?..." which Rust's http::Uri
+         rejects with InvalidUriChar. We use a DOUBLE slash in the SQLAlchemy
+         URL so url.database becomes "/" → the driver URL keeps its slash.
+      2. libsql-experimental IGNORES authToken in the query string; the token
+         must be passed as the `auth_token` connect arg. So we put it in
+         connect_args, NOT the URL.
 
     Falls back to DATABASE_URL (Postgres/SQLite), then a local SQLite file.
     """
+    opts = {"pool_pre_ping": True}
     turso_url = os.environ.get("TURSO_DATABASE_URL", "").strip()
     turso_token = os.environ.get("TURSO_AUTH_TOKEN", "").strip()
     if turso_url:
         host = turso_url.replace("libsql://", "").replace("https://", "").rstrip("/")
-        q = f"?authToken={turso_token}&secure=true" if turso_token else "?secure=true"
-        return f"sqlite+libsql://{host}/{q}"
+        uri = f"sqlite+libsql://{host}//?secure=true"   # double slash on purpose
+        if turso_token:
+            opts["connect_args"] = {"auth_token": turso_token}
+        return uri, opts
 
-    return _normalize_db_url(
+    uri = _normalize_db_url(
         os.environ.get("DATABASE_URL", f"sqlite:///{BASE_DIR / 'instance' / 'app.db'}")
     )
+    return uri, opts
 
 
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-change-me")
-    SQLALCHEMY_DATABASE_URI = _resolve_database_uri()
+    SQLALCHEMY_DATABASE_URI, SQLALCHEMY_ENGINE_OPTIONS = _resolve_database()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    # libSQL/Turso is remote SQLite — don't keep stale pooled connections.
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
 
     # External-cron shared secret (free Render web services sleep, so the
     # in-process APScheduler can't be relied on — an external cron hits
