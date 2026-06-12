@@ -265,28 +265,57 @@ def _enriched_cache_path(d: _date):
 def saint_for(d: _date | None = None) -> dict:
     """Return a normalized dict for the day's saint/celebration.
 
-    Full result is cached on disk per date — the slow path
-    (Catholic Online fetch + MyMemory translation) runs once per day total.
+    Cache layers (fastest first):
+      1. per-instance disk file (instance/saint_enriched/) — free, but on
+         serverless /tmp it's wiped per cold start
+      2. saint_cache.enriched column in the DB — shared by ALL instances,
+         so only one ever pays the slow path per day
+      3. slow path: mycatholic.life/Catholic Online fetch + Tamil translation
     """
+    import json as _json
     d = d or _date.today()
     cache_file = _enriched_cache_path(d)
 
-    # Disk cache hit → instant return (skips all network calls)
+    # 1. Disk cache hit → instant return (skips all network calls)
     if cache_file.exists():
         try:
-            import json as _json
             return _json.loads(cache_file.read_text(encoding="utf-8"))
         except Exception:
             pass
 
-    result = _saint_for_uncached(d)
-
-    # Persist for the rest of the day
+    # 2. DB cache hit → one cheap query instead of fetch+translate
+    row = None
     try:
-        import json as _json
-        cache_file.write_text(_json.dumps(result, ensure_ascii=False), encoding="utf-8")
+        row = db.session.get(SaintCache, d)
+        if row is not None and row.enriched:
+            result = _json.loads(row.enriched)
+            try:  # re-warm this instance's disk cache
+                cache_file.write_text(row.enriched, encoding="utf-8")
+            except Exception:
+                pass
+            return result
+    except Exception:
+        current_app.logger.warning("Enriched saint DB read failed", exc_info=True)
+
+    # 3. Slow path
+    result = _saint_for_uncached(d)
+    blob = _json.dumps(result, ensure_ascii=False)
+
+    try:
+        cache_file.write_text(blob, encoding="utf-8")
     except Exception:
         pass
+    try:
+        if row is None:
+            row = db.session.get(SaintCache, d)
+        if row is None:
+            row = SaintCache(date=d, payload="{}")
+            db.session.add(row)
+        row.enriched = blob
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        current_app.logger.warning("Enriched saint DB write failed", exc_info=True)
     return result
 
 

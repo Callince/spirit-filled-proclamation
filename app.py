@@ -15,6 +15,13 @@ from models import (
 )
 
 
+def _bool_env(name, default=False):
+    v = os.environ.get(name)
+    if v is None:
+        return default
+    return str(v).lower() in {"1", "true", "yes", "on"}
+
+
 def select_locale():
     lang = session.get("lang")
     if lang in ("en", "ta"):
@@ -62,17 +69,20 @@ def create_app(config=None):
     register_error_handlers(app)
     register_cli(app)
 
-    with app.app_context():
-        # Idempotent: creates any missing tables. On a fresh Render Postgres
-        # this builds the full current schema; on an existing DB it's a no-op.
-        # (Note: create_all does NOT add new columns to pre-existing tables —
-        # schema changes after first deploy need a migration.)
-        try:
-            db.create_all()
-        except Exception:
-            app.logger.warning("db.create_all() failed at startup", exc_info=True)
-        seed_default_settings()
-        _auto_seed_owner(app)
+    # DB bootstrap (create tables + seed defaults + seed owner). Idempotent,
+    # but against a REMOTE DB (Turso) it costs ~20 round-trips — which on
+    # serverless runs on EVERY cold start. Once the schema exists, set
+    # DB_AUTO_INIT=0 in the host env to skip it entirely.
+    if _bool_env("DB_AUTO_INIT", default=True):
+        with app.app_context():
+            # (Note: create_all does NOT add new columns to pre-existing
+            # tables — schema changes after first deploy need a migration.)
+            try:
+                db.create_all()
+            except Exception:
+                app.logger.warning("db.create_all() failed at startup", exc_info=True)
+            seed_default_settings()
+            _auto_seed_owner(app)
 
     if app.config.get("SCHEDULER_ENABLED") and not app.debug and not app.testing:
         from jobs import register_jobs
@@ -105,9 +115,22 @@ def create_app(config=None):
     return app
 
 
+# Settings change rarely but are needed on every request. Cache them
+# in-process for 60s so each page render saves one DB round-trip (which on
+# serverless + remote Turso is a real network hop, not a local file read).
+_settings_cache = {"at": 0.0, "data": None}
+
+
 def _settings_dict():
+    import time
+    now = time.time()
+    if _settings_cache["data"] is not None and now - _settings_cache["at"] < 60:
+        return _settings_cache["data"]
     rows = SiteSetting.query.all()
-    return {r.key: r.value or "" for r in rows}
+    data = {r.key: r.value or "" for r in rows}
+    _settings_cache["data"] = data
+    _settings_cache["at"] = now
+    return data
 
 
 def seed_default_settings():

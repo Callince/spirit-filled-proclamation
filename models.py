@@ -244,6 +244,10 @@ class SaintCache(db.Model):
     date = db.Column(db.Date, primary_key=True)
     payload = db.Column(db.Text, nullable=False)
     fetched_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    # Full enriched saint_for() result (bio + Tamil translation + image).
+    # DB-backed so serverless instances (ephemeral /tmp) share the cache and
+    # only ONE instance ever pays the slow fetch+translate per day.
+    enriched = db.Column(db.Text)
 
 
 class TamilReading(db.Model):
