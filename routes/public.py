@@ -493,19 +493,24 @@ def service_worker():
     return resp
 
 
+def _site_base():
+    # ponytail: derive from the requested host so the custom domain (or any
+    # domain) is used, not a hardcoded BASE_URL. Force https — the site is TLS.
+    return f"https://{request.host}"
+
+
 @bp.route("/robots.txt")
 def robots():
     return Response(
         "User-agent: *\nAllow: /\nDisallow: /admin/\nSitemap: "
-        + (current_app.config.get("BASE_URL", "") + "/sitemap.xml")
-        + "\n",
+        + _site_base() + "/sitemap.xml\n",
         mimetype="text/plain",
     )
 
 
 @bp.route("/sitemap.xml")
 def sitemap():
-    base = current_app.config.get("BASE_URL", "").rstrip("/")
+    base = _site_base()
     static_paths = [
         "/",
         "/about",
