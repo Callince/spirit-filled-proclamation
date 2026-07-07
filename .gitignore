@@ -31,3 +31,5 @@ backups/
 *.log
 
 .vercel
+
+*.exe
