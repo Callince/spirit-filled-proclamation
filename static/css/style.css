@@ -1,5 +1,81 @@
 /* Spirit-Filled Proclamation — custom styles on top of Tailwind */
 
+/* ============================================================
+   LAYOUT GRID + SPACING SCALE — the single source of truth.
+   Phones: 4 columns, 20px margins. ≥768px: 12 columns, 72px margins.
+   Content never grows past 1296px (= 1440 − 2×72).
+   Tailwind's padding/margin/gap classes are snapped to the same
+   scale in base.html's tailwind.config.
+   ============================================================ */
+:root {
+  --grid-columns: 4;
+  --grid-gap: 24px;
+  --grid-margin: 20px;
+  --grid-max: 1296px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 48px;
+  --space-6: 96px;
+
+  /* TYPE — the only families and font sizes on the site. The first screen
+     uses three sizes (headline, body, small); inner pages add two heading
+     steps. rem + vw in clamp() so headings still grow with browser zoom.
+     Tailwind's text-* classes are mapped onto these in base.html. */
+  --font-main: 'Inter', 'Noto Sans Tamil', sans-serif;  /* Noto = its Tamil glyphs */
+  --font-accent: 'Cormorant Garamond', serif;           /* one accent word: the hero */
+
+  --text-small:    0.875rem;                                 /* 14px labels, nav, captions */
+  --text-body:     1.125rem;                                 /* 18px */
+  --text-subtitle: 1.5rem;                                   /* 24px headings inside a page */
+  --text-title:    clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem);  /* 28–40px page + section titles */
+  --text-headline: clamp(2.75rem, 1.5rem + 5.2vw, 5.5rem);   /* 44–88px the hero only */
+}
+body { font-size: var(--text-body); line-height: 1.5; }
+/* Inter is loaded at 400/500/600 only. "body" outranks the Tailwind reset,
+   which the CDN injects after this file. */
+body :is(strong, b, th) { font-weight: 600; }
+/* Universalis sends its copyright line with an inline 87% size. */
+.u-copyright [style*="font-size"] { font-size: inherit !important; }
+@media (min-width: 768px) {
+  :root { --grid-columns: 12; --grid-margin: 72px; }
+}
+
+/* Containers. .wrap = all 12 columns; .wrap-10 / -8 / -6 = the centred
+   10 / 8 / 6 columns, so their edges still land on column lines. On phones
+   every container spans all 4 columns. */
+.wrap, .wrap-10, .wrap-8, .wrap-6, .page-section {
+  --content: min(100% - 2 * var(--grid-margin), var(--grid-max));
+  width: var(--content);
+  margin-inline: auto;
+}
+@media (min-width: 768px) {
+  .wrap-10 { width: calc((var(--content) + var(--grid-gap)) * 10 / 12 - var(--grid-gap)); }
+  .wrap-8, .page-section--narrow { width: calc((var(--content) + var(--grid-gap)) * 8 / 12 - var(--grid-gap)); }
+  .wrap-6  { width: calc((var(--content) + var(--grid-gap)) * 6 / 12 - var(--grid-gap)); }
+}
+
+/* A row inside .wrap-8 that should span all 12 columns (e.g. three cards,
+   which can't split 8 columns evenly). One column + gap = (100% + gap) / 8
+   of the parent, and it reaches out two of those on each side. */
+@media (min-width: 768px) {
+  .wrap-8 > .bleed-12 { margin-inline: calc((100% + var(--grid-gap)) / -4); }
+}
+
+/* Reading measure: body text lines stay under 65 characters. In em, not
+   ch: "ch" is the width of "0", wider than an average letter, so 65ch
+   would allow ~80 characters per line. */
+:root { --measure: 28em; }   /* ≈ 62 characters of Inter at any font size */
+main p, main li, .prose { max-width: var(--measure); }
+/* Long hashtag runs in sermon titles have no spaces to wrap at, and on a
+   phone they pushed past the right margin. Break them only when they must. */
+main :is(h1, h2, h3, h4) { overflow-wrap: break-word; }
+/* Centre the capped box too. Needs a class in the selector: the Tailwind
+   reset ("p { margin: 0 }") is injected after this file. */
+.text-center p, p.text-center { margin-inline: auto; }
+
 [x-cloak] { display: none !important; }
 
 html { scroll-behavior: smooth; }
@@ -32,36 +108,84 @@ body { -webkit-font-smoothing: antialiased; }
 
 /* Tamil nav: tighter spacing + smaller font, Tamil glyphs are wider */
 .lang-ta-nav {
-  font-size: 0.85rem;
-  gap: 0.875rem !important;
+  font-size: var(--text-small);
+  gap: var(--space-3) !important;
 }
 @media (min-width: 1280px) {
-  .lang-ta-nav { font-size: 0.9rem; gap: 1.25rem !important; }
-}
-.lang-ta-nav a {
-  font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
+  .lang-ta-nav { gap: var(--space-4) !important; }
 }
 
 /* Tamil brand — two-line tagline beside the logo */
 .brand-ta {
-  font-family: 'Noto Sans Tamil', 'Cormorant Garamond', serif;
-  font-size: 0.78rem;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-size: var(--text-small);
+  line-height: 1.2;
   white-space: normal;
   max-width: 16rem;
 }
 @media (min-width: 1024px) {
-  .brand-ta { font-size: 0.86rem; max-width: 20rem; }
+  .brand-ta { max-width: 20rem; }
 }
-@media (min-width: 1280px) {
-  .brand-ta { font-size: 0.95rem; }
+
+/* ============================================================
+   HEADER — solid (frosted cream) by default. On a page that opens
+   with a full-bleed hero (body.has-hero) it starts transparent over
+   the hero and turns solid once the page scrolls or the menu opens.
+   The state classes come from Alpine on the <header> in base.html.
+   ============================================================ */
+:root { --header-h: 80px; }   /* 3px accent + 16 + 44px logo + 16 + 1px line */
+.site-header {
+  border-top: 3px solid var(--liturgical-accent, #5A2A82);
+  border-bottom: 1px solid #E8E1D1;
+  background: rgb(251 247 238 / 0.88);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+@supports not (backdrop-filter: blur(1px)) { .site-header { background: #FBF7EE; } }
+.site-header.is-scrolled { box-shadow: 0 8px 24px -16px rgb(31 27 46 / 0.35); }
+
+/* Over the hero: the header takes no room, so the hero slides under it. */
+.has-hero .site-header { margin-bottom: calc(-1 * var(--header-h)); }
+.has-hero .site-header:not(.is-scrolled):not(.is-open) {
+  background: transparent;
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.has-hero .site-header:not(.is-scrolled):not(.is-open) :is(.site-search, .site-lang) {
+  background: rgb(255 255 255 / 0.55);
+  border-color: rgb(31 27 46 / 0.2);
+}
+.has-hero .site-header:not(.is-scrolled):not(.is-open) .site-search::placeholder { color: rgb(31 27 46 / 0.7); }
+/* A flash message on a hero page sits below the header, not under it. */
+.has-hero .flash-stack { margin-top: calc(var(--header-h) + var(--space-3)); }
+
+/* Nav: hover shows an underline; the current page keeps it, in purple. */
+.site-nav a {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: transparent;
+  text-underline-offset: 8px;
+  transition: color .2s ease, text-decoration-color .2s ease;
+}
+.site-nav a:hover { color: #5A2A82; text-decoration-color: rgb(90 42 130 / 0.35); }
+.site-nav a[aria-current="page"],
+.site-drawer a[aria-current="page"] { color: #5A2A82; text-decoration-color: currentColor; }
+
+/* Mobile drawer: full-width rows, 44px+ tap targets. */
+.site-drawer { border-top: 1px solid #E8E1D1; }
+.site-drawer nav > a { padding-block: var(--space-2); }
+.site-drawer a[aria-current="page"] { font-weight: 600; }
+
+.site-header :focus-visible { outline: 2px solid #5A2A82; outline-offset: 3px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header, .site-nav a { transition: none; }
 }
 
 .prose {
   color: #1F1B2E;
 }
-.prose p { margin-bottom: 1em; }
+.prose p { margin-bottom: var(--space-3); }
 .prose strong { color: #5A2A82; }
 
 /* Audio player skin tweak */
@@ -72,19 +196,19 @@ audio::-webkit-media-controls-panel {
 
 /* Sticky bottom nav adds padding so content doesn't hide */
 @media (max-width: 768px) {
-  body { padding-bottom: 60px; }
+  body { padding-bottom: var(--space-5); }
 }
 
 /* Subtle cross divider */
 .divider-cross {
   display: flex; align-items: center; justify-content: center;
-  margin: 2.5rem 0;
+  margin: var(--space-5) 0;
 }
 .divider-cross::before, .divider-cross::after {
   content: ""; flex: 1; height: 1px;
   background: linear-gradient(to right, transparent, #B8862B44, transparent);
 }
-.divider-cross > svg { margin: 0 .75rem; opacity: .6; color: #5A2A82; }
+.divider-cross > svg { margin: 0 var(--space-3); opacity: .6; color: #5A2A82; }
 
 /* Print: hide nav/footer */
 @media print {
@@ -98,7 +222,7 @@ audio::-webkit-media-controls-panel {
   position: relative;
   border-radius: 1.5rem;
   overflow: hidden;
-  margin-bottom: 2.5rem;
+  margin-bottom: var(--space-5);
   isolation: isolate;
   height: clamp(180px, 28vw, 280px);
   box-shadow: 0 18px 40px -16px rgba(90,42,130,0.30);
@@ -125,22 +249,21 @@ audio::-webkit-media-controls-panel {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 1.5rem 2rem;
+  padding: var(--space-4);
   color: #fff;
   text-shadow: 0 2px 12px rgba(0,0,0,0.35);
 }
 .page-hero__title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  font-size: var(--text-title);
   font-weight: 600;
-  line-height: 1.05;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 .page-hero__subtitle {
-  margin-top: .35rem;
+  margin-top: var(--space-2);
   opacity: 0.95;
-  font-size: clamp(.9rem, 1.4vw, 1.1rem);
-  font-weight: 300;
-  max-width: 38rem;
+  font-size: var(--text-body);
+  max-width: var(--measure);
 }
 
 /* Center variant for short page heroes */
@@ -186,15 +309,10 @@ audio::-webkit-media-controls-panel {
 /* ============================================================
    Page section system — consistent spacing for the home page
    ============================================================ */
-.page-section {
-  max-width: 72rem; /* 1152px = 6xl */
-  margin: 0 auto;
-  padding: 0 1rem;
-  margin-top: 4rem;  /* 64px between sections */
-}
-@media (min-width: 768px) { .page-section { margin-top: 5rem; padding: 0 1.5rem; } }
-.page-section--narrow { max-width: 56rem; }
-.page-section--last { margin-bottom: 5rem; }
+/* Width comes from the grid containers at the top of this file */
+.page-section { margin-top: var(--space-5); }
+@media (min-width: 768px) { .page-section { margin-top: var(--space-6); } }
+.page-section--last { margin-bottom: var(--space-6); }
 
 /* ============================================================
    LITURGICAL ACCENT — colorshift utilities driven by --liturgical-accent
@@ -216,10 +334,10 @@ audio::-webkit-media-controls-panel {
 .liturgical-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.35em;
-  padding: 0.2em 0.7em;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
   border-radius: 9999px;
-  font-size: 0.7rem;
+  font-size: var(--text-small);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -243,32 +361,32 @@ audio::-webkit-media-controls-panel {
 
 /* Section header typography — consistent across the home page */
 .section-eyebrow {
-  font-size: 0.75rem;
+  font-size: var(--text-small);
   font-weight: 600;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #B8862B; /* brand gold */
 }
 .section-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-size: var(--text-title);
   font-weight: 600;
   color: #5A2A82; /* brand purple */
-  line-height: 1.05;
-  margin-top: 0.25rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-top: var(--space-1);
 }
 .section-title-sm {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+  font-size: var(--text-subtitle);
   font-weight: 600;
   color: #5A2A82;
-  line-height: 1.1;
-  margin-top: 0.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin-top: var(--space-1);
 }
 .section-lead {
-  margin-top: 0.5rem;
+  margin-top: var(--space-2);
   color: rgba(0,0,0,0.62);
-  max-width: 36rem;
+  max-width: var(--measure);
   margin-left: auto;
   margin-right: auto;
 }
@@ -278,16 +396,16 @@ audio::-webkit-media-controls-panel {
   background: linear-gradient(135deg, rgba(245,184,66,0.10) 0%, rgba(90,42,130,0.10) 100%);
   border: 1px solid rgba(90,42,130,0.10);
   border-radius: 1.5rem;
-  padding: 2.5rem 1.5rem;
+  padding: var(--space-5) var(--space-4);
   text-align: center;
 }
 @media (min-width: 768px) {
-  .cta-band { padding: 3.5rem 2.5rem; }
+  .cta-band { padding: var(--space-5); }
 }
 .cta-band__btn {
   display: inline-block;
-  margin-top: 1.5rem;
-  padding: 0.75rem 1.75rem;
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   background: #5A2A82;
   color: #fff;
   border-radius: 9999px;
@@ -363,113 +481,101 @@ audio::-webkit-media-controls-panel {
   height: 100%;
   object-fit: cover;
   object-position: center center;
+  /* Lower the crowd so the button (and the WhatsApp link under it) sit on
+     open sky, not on raised hands. The image top is transparent canvas. */
+  transform: translateY(calc(7% + var(--header-h)));   /* + the header the hero now slides under */
 }
 
-/* Stage: full-height flex — dove + title sit comfortably above the people band */
+/* Stage: on the layout grid (width from .wrap); everything starts at
+   column 1, the same left edge as the logo. */
 .hero-x__stage {
   position: relative;
   z-index: 10;
-  max-width: 56rem;
-  margin: 0 auto;
-  padding: 3rem 1rem 0;
+  padding: calc(var(--header-h) + var(--space-5)) 0 0;   /* clear the transparent header */
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-start;
-  text-align: center;
-  color: #ffffff;
+  text-align: left;
+  color: #1F1B2E;      /* brand charcoal: dark text on the light sky */
   min-height: 100vh;
   height: 100%;
   gap: 0;
 }
-@media (min-width: 768px) {
-  .hero-x__stage { padding: 4rem 2rem 0; }
-}
 
-/* Push the title block up so it sits ABOVE the people band, not over it */
-.hero-x__title-wrap {
-  position: relative;
-  z-index: 12;        /* above people band */
-  margin-top: 0.5rem;
-}
-
-/* Dove */
+/* Dove — an ornament above the headline, not a second focal point */
 .hero-x__dove {
   position: relative;
-  width: 140px; height: 140px;
-  margin-bottom: 1.25rem;
+  width: 96px; height: 96px;
+  margin-bottom: var(--space-4);
   display: flex;
   align-items: center;
   justify-content: center;
 }
-@media (min-width: 768px) { .hero-x__dove { width: 190px; height: 190px; margin-bottom: 1.5rem; } }
+@media (min-width: 768px) { .hero-x__dove { width: 120px; height: 120px; margin-bottom: var(--space-5); } }
 
-/* Title — readable, grand, balanced */
+/* Title — the one large thing on the first screen */
 .hero-x__title {
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 1.05;
-  font-weight: 700;
+  font-size: var(--text-headline);
+  line-height: 1;
+  text-wrap: balance;
+  font-weight: 600;
   margin: 0;
-  color: #ffffff;
-  /* Strong drop shadow + dark glow for contrast against gold sky */
-  text-shadow:
-    0 2px 4px rgba(58,28,8,0.55),
-    0 6px 24px rgba(58,28,8,0.65),
-    0 0 60px rgba(58,28,8,0.45);
-  letter-spacing: -0.01em;
-}
-/* Override the old gold-gradient class so it stops fading into the sky */
-.hero-x__title .hero-title-glow {
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
-  color: #ffffff;
-  filter: none;
-  text-shadow: inherit;
+  color: #1F1B2E;      /* dark on light: real contrast, no shadow tricks */
+  letter-spacing: -0.02em;
 }
 .hero-x__tagline {
-  margin-top: 1rem;
-  font-size: clamp(1rem, 1.4vw, 1.2rem);
-  font-weight: 500;
-  color: #ffffff;
-  max-width: 32rem;
-  text-shadow:
-    0 1px 3px rgba(58,28,8,0.6),
-    0 4px 16px rgba(58,28,8,0.5);
+  margin-top: var(--space-4);
+  font-size: var(--text-body);
+  color: rgb(31 27 46 / 0.82);   /* softer charcoal */
+  max-width: var(--measure);
 }
 
+/* The site's one accent word: last word of the hero headline. */
+.accent-word { font-family: var(--font-accent); font-style: italic; font-weight: 600; }
+
 /* CTAs */
+/* One button; anything secondary stacks under it as a plain link */
 .hero-x__ctas {
-  margin-top: 2rem;
+  margin-top: var(--space-5);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.875rem;
+  flex-direction: column;
+  align-items: flex-start;   /* button + link share the headline's left edge */
+  gap: var(--space-3);
 }
 .hero-x__cta {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.875rem 1.75rem;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
   border-radius: 9999px;
   font-weight: 600;
-  font-size: 0.95rem;
-  letter-spacing: 0.01em;
+  font-size: var(--text-body);
   box-shadow: 0 14px 32px -10px rgba(0,0,0,0.35);
   text-decoration: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .hero-x__cta:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -10px rgba(0,0,0,0.45); }
 .hero-x__cta--primary {
-  background: #ffffff;
-  color: #5A2A82;
+  background: #5A2A82;   /* brand purple */
+  color: #ffffff;
 }
-.hero-x__cta--primary:hover { background: #fff8e1; }
-.hero-x__cta--whatsapp {
-  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
-  color: #fff;
+.hero-x__cta--primary:hover { background: #3F1B5C; }
+/* Tamil glyphs run wider: on phones the button label drops to the small
+   size so it stays on one line. */
+@media (max-width: 767px) { :lang(ta) .hero-x__cta { font-size: var(--text-small); } }
+.hero-x__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: #1F1B2E;
+  font-size: var(--text-body);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgb(31 27 46 / 0.4);
+  text-underline-offset: 4px;
 }
+.hero-x__link:hover { text-decoration-color: currentColor; }
 
 /* Wave divider — sits at the very bottom, blends into ivory body */
 .hero-x__wave {
@@ -482,125 +588,6 @@ audio::-webkit-media-controls-panel {
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .hero-x__glow, .dove-img { animation: none !important; }
-}
-
-/* ----- intense sun-burst beams (the dramatic light from above) ----- */
-.hero-sunbeams { z-index: 1; overflow: hidden; }
-.sun-core {
-  position: absolute;
-  top: -8%;
-  left: 50%;
-  width: 480px; height: 480px;
-  margin-left: -240px;
-  background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,250,210,0.95) 18%, rgba(255,220,140,0.7) 40%, rgba(255,200,90,0) 70%);
-  filter: blur(6px);
-  animation: sun-pulse 4s ease-in-out infinite;
-  pointer-events: none;
-  z-index: 2;
-}
-@keyframes sun-pulse {
-  0%,100% { opacity: 0.9; transform: scale(1); }
-  50%     { opacity: 1;   transform: scale(1.08); }
-}
-
-/* Diagonal beams of light — wider at the bottom, originating from sun */
-.beam {
-  position: absolute;
-  top: -10%;
-  left: 50%;
-  width: 80px;
-  height: 130%;
-  background: linear-gradient(
-    to bottom,
-    rgba(255,255,255,0.95) 0%,
-    rgba(255,250,210,0.55) 18%,
-    rgba(255,220,140,0.30) 50%,
-    rgba(255,200,90,0) 100%
-  );
-  transform-origin: top center;
-  filter: blur(3px);
-  mix-blend-mode: screen;
-  opacity: 0.9;
-  animation: beam-flicker 5s ease-in-out infinite;
-}
-.beam-1 { transform: translateX(-50%) rotate(-55deg); width: 110px; opacity: 0.7; }
-.beam-2 { transform: translateX(-50%) rotate(-32deg); width: 80px;  animation-delay: 0.6s; }
-.beam-3 { transform: translateX(-50%) rotate(-15deg); width: 60px;  opacity: 0.85; animation-delay: 1.2s; }
-.beam-4 { transform: translateX(-50%) rotate(0deg);   width: 140px; opacity: 0.95; animation-delay: 0.3s; }
-.beam-5 { transform: translateX(-50%) rotate(15deg);  width: 60px;  opacity: 0.85; animation-delay: 1.5s; }
-.beam-6 { transform: translateX(-50%) rotate(32deg);  width: 80px;  animation-delay: 0.9s; }
-.beam-7 { transform: translateX(-50%) rotate(55deg);  width: 110px; opacity: 0.7; animation-delay: 0.4s; }
-@keyframes beam-flicker {
-  0%, 100% { opacity: var(--opacity, 0.85); filter: blur(3px); }
-  50%      { opacity: 1; filter: blur(2px); }
-}
-
-/* ----- soft rotating ray burst as backing layer ----- */
-.hero-rays { z-index: 0; }
-.ray-burst {
-  position: absolute;
-  top: 5%;
-  left: 50%;
-  width: 1800px; height: 1800px;
-  margin-left: -900px; margin-top: -900px;
-  background: conic-gradient(
-    from 0deg,
-    rgba(255,250,210,0) 0deg,    rgba(255,250,210,0.4) 8deg,  rgba(255,250,210,0) 16deg,
-    rgba(255,250,210,0.3) 30deg, rgba(255,250,210,0) 38deg,
-    rgba(255,250,210,0.4) 60deg, rgba(255,250,210,0) 68deg,
-    rgba(255,250,210,0.3) 95deg, rgba(255,250,210,0) 103deg,
-    rgba(255,250,210,0.4) 130deg, rgba(255,250,210,0) 138deg,
-    rgba(255,250,210,0.3) 165deg, rgba(255,250,210,0) 173deg,
-    rgba(255,250,210,0.4) 200deg, rgba(255,250,210,0) 208deg,
-    rgba(255,250,210,0.3) 235deg, rgba(255,250,210,0) 243deg,
-    rgba(255,250,210,0.4) 270deg, rgba(255,250,210,0) 278deg,
-    rgba(255,250,210,0.3) 305deg, rgba(255,250,210,0) 313deg,
-    rgba(255,250,210,0.4) 340deg, rgba(255,250,210,0) 348deg,
-    rgba(255,250,210,0) 360deg
-  );
-  mix-blend-mode: screen;
-  filter: blur(3px);
-  animation: ray-spin 80s linear infinite, ray-pulse 8s ease-in-out infinite;
-  opacity: 0.6;
-}
-@keyframes ray-spin  { to { transform: rotate(360deg); } }
-@keyframes ray-pulse { 0%,100% { opacity: 0.45; } 50% { opacity: 0.7; } }
-
-/* ----- drifting orange-tinted clouds ----- */
-.cloud {
-  position: absolute;
-  height: 80px;
-  width: 240px;
-  filter: blur(0.8px) drop-shadow(0 6px 16px rgba(255,180,80,0.35));
-  will-change: transform;
-  z-index: 2;
-}
-.cloud-1 { top: 12%; left: -25%; animation: drift-r 80s linear infinite; transform: scale(1.4); }
-.cloud-2 { top: 22%; right: -25%; animation: drift-l 100s linear infinite; transform: scale(1.6); }
-.cloud-3 { top: 45%; left: -20%; animation: drift-r 120s linear infinite 12s; transform: scale(1.1); opacity: 0.75; }
-.cloud-4 { top: 32%; right: -25%; animation: drift-l 140s linear infinite 6s; transform: scale(0.9); opacity: 0.6; }
-@keyframes drift-r { from { transform: translateX(-20%); } to { transform: translateX(130vw); } }
-@keyframes drift-l { from { transform: translateX(20%); }  to { transform: translateX(-130vw); } }
-
-/* ----- floating light particles ----- */
-.particle {
-  position: absolute;
-  left: var(--left);
-  bottom: -12px;
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff8d0 0%, #f5b842 60%, transparent 100%);
-  box-shadow: 0 0 12px 2px rgba(255,235,150,0.7);
-  animation: rise var(--dur) ease-in-out infinite;
-  animation-delay: var(--delay);
-  opacity: 0;
-  pointer-events: none;
-}
-@keyframes rise {
-  0%   { transform: translateY(0) scale(1);   opacity: 0; }
-  20%  { opacity: 0.9; }
-  80%  { opacity: 0.7; }
-  100% { transform: translateY(-90vh) scale(0.4); opacity: 0; }
 }
 
 /* ----- dove inside the stage (flex item) ----- */
@@ -640,30 +627,6 @@ audio::-webkit-media-controls-panel {
   50%     { transform: translateY(-14px) rotate(0.5deg); }
 }
 
-/* ----- title gradient glow ----- */
-.hero-title-glow {
-  background: linear-gradient(to bottom, #ffffff 0%, #fffbe0 35%, #ffe9a8 70%, #fcc764 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: 0 4px 30px rgba(0,0,0,0.4);
-  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.35));
-}
-
-/* ----- 3D CTAs ----- */
-.cta-3d {
-  display: inline-flex;
-  align-items: center;
-  position: relative;
-  transition: transform 0.25s cubic-bezier(.4,2,.4,1), box-shadow 0.25s ease;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.15);
-}
-.cta-3d:hover {
-  transform: translateY(-3px) scale(1.04);
-  box-shadow: 0 14px 32px -6px rgba(0,0,0,0.45), 0 0 24px rgba(245,184,66,0.6);
-}
-.cta-3d:active { transform: translateY(-1px) scale(1.01); }
-
 /* ============================================================
    Scroll-reveal animations  (data-reveal on any element)
    ============================================================ */
@@ -678,30 +641,9 @@ audio::-webkit-media-controls-panel {
   transform: translateY(0);
 }
 
-/* Reusable card lift on hover (3D) */
-.card-3d {
-  transition: transform 0.35s cubic-bezier(.4,2,.4,1), box-shadow 0.35s ease;
-  transform-style: preserve-3d;
-}
-.card-3d:hover {
-  transform: translateY(-6px) rotateX(2deg);
-  box-shadow: 0 22px 40px -12px rgba(90,42,130,0.25), 0 0 0 1px rgba(245,184,66,0.4);
-}
-
-/* Mobile tweaks */
-@media (max-width: 768px) {
-  .hero-v2, .hero-stage { min-height: 80vh; }
-  .ray-burst { top: 0%; }
-  .worshippers { height: 30vh; min-height: 160px; }
-  .sun-core { width: 320px; height: 320px; margin-left: -160px; }
-  .beam-1, .beam-7 { display: none; }
-  .hero-top-pad { height: 4vh; }
-  .hero-title-block { padding-bottom: 6vh; }
-}
-
 /* Respect reduced-motion */
 @media (prefers-reduced-motion: reduce) {
-  .ray-burst, .cloud, .particle, .dove-img, .beam, .sun-core, .dove-halo {
+  .dove-img, .dove-halo {
     animation: none !important;
   }
   [data-reveal] { opacity: 1; transform: none; transition: none; }

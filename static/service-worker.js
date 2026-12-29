@@ -1,5 +1,5 @@
 // Spirit-Filled Proclamation — Service Worker (PWA + push)
-const CACHE = 'sfp-v1';
+const CACHE = 'sfp-v2';  // bumped so 'activate' purges the stale v1 shell
 const SHELL = ['/', '/static/css/style.css', '/static/js/main.js', '/static/img/logo.png'];
 
 self.addEventListener('install', (e) => {
@@ -20,18 +20,19 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
-  // Network-first for HTML, cache-first for static
-  if (req.headers.get('accept') && req.headers.get('accept').includes('text/html')) {
-    e.respondWith(
-      fetch(req).then(resp => {
+  // Network-first for everything; the SW cache is only the offline fallback.
+  // (fetch() still honours the browser's HTTP cache.) Cache-first used to
+  // freeze CSS/JS at whatever version a visitor first loaded.
+  const isHTML = (req.headers.get('accept') || '').includes('text/html');
+  e.respondWith(
+    fetch(req).then(resp => {
+      if (resp.ok && (isHTML || SHELL.includes(url.pathname))) {
         const copy = resp.clone();
-        caches.open(CACHE).then(c => c.put(req, copy)).catch(()=>{});
-        return resp;
-      }).catch(() => caches.match(req).then(r => r || caches.match('/')))
-    );
-  } else {
-    e.respondWith(caches.match(req).then(r => r || fetch(req)));
-  }
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+      }
+      return resp;
+    }).catch(() => caches.match(req).then(r => r || (isHTML ? caches.match('/') : Response.error())))
+  );
 });
 
 self.addEventListener('push', (e) => {

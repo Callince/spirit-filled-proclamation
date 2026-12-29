@@ -3,7 +3,7 @@
 {% block title %}{{ _('Contact') }} — {{ settings.site_title }}{% endblock %}
 
 {% block content %}
-<section class="max-w-3xl mx-auto px-4 py-12">
+<section class="wrap-8 py-12">
   <div class="page-hero page-hero--center">
     <img class="page-hero__img" src="{{ url_for('static', filename='img/contact.webp') }}" alt="" loading="eager">
     <div class="page-hero__overlay"></div>
@@ -13,7 +13,7 @@
     </div>
   </div>
 
-  <div class="grid md:grid-cols-2 gap-8">
+  <div class="grid md:grid-cols-2 gap-6">
     <div class="space-y-4">
       {% if settings.contact_email %}
         <div class="bg-white rounded-2xl p-5 border border-brand-clay hover:shadow-md transition flex items-start gap-4">

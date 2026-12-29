@@ -23,8 +23,24 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    /* One spacing scale for every gap: 4, 8, 16, 24, 48, 96px (same values as
+       --space-1…6 in style.css). Each Tailwind padding/margin/gap/space step is
+       snapped to the nearest value on the scale (ties go up), so p-3 = 16px,
+       gap-8 = 24px, mt-10 = 48px. Sizes (w-*, h-*) keep Tailwind's own scale. */
+    {
+    const SCALE = [4, 8, 16, 24, 48, 96];
+    const SNAP = { 0: '0px', px: '1px' };
+    ['0.5','1','1.5','2','2.5','3','3.5','4','5','6','7','8','9','10','11','12','14','16',
+     '20','24','28','32','36','40','44','48','52','56','60','64','72','80','96'].forEach(k => {
+      const px = k * 4;
+      SNAP[k] = SCALE.reduce((a, b) => Math.abs(b - px) <= Math.abs(a - px) ? b : a) + 'px';
+    });
     tailwind.config = {
       theme: {
+        padding: SNAP,
+        gap: SNAP,
+        space: SNAP,
+        margin: { auto: 'auto', ...SNAP },
         extend: {
           colors: {
             brand: {
@@ -42,15 +58,34 @@
               maroon:        '#7B1F2A'
             }
           },
-          fontFamily: {
-            display: ['"Cormorant Garamond"', 'serif'],
-            body: ['Inter', '"Noto Sans Tamil"', 'sans-serif'],
-          }
+        },
+        /* Type scale: every text-* class lands on one of style.css's
+           --text-* sizes; large ones get tight leading and tracking. */
+        fontSize: {
+          xs:   ['var(--text-small)', '1.5'],
+          sm:   ['var(--text-small)', '1.5'],
+          base: ['var(--text-body)', '1.5'],
+          lg:   ['var(--text-body)', '1.5'],
+          xl:   ['var(--text-body)', '1.5'],
+          '2xl': ['var(--text-subtitle)', { lineHeight: '1.2', letterSpacing: '-0.01em' }],
+          ...Object.fromEntries(['3xl', '4xl', '5xl', '6xl'].map(k =>
+            [k, ['var(--text-title)', { lineHeight: '1.1', letterSpacing: '-0.02em' }]])),
+          ...Object.fromEntries(['7xl', '8xl', '9xl'].map(k =>
+            [k, ['var(--text-headline)', { lineHeight: '1', letterSpacing: '-0.02em' }]])),
+        },
+        lineHeight: { none: '1', tight: '1.1', snug: '1.2', normal: '1.5', relaxed: '1.5', loose: '1.5' },
+        fontFamily: {
+          /* ponytail: "display" keeps its name so the 115 font-display classes
+             need no edit; it is the main family now. */
+          display: 'var(--font-main)',
+          body: 'var(--font-main)',
+          mono: ['ui-monospace', 'monospace'],   /* code samples only */
         }
       }
     }
+    }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Inter:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 
@@ -119,20 +154,35 @@
 
   {% block head_extra %}{% endblock %}
 </head>
-<body class="font-body bg-brand-ivory text-brand-charcoal antialiased">
+<body class="font-body bg-brand-ivory text-brand-charcoal antialiased {% block body_class %}{% endblock %}">
 
   {# Live banner #}
   <div x-data="liveBanner()" x-init="poll()" x-show="visible" x-cloak
        class="bg-red-600 text-white text-center py-2 text-sm font-medium sticky top-0 z-50">
     <a :href="url" class="inline-flex items-center gap-2">
       <span class="inline-block h-2 w-2 rounded-full bg-white animate-pulse"></span>
-      <span>🔴 LIVE NOW — <span x-text="title"></span> · {{ _('Join Father now') }}</span>
+      <span>LIVE NOW — <span x-text="title"></span> · {{ _('Join Father now') }}</span>
     </a>
   </div>
 
   {# Header #}
-  <header class="bg-white border-b-2 border-brand-clay sticky top-0 z-40 shadow-sm" style="border-top: 3px solid var(--liturgical-accent);">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+  {# Solid by default. On pages with body.has-hero it starts transparent over
+     the hero and turns solid on scroll or when the menu opens (style.css). #}
+  {% set ep = request.endpoint or '' %}
+  {% set here = 'home' if ep == 'public.index'
+           else 'bible' if ep.startswith('public.bible')
+           else 'prayers' if ep in ('public.prayers_archive', 'public.prayer_detail')
+           else 'saints' if ep.startswith('public.saint')
+           else 'youtube' if ep in ('public.sermons', 'public.youtube')
+           else 'devotions' if ep == 'public.devotions'
+           else 'events' if ep == 'public.events' else '' %}
+  <header class="site-header sticky top-0 z-40"
+          x-data="{ menu: false, scrolled: false }"
+          x-init="scrolled = scrollY > 8"
+          @scroll.window.passive="scrolled = scrollY > 8"
+          @keydown.escape.window="menu = false"
+          :class="{ 'is-scrolled': scrolled, 'is-open': menu }">
+    <div class="wrap py-3 flex items-center justify-between gap-4">
       <a href="{{ url_for('public.index') }}" class="flex items-center gap-3 shrink-0">
         <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo"
              class="h-11 w-11 rounded-full object-cover ring-2 ring-brand-gold/40"
@@ -148,54 +198,57 @@
         {% endif %}
       </a>
 
-      <nav class="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-medium {% if lang == 'ta' %}lang-ta-nav{% endif %}">
-        <a href="{{ url_for('public.index') }}" class="hover:text-brand-purple whitespace-nowrap">{{ _('Home') }}</a>
-        <a href="{{ url_for('public.bible_index') }}" class="hover:text-brand-purple whitespace-nowrap">{% if lang == 'ta' %}திருவிவிலியம்{% else %}{{ _('Bible') }}{% endif %}</a>
-        <a href="{{ url_for('public.prayers_archive') }}" class="hover:text-brand-purple whitespace-nowrap">{{ _('Prayers') }}</a>
-        <a href="{{ url_for('public.saint') }}" class="hover:text-brand-purple whitespace-nowrap">{% if lang == 'ta' %}புனிதர்கள்{% else %}{{ _('Saints') }}{% endif %}</a>
-        <a href="{{ url_for('public.sermons') }}" class="hover:text-brand-purple whitespace-nowrap">{% if lang == 'ta' %}யூடியூப்{% else %}{{ _('YouTube') }}{% endif %}</a>
-        <a href="{{ url_for('public.devotions') }}" class="hover:text-brand-purple whitespace-nowrap">{% if lang == 'ta' %}பக்தி{% else %}{{ _('Devotions') }}{% endif %}</a>
-        <a href="{{ url_for('public.events') }}" class="hover:text-brand-purple whitespace-nowrap">{{ _('Events') }}</a>
+      <nav class="site-nav hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-medium {% if lang == 'ta' %}lang-ta-nav{% endif %}" aria-label="{{ _('Main') }}">
+        <a href="{{ url_for('public.index') }}" class="whitespace-nowrap" {% if here == 'home' %}aria-current="page"{% endif %}>{{ _('Home') }}</a>
+        <a href="{{ url_for('public.bible_index') }}" class="whitespace-nowrap" {% if here == 'bible' %}aria-current="page"{% endif %}>{% if lang == 'ta' %}திருவிவிலியம்{% else %}{{ _('Bible') }}{% endif %}</a>
+        <a href="{{ url_for('public.prayers_archive') }}" class="whitespace-nowrap" {% if here == 'prayers' %}aria-current="page"{% endif %}>{{ _('Prayers') }}</a>
+        <a href="{{ url_for('public.saint') }}" class="whitespace-nowrap" {% if here == 'saints' %}aria-current="page"{% endif %}>{% if lang == 'ta' %}புனிதர்கள்{% else %}{{ _('Saints') }}{% endif %}</a>
+        <a href="{{ url_for('public.sermons') }}" class="whitespace-nowrap" {% if here == 'youtube' %}aria-current="page"{% endif %}>{% if lang == 'ta' %}யூடியூப்{% else %}{{ _('YouTube') }}{% endif %}</a>
+        <a href="{{ url_for('public.devotions') }}" class="whitespace-nowrap" {% if here == 'devotions' %}aria-current="page"{% endif %}>{% if lang == 'ta' %}பக்தி{% else %}{{ _('Devotions') }}{% endif %}</a>
+        <a href="{{ url_for('public.events') }}" class="whitespace-nowrap" {% if here == 'events' %}aria-current="page"{% endif %}>{{ _('Events') }}</a>
       </nav>
 
       <div class="flex items-center gap-3">
         <form action="{{ url_for('public.search') }}" method="get" class="hidden lg:block">
           <input type="search" name="q" placeholder="{{ _('Search prayers…') }}"
-                 value="{{ search_q }}"
-                 class="border rounded-full px-3 py-1 text-sm w-44 focus:w-64 transition-all focus:outline-none focus:ring-2 focus:ring-brand-purple/30">
+                 value="{{ search_q }}" aria-label="{{ _('Search prayers') }}"
+                 class="site-search border rounded-full px-3 py-1 text-sm w-44 focus:w-64 transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-brand-purple">
         </form>
 
-        <div class="flex text-xs border border-brand-purple/30 rounded-full overflow-hidden">
+        <div class="site-lang flex text-xs border border-brand-purple/30 rounded-full overflow-hidden">
           <a href="{{ url_for('public.set_lang', lang='en') }}"
              class="px-2 py-1 {% if lang == 'en' %}bg-brand-purple text-white{% else %}text-brand-purple{% endif %}">EN</a>
           <a href="{{ url_for('public.set_lang', lang='ta') }}"
              class="px-2 py-1 {% if lang == 'ta' %}bg-brand-purple text-white{% else %}text-brand-purple{% endif %}">தமிழ்</a>
         </div>
 
-        <button class="lg:hidden text-brand-purple" x-data @click="$dispatch('toggle-mobile-nav')" aria-label="Menu">
-          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        <button class="lg:hidden text-brand-purple p-2 -mr-2" @click="menu = !menu"
+                :aria-expanded="menu.toString()" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path x-show="!menu" d="M3 6h18M3 12h18M3 18h18"/>
+            <path x-show="menu" x-cloak d="M6 6l12 12M18 6L6 18"/>
+          </svg>
         </button>
       </div>
     </div>
 
     {# Mobile nav drawer #}
-    <div x-data="{ open: false }" @toggle-mobile-nav.window="open = !open"
-         x-show="open" x-cloak class="lg:hidden border-t bg-white">
-      <nav class="flex flex-col px-4 py-3 gap-3 text-sm">
-        <a href="{{ url_for('public.index') }}">{{ _('Home') }}</a>
-        <a href="{{ url_for('public.bible_index') }}">{% if lang == 'ta' %}திருவிவிலியம்{% else %}{{ _('Bible') }}{% endif %}</a>
-        <a href="{{ url_for('public.prayers_archive') }}">{{ _('Prayers') }}</a>
-        <a href="{{ url_for('public.saint') }}">{% if lang == 'ta' %}புனிதர்கள்{% else %}{{ _('Saints') }}{% endif %}</a>
-        <a href="{{ url_for('public.sermons') }}">{% if lang == 'ta' %}யூடியூப்{% else %}{{ _('YouTube') }}{% endif %}</a>
-        <a href="{{ url_for('public.devotions') }}">{{ _('Devotions') }}</a>
-        <a href="{{ url_for('public.events') }}">{{ _('Events') }}</a>
+    <div id="mobile-nav" x-show="menu" x-cloak class="site-drawer lg:hidden">
+      <nav class="wrap flex flex-col py-2 text-base" aria-label="{{ _('Main') }}">
+        <a href="{{ url_for('public.index') }}" {% if here == 'home' %}aria-current="page"{% endif %}>{{ _('Home') }}</a>
+        <a href="{{ url_for('public.bible_index') }}" {% if here == 'bible' %}aria-current="page"{% endif %}>{% if lang == 'ta' %}திருவிவிலியம்{% else %}{{ _('Bible') }}{% endif %}</a>
+        <a href="{{ url_for('public.prayers_archive') }}" {% if here == 'prayers' %}aria-current="page"{% endif %}>{{ _('Prayers') }}</a>
+        <a href="{{ url_for('public.saint') }}" {% if here == 'saints' %}aria-current="page"{% endif %}>{% if lang == 'ta' %}புனிதர்கள்{% else %}{{ _('Saints') }}{% endif %}</a>
+        <a href="{{ url_for('public.sermons') }}" {% if here == 'youtube' %}aria-current="page"{% endif %}>{% if lang == 'ta' %}யூடியூப்{% else %}{{ _('YouTube') }}{% endif %}</a>
+        <a href="{{ url_for('public.devotions') }}" {% if here == 'devotions' %}aria-current="page"{% endif %}>{{ _('Devotions') }}</a>
+        <a href="{{ url_for('public.events') }}" {% if here == 'events' %}aria-current="page"{% endif %}>{{ _('Events') }}</a>
         <a href="{{ url_for('public.testimonies') }}">{{ _('Testimonies') }}</a>
         <a href="{{ url_for('public.about') }}">{{ _('About') }}</a>
         <a href="{{ url_for('public.contact') }}">{{ _('Contact') }}</a>
         <a href="{{ url_for('public.donate') }}">{{ _('Donate') }}</a>
-        <form action="{{ url_for('public.search') }}" method="get">
-          <input type="search" name="q" placeholder="{{ _('Search prayers…') }}"
-                 class="w-full border rounded-full px-3 py-1 text-sm">
+        <form action="{{ url_for('public.search') }}" method="get" class="py-2">
+          <input type="search" name="q" placeholder="{{ _('Search prayers…') }}" aria-label="{{ _('Search prayers') }}"
+                 class="w-full border rounded-full px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-brand-purple">
         </form>
       </nav>
     </div>
@@ -204,7 +257,7 @@
   {# Flash messages #}
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      <div class="max-w-3xl mx-auto px-4 mt-4 space-y-2">
+      <div class="flash-stack wrap-8 mt-4 space-y-2">
         {% for cat, msg in messages %}
           <div class="rounded-lg px-4 py-3 text-sm
             {% if cat == 'error' %}bg-red-50 text-red-800 border border-red-200
@@ -223,7 +276,7 @@
 
   {# Footer #}
   <footer class="mt-16 bg-brand-charcoal text-brand-ivory">
-    <div class="max-w-6xl mx-auto px-4 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <div class="wrap py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
       {# Brand block #}
       <div>
@@ -419,6 +472,33 @@
   {# Alpine must come AFTER main.js: deferred scripts run in order, and Alpine
      evaluates x-data="liveBanner()" / "pushPrompt()" as soon as it starts. #}
   <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  {% if config.DEBUG %}
+  {# Development only (never rendered in production): press G to toggle the
+     layout-grid overlay. Columns come from the same CSS variables as the site. #}
+  <div id="grid-overlay" class="wrap" hidden aria-hidden="true"></div>
+  <style>
+    #grid-overlay {
+      position: fixed; inset: 0; z-index: 100; pointer-events: none;
+      display: grid; grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+      column-gap: var(--grid-gap);
+    }
+    #grid-overlay[hidden] { display: none; }
+    #grid-overlay span { background: rgb(255 0 80 / 0.08); box-shadow: inset 1px 0 rgb(255 0 80 / 0.5), inset -1px 0 rgb(255 0 80 / 0.5); }
+    @media (max-width: 767px) { #grid-overlay span:nth-child(n+5) { display: none; } }
+  </style>
+  <script>
+    (() => {
+      const overlay = document.getElementById('grid-overlay');
+      for (let i = 0; i < 12; i++) overlay.appendChild(document.createElement('span'));
+      addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() !== 'g' || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+        overlay.hidden = !overlay.hidden;
+      });
+    })();
+  </script>
+  {% endif %}
 
   {% block scripts %}{% endblock %}
 </body>

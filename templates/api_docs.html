@@ -3,23 +3,23 @@
 
 {% block head_extra %}
   <style>
-    .api-method  { background: #16a34a; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; font-family: ui-monospace, monospace; letter-spacing: 0.05em; }
-    .api-path    { font-family: ui-monospace, monospace; font-size: 0.95rem; color: #5A2A82; }
-    .api-code    { background: #1F1B2E; color: #F5EFE0; border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-family: ui-monospace, monospace; font-size: 0.85rem; line-height: 1.5; }
+    .api-method  { background: #16a34a; color: white; padding: var(--space-1) var(--space-2); border-radius: 4px; font-size: var(--text-small); font-weight: 600; font-family: ui-monospace, monospace; letter-spacing: 0.05em; }
+    .api-path    { font-family: ui-monospace, monospace; font-size: var(--text-body); color: #5A2A82; }
+    .api-code    { background: #1F1B2E; color: #F5EFE0; border-radius: 8px; padding: var(--space-3); overflow-x: auto; font-family: ui-monospace, monospace; font-size: var(--text-small); line-height: 1.5; }
     .api-code .k { color: #B8862B; }
     .api-code .s { color: #93c5fd; }
     .api-code .c { color: #6b7280; }
-    .api-param  { font-family: ui-monospace, monospace; background: #F2E6C8; color: #5A2A82; padding: 1px 6px; border-radius: 3px; font-size: 0.85rem; }
+    .api-param  { font-family: ui-monospace, monospace; background: #F2E6C8; color: #5A2A82; padding: 0 var(--space-1); border-radius: 3px; font-size: var(--text-small); }
   </style>
 {% endblock %}
 
 {% block content %}
-<section class="max-w-4xl mx-auto px-4 py-12">
+<section class="wrap-10 py-12">
 
   <header class="text-center mb-12">
     <p class="text-xs uppercase tracking-widest text-brand-gold">{{ _('Public API') }}</p>
     <h1 class="font-display text-4xl md:text-5xl text-brand-purple mt-2">Saint of the Day API</h1>
-    <p class="mt-4 text-gray-600 max-w-2xl mx-auto">
+    <p class="mt-4 text-gray-600 mx-auto">
       Free JSON endpoints for the daily Catholic saint, sourced from
       <a href="https://mycatholic.life/saints/saints-of-the-liturgical-year/" class="underline" target="_blank" rel="noopener">mycatholic.life</a>
       with fall-back to the Roman Martyrology via catholic.org. Bilingual (English + Tamil), free to use, no auth required.
@@ -62,7 +62,7 @@
     </table>
 
     <h3 class="text-sm font-semibold text-brand-purple mt-5 mb-2">Examples</h3>
-    <div class="grid md:grid-cols-2 gap-3">
+    <div class="grid md:grid-cols-2 gap-6">
       <pre class="api-code"><span class="c"># Full bilingual payload (~ 50 KB)</span>
 curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saint"</span></pre>
       <pre class="api-code"><span class="c"># English summary card (~ 1.5 KB)</span>
@@ -79,7 +79,7 @@ curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saint?lang=en&amp;s
     <p class="text-gray-700 mt-3">Returns the saint for a specific date. Accepts the same <code>?lang</code> and <code>?summary</code> params. Cached for 24 h by the browser.</p>
 
     <h3 class="text-sm font-semibold text-brand-purple mt-5 mb-2">Examples</h3>
-    <div class="grid md:grid-cols-2 gap-3">
+    <div class="grid md:grid-cols-2 gap-6">
       <pre class="api-code"><span class="c"># Christmas — Solemnity</span>
 curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saint/2026-12-25"</span></pre>
       <pre class="api-code"><span class="c"># Our Lady of Fatima — Tamil only</span>
@@ -105,7 +105,7 @@ HTTP/1.1 <span class="k">429 Too Many Requests</span></pre>
     <p class="text-gray-700 mt-3">Return saints across a date range (inclusive). Capped at 31 days. Honors the same <code>?lang</code> and <code>?summary</code> params. Perfect for building a week / month calendar widget with one request.</p>
 
     <h3 class="text-sm font-semibold text-brand-purple mt-5 mb-2">Examples</h3>
-    <div class="grid md:grid-cols-2 gap-3">
+    <div class="grid md:grid-cols-2 gap-6">
       <pre class="api-code"><span class="c"># This week (next 7 days), short cards</span>
 curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saints/week?summary=true"</span></pre>
       <pre class="api-code"><span class="c"># Whole May 2026, English-only</span>

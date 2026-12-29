@@ -3,7 +3,7 @@
 {% block title %}{{ _('Daily Prayers') }} — {{ settings.site_title }}{% endblock %}
 
 {% block content %}
-<section class="max-w-5xl mx-auto px-4 py-12">
+<section class="wrap-10 py-12">
   <div class="page-hero page-hero--center">
     <img class="page-hero__img" src="{{ url_for('static', filename='img/prayers.webp') }}" alt="" loading="eager">
     <div class="page-hero__overlay"></div>
@@ -26,7 +26,7 @@
   </div>
 
   {% if pagination.items %}
-    <div class="grid md:grid-cols-2 gap-4">
+    <div class="grid md:grid-cols-2 gap-6">
       {% for p in pagination.items %}
         <a href="{{ url_for('public.prayer_detail', date_str=p.date.isoformat(), slot=p.slot) }}"
            class="bg-white rounded-2xl p-5 border border-brand-clay hover:shadow-lg hover:-translate-y-0.5 transition group flex gap-4">

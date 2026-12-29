@@ -50,7 +50,7 @@
 {% endblock %}
 
 {% block content %}
-<article class="max-w-3xl mx-auto px-4 py-12">
+<article class="wrap-8 py-12">
 
   {# ===== Date navigation ===== #}
   <nav class="flex items-center justify-between gap-3 mb-8 text-sm" aria-label="Date navigation">
@@ -85,7 +85,7 @@
     <h1 class="font-display text-3xl md:text-5xl text-brand-purple mt-2 leading-tight">
       {% if saint.has_saint %}
         {% if is_tamil and saint.name_ta %}
-          <span lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">{{ saint.name_ta }}</span>
+          <span lang="ta">{{ saint.name_ta }}</span>
         {% else %}
           {{ saint.name_en }}
         {% endif %}
@@ -142,7 +142,7 @@
           {# Tamil mode: show Tamil translation. English mode: show original. #}
           {% if is_tamil and saint.description_ta %}
             <div class="prose text-brand-charcoal leading-relaxed space-y-4"
-                 lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">
+                 lang="ta">
               {% for para in saint.description_ta.split('\n\n') %}
                 {% if para.strip() %}<p>{{ para.strip() }}</p>{% endif %}
               {% endfor %}

@@ -3,7 +3,7 @@
 {% block title %}{% if is_tamil %}திருவிவிலியம்{% else %}{{ _('Holy Bible') }}{% endif %} — {{ settings.site_title }}{% endblock %}
 
 {% block content %}
-<section class="max-w-5xl mx-auto px-4 py-12">
+<section class="wrap-10 py-12">
   <div class="page-hero page-hero--center">
     <img class="page-hero__img" src="{{ url_for('static', filename='img/bible-cover.webp') }}" alt="" loading="eager">
     <div class="page-hero__overlay"></div>
@@ -17,7 +17,7 @@
     </div>
   </div>
 
-  <div class="grid md:grid-cols-2 gap-8">
+  <div class="grid md:grid-cols-2 gap-6">
     <div>
       <h2 class="font-display text-2xl text-brand-gold border-b border-brand-gold/30 pb-2 mb-4">
         {% if is_tamil %}பழைய ஏற்பாடு{% else %}{{ _('Old Testament') }}{% endif %}
@@ -28,7 +28,7 @@
           <a href="{{ url_for('public.bible_book', slug=b.slug) }}"
              class="block bg-white rounded-lg border border-brand-clay px-3 py-2 hover:bg-brand-purple/5 hover:border-brand-purple/30 transition {% if ta_only %}opacity-70{% endif %}">
             <p class="font-medium text-brand-charcoal text-sm leading-tight"
-               {% if is_tamil %}lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;"{% endif %}>{{ b.name }}</p>
+               {% if is_tamil %}lang="ta"{% endif %}>{{ b.name }}</p>
             <p class="text-xs text-gray-500">
               {{ b.chapters }} {% if is_tamil %}அதிகாரங்கள்{% else %}chapters{% endif %}{% if ta_only %} · <span class="text-brand-gold">Tamil only</span>{% endif %}
             </p>
@@ -46,7 +46,7 @@
           <a href="{{ url_for('public.bible_book', slug=b.slug) }}"
              class="block bg-white rounded-lg border border-brand-clay px-3 py-2 hover:bg-brand-purple/5 hover:border-brand-purple/30 transition">
             <p class="font-medium text-brand-charcoal text-sm leading-tight"
-               {% if is_tamil %}lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;"{% endif %}>{{ b.name }}</p>
+               {% if is_tamil %}lang="ta"{% endif %}>{{ b.name }}</p>
             <p class="text-xs text-gray-500">{{ b.chapters }} {% if is_tamil %}அதிகாரங்கள்{% else %}chapters{% endif %}</p>
           </a>
         {% endfor %}

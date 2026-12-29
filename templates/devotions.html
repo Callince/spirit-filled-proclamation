@@ -4,7 +4,7 @@
 {% set is_tamil = (lang == 'ta') %}
 
 {% block content %}
-<section class="max-w-4xl mx-auto px-4 py-12" x-data="{ tab: 'daily' }">
+<section class="wrap-10 py-12" x-data="{ tab: 'daily' }">
   <header class="text-center mb-8">
     <h1 class="font-display text-4xl text-brand-purple">
       {% if is_tamil %}பாரம்பரிய செபங்கள்{% else %}{{ _('Devotions') }}{% endif %}
@@ -253,7 +253,7 @@
       <h2 class="font-display text-2xl text-brand-purple">தூய செபமாலை</h2>
       <p class="text-gray-700 mt-3">அன்னை மரியா வழியாக கிறிஸ்துவின் வாழ்வைத் தியானிக்கும், வேதத்தில் வேரூன்றிய செபம். ஒவ்வொரு நாளும் ஒரு தொகுதி மறை உண்மைகளைச் செபியுங்கள்.</p>
 
-      <div class="mt-6 grid sm:grid-cols-2 gap-3">
+      <div class="mt-6 grid sm:grid-cols-2 gap-6">
         <div class="bg-brand-ivory rounded-xl p-4 border border-brand-clay">
           <p class="text-xs uppercase text-brand-gold tracking-wide">திங்கள் & சனி</p>
           <p class="font-display text-lg text-brand-purple">மகிழ்ச்சி நிறை மறை உண்மைகள்</p>
@@ -370,7 +370,7 @@
       <h2 class="font-display text-2xl text-brand-purple">{{ _('The Holy Rosary') }}</h2>
       <p class="text-gray-700 mt-3">{{ _('A Scripture-rooted meditation on the life of Christ through Mary. Pray one set of mysteries each day.') }}</p>
 
-      <div class="mt-6 grid sm:grid-cols-2 gap-3">
+      <div class="mt-6 grid sm:grid-cols-2 gap-6">
         {% for day, mysteries in [
           ('Monday & Saturday', _('Joyful Mysteries')),
           ('Tuesday & Friday', _('Sorrowful Mysteries')),
@@ -938,7 +938,7 @@
     {% if is_tamil %}
       <h2 class="font-display text-2xl text-brand-purple">பொதுவான ஒன்பது நாள் செபங்கள்</h2>
       <p class="text-gray-700 mt-3">ஒரு குறிப்பிட்ட நோக்கத்திற்காக தொடர்ந்து ஒன்பது நாட்கள் ஒருமனத்துடன் செய்யப்படும் செபம்.</p>
-      <ul class="grid sm:grid-cols-2 gap-3 mt-6">
+      <ul class="grid sm:grid-cols-2 gap-6 mt-6">
         {% for n in [
           'இயேசுவின் திரு இருதயம்',
           'திவ்விய இரக்கம்',
@@ -957,7 +957,7 @@
     {% else %}
       <h2 class="font-display text-2xl text-brand-purple">{{ _('Common Novenas') }}</h2>
       <p class="text-gray-700 mt-3">{{ _('A novena is nine consecutive days of focused prayer for a specific intention.') }}</p>
-      <ul class="grid sm:grid-cols-2 gap-3 mt-6">
+      <ul class="grid sm:grid-cols-2 gap-6 mt-6">
         {% for n in [
           _('Sacred Heart of Jesus'), _('Divine Mercy'), _('Immaculate Heart of Mary'),
           _('Our Lady of Perpetual Help'), _('St. Joseph'), _('St. Jude (lost causes)'),

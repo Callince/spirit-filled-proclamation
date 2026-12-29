@@ -163,17 +163,17 @@
 
     {% if is_ta and tamil_reading %}
       {% if tamil_reading.day_label or tamil_reading.season_label %}
-        <p class="text-sm font-medium text-brand-charcoal mb-3" lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">
+        <p class="text-sm font-medium text-brand-charcoal mb-3" lang="ta">
           {{ tamil_reading.day_label }}{% if tamil_reading.season_label %} · {{ tamil_reading.season_label }}{% endif %}
         </p>
       {% endif %}
       {% if tamil_reading.first_reading %}
         <p class="text-xs uppercase tracking-wide text-gray-500">{{ _('First Reading') }}</p>
-        <p class="text-sm text-brand-charcoal italic mb-3 line-clamp-3" lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">{{ tamil_reading.first_reading | truncate(220) }}</p>
+        <p class="text-sm text-brand-charcoal italic mb-3 line-clamp-3" lang="ta">{{ tamil_reading.first_reading | truncate(220) }}</p>
       {% endif %}
       {% if tamil_reading.gospel %}
         <p class="text-xs uppercase tracking-wide text-gray-500">{{ _('Gospel') }}</p>
-        <p class="text-sm text-brand-charcoal italic line-clamp-2" lang="ta" style="font-family:'Noto Sans Tamil',sans-serif;">{{ tamil_reading.gospel | truncate(140) }}</p>
+        <p class="text-sm text-brand-charcoal italic line-clamp-2" lang="ta">{{ tamil_reading.gospel | truncate(140) }}</p>
       {% endif %}
       <a href="{{ url_for('public.readings') }}"
          class="mt-auto pt-3 inline-block text-sm text-brand-purple font-medium hover:underline">
