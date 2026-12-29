@@ -14,7 +14,7 @@
   </div>
   {# ===== Scripture promise above the form ===== #}
   <div class="text-center text-sm text-gray-600 mb-6 max-w-xl mx-auto">
-    <p class="italic text-brand-purple">{% if lang == 'ta' %}“இரண்டு பேர் என் பெயரால் கூடுவதெங்கேயோ, அங்கே நான் அவர்களிடையே இருக்கிறேன்.” — மத். 18:20{% else %}{{ _('“Where two or three are gathered in my name, there am I in the midst of them.” — Matthew 18:20') }}{% endif %}</p>
+    <p class="italic text-brand-charcoal">{% if lang == 'ta' %}“இரண்டு பேர் என் பெயரால் கூடுவதெங்கேயோ, அங்கே நான் அவர்களிடையே இருக்கிறேன்.” — மத். 18:20{% else %}{{ _('“Where two or three are gathered in my name, there am I in the midst of them.” — Matthew 18:20') }}{% endif %}</p>
     <p class="mt-2">{{ _('All requests are confidential unless you choose otherwise.') }}</p>
   </div>
 
@@ -25,7 +25,7 @@
     <div>
       <label class="text-sm font-medium">{% if lang == 'ta' %}உங்கள் பெயர்{% else %}{{ form.name.label.text }}{% endif %}</label>
       {{ form.name(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
-      {% for e in form.name.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+      {% for e in form.name.errors %}<p class="text-xs text-red-700 mt-1">{{ e }}</p>{% endfor %}
     </div>
     <div class="grid sm:grid-cols-2 gap-6">
       <div>
@@ -40,7 +40,7 @@
     <div>
       <label class="text-sm font-medium">{% if lang == 'ta' %}ஜெப நோக்கம்{% else %}{{ form.intention.label.text }}{% endif %}</label>
       {{ form.intention(class_='mt-1 w-full border rounded-lg px-3 py-2 min-h-[160px]') }}
-      {% for e in form.intention.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+      {% for e in form.intention.errors %}<p class="text-xs text-red-700 mt-1">{{ e }}</p>{% endfor %}
     </div>
     <label class="flex items-start gap-2 text-sm">
       {{ form.is_public(class_='mt-1') }}

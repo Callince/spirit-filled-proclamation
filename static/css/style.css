@@ -20,6 +20,11 @@
   --space-5: 48px;
   --space-6: 96px;
 
+  /* Motion: every hover, press and focus change uses these two, and so do
+     Tailwind's `transition` classes (base.html). Entrances reuse the curve. */
+  --dur: 150ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);   /* ease-out, no overshoot */
+
   /* TYPE — the only families and font sizes on the site. The first screen
      uses three sizes (headline, body, small); inner pages add two heading
      steps. rem + vw in clamp() so headings still grow with browser zoom.
@@ -32,13 +37,30 @@
   --text-subtitle: 1.5rem;                                   /* 24px headings inside a page */
   --text-title:    clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem);  /* 28–40px page + section titles */
   --text-headline: clamp(2.75rem, 1.5rem + 5.2vw, 5.5rem);   /* 44–88px the hero only */
+
+  /* COLOR — one accent and four neutrals, the only colors on the site.
+     The neutrals are built in OKLCH at the accent's own hue (≈306°) with
+     very low chroma, so they read as gray with a hint of the purple.
+     Stored as RGB channels: rgb(var(--c-x)) here, Tailwind's brand-* and
+     gray-* classes (with /opacity) in base.html. */
+  --c-accent:       90 42 130;   /* #5A2A82  main button, active states, one detail */
+  --c-accent-hover: 63 27 92;    /* #3F1B5C  the accent hovered / pressed */
+  --c-bg:           247 245 249; /* #F7F5F9  the one background */
+  --c-surface:      255 255 255; /* #FFFFFF  cards and form fields */
+  --c-text:         31 24 39;    /* #1F1827  15.9:1 on the background */
+  --c-text-soft:    103 96 111;  /* #67606F   5.6:1 on the background */
+  --c-line:         225 222 229; /* #E1DEE5  dividers and card edges */
+  --c-error:        185 28 28;   /* #B91C1C  form errors only, 6.0:1 */
 }
 body { font-size: var(--text-body); line-height: 1.5; }
 /* Inter is loaded at 400/500/600 only. "body" outranks the Tailwind reset,
    which the CDN injects after this file. */
 body :is(strong, b, th) { font-weight: 600; }
-/* Universalis sends its copyright line with an inline 87% size. */
-.u-copyright [style*="font-size"] { font-size: inherit !important; }
+/* Universalis sends its copyright line with an inline 87% size and dark red. */
+.u-copyright [style] { font-size: inherit !important; color: inherit !important; }
+/* Placeholders: Tailwind's reset falls back to its stock gray (#9CA3AF) because
+   it cannot resolve the variable-based gray; :is() outranks it. */
+body :is(input, textarea)::placeholder { color: rgb(var(--c-text-soft)); opacity: 1; }
 @media (min-width: 768px) {
   :root { --grid-columns: 12; --grid-margin: 72px; }
 }
@@ -132,17 +154,16 @@ body { -webkit-font-smoothing: antialiased; }
    the hero and turns solid once the page scrolls or the menu opens.
    The state classes come from Alpine on the <header> in base.html.
    ============================================================ */
-:root { --header-h: 80px; }   /* 3px accent + 16 + 44px logo + 16 + 1px line */
+:root { --header-h: 77px; }   /* 16 + 44px logo + 16 + 1px line */
 .site-header {
-  border-top: 3px solid var(--liturgical-accent, #5A2A82);
-  border-bottom: 1px solid #E8E1D1;
-  background: rgb(251 247 238 / 0.88);
+  border-bottom: 1px solid rgb(var(--c-line));
+  background: rgb(var(--c-bg) / 0.88);
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
   backdrop-filter: saturate(1.4) blur(12px);
-  transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
-@supports not (backdrop-filter: blur(1px)) { .site-header { background: #FBF7EE; } }
-.site-header.is-scrolled { box-shadow: 0 8px 24px -16px rgb(31 27 46 / 0.35); }
+@supports not (backdrop-filter: blur(1px)) { .site-header { background: rgb(var(--c-bg)); } }
+.site-header.is-scrolled { box-shadow: 0 8px 24px -16px rgb(var(--c-text) / 0.35); }
 
 /* Over the hero: the header takes no room, so the hero slides under it. */
 .has-hero .site-header { margin-bottom: calc(-1 * var(--header-h)); }
@@ -153,10 +174,9 @@ body { -webkit-font-smoothing: antialiased; }
   backdrop-filter: none;
 }
 .has-hero .site-header:not(.is-scrolled):not(.is-open) :is(.site-search, .site-lang) {
-  background: rgb(255 255 255 / 0.55);
-  border-color: rgb(31 27 46 / 0.2);
+  background: rgb(var(--c-surface) / 0.55);
+  border-color: rgb(var(--c-text) / 0.2);
 }
-.has-hero .site-header:not(.is-scrolled):not(.is-open) .site-search::placeholder { color: rgb(31 27 46 / 0.7); }
 /* A flash message on a hero page sits below the header, not under it. */
 .has-hero .flash-stack { margin-top: calc(var(--header-h) + var(--space-3)); }
 
@@ -166,32 +186,29 @@ body { -webkit-font-smoothing: antialiased; }
   text-decoration-thickness: 2px;
   text-decoration-color: transparent;
   text-underline-offset: 8px;
-  transition: color .2s ease, text-decoration-color .2s ease;
 }
-.site-nav a:hover { color: #5A2A82; text-decoration-color: rgb(90 42 130 / 0.35); }
+.site-nav a:hover { color: rgb(var(--c-accent)); text-decoration-color: rgb(var(--c-accent) / 0.35); }
 .site-nav a[aria-current="page"],
-.site-drawer a[aria-current="page"] { color: #5A2A82; text-decoration-color: currentColor; }
+.site-drawer a[aria-current="page"] { color: rgb(var(--c-accent)); text-decoration-color: currentColor; }
 
 /* Mobile drawer: full-width rows, 44px+ tap targets. */
-.site-drawer { border-top: 1px solid #E8E1D1; }
+.site-drawer { border-top: 1px solid rgb(var(--c-line)); }
 .site-drawer nav > a { padding-block: var(--space-2); }
 .site-drawer a[aria-current="page"] { font-weight: 600; }
 
-.site-header :focus-visible { outline: 2px solid #5A2A82; outline-offset: 3px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) {
   .site-header, .site-nav a { transition: none; }
 }
 
 .prose {
-  color: #1F1B2E;
+  color: rgb(var(--c-text));
 }
 .prose p { margin-bottom: var(--space-3); }
-.prose strong { color: #5A2A82; }
 
 /* Audio player skin tweak */
 audio { width: 100%; }
 audio::-webkit-media-controls-panel {
-  background: linear-gradient(to right, #F5EFE0, #fff);
+  background: rgb(var(--c-surface));
 }
 
 /* Sticky bottom nav adds padding so content doesn't hide */
@@ -206,9 +223,9 @@ audio::-webkit-media-controls-panel {
 }
 .divider-cross::before, .divider-cross::after {
   content: ""; flex: 1; height: 1px;
-  background: linear-gradient(to right, transparent, #B8862B44, transparent);
+  background: rgb(var(--c-line));
 }
-.divider-cross > svg { margin: 0 var(--space-3); opacity: .6; color: #5A2A82; }
+.divider-cross > svg { margin: 0 var(--space-3); color: rgb(var(--c-text-soft)); }
 
 /* Print: hide nav/footer */
 @media print {
@@ -225,8 +242,8 @@ audio::-webkit-media-controls-panel {
   margin-bottom: var(--space-5);
   isolation: isolate;
   height: clamp(180px, 28vw, 280px);
-  box-shadow: 0 18px 40px -16px rgba(90,42,130,0.30);
-  background: linear-gradient(135deg, #5A2A82 0%, #1F1B2E 100%);
+  box-shadow: 0 18px 40px -16px rgb(var(--c-text) / 0.3);
+  background: rgb(var(--c-text));
 }
 .page-hero__img {
   position: absolute; inset: 0;
@@ -238,8 +255,9 @@ audio::-webkit-media-controls-panel {
 }
 .page-hero__overlay {
   position: absolute; inset: 0;
-  background:
-    linear-gradient(to top, rgba(31,27,46,0.78) 0%, rgba(90,42,130,0.45) 45%, rgba(31,27,46,0.10) 100%);
+  /* Even 62%: white text keeps 4.5:1 even over a pure-white pixel, wherever
+     the title lands (it wraps upward on phones). */
+  background: rgb(var(--c-text) / 0.62);
   z-index: 1;
 }
 .page-hero__content {
@@ -250,7 +268,7 @@ audio::-webkit-media-controls-panel {
   flex-direction: column;
   justify-content: flex-end;
   padding: var(--space-4);
-  color: #fff;
+  color: rgb(var(--c-surface));
   text-shadow: 0 2px 12px rgba(0,0,0,0.35);
 }
 .page-hero__title {
@@ -284,26 +302,19 @@ audio::-webkit-media-controls-panel {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
   object-fit: cover;
-  transition: transform 0.6s cubic-bezier(.4,0,.2,1);
-}
-.image-strip:hover img { transform: scale(1.05); }
-.image-strip__fade {
-  position: absolute; inset: 0;
-  background: linear-gradient(to bottom, transparent 0%, transparent 50%, rgba(255,255,255,0.92) 100%);
 }
 
 /* Uniform card style */
 .tile {
-  background: #fff;
-  border: 1px solid rgba(90,42,130,0.10);
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
   border-radius: 1.25rem;
   overflow: hidden;
   box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-  transition: transform 0.35s cubic-bezier(.4,2,.4,1), box-shadow 0.35s ease;
 }
-.tile:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 22px 40px -16px rgba(90,42,130,0.28), 0 0 0 1px rgba(245,184,66,0.35);
+.tile:hover {   /* color, not movement: the border takes the accent, the shadow deepens */
+  border-color: rgb(var(--c-accent) / 0.35);
+  box-shadow: 0 22px 40px -16px rgb(var(--c-text) / 0.25);
 }
 
 /* ============================================================
@@ -315,7 +326,8 @@ audio::-webkit-media-controls-panel {
 .page-section--last { margin-bottom: var(--space-6); }
 
 /* ============================================================
-   LITURGICAL ACCENT — colorshift utilities driven by --liturgical-accent
+   LITURGICAL SEASON — only the dot shows the season color (--liturgical-accent);
+   it carries meaning, so it is the one exception to the single accent.
    (Set in base.html <style> from services/liturgy.py for today's season)
    ============================================================ */
 
@@ -326,8 +338,8 @@ audio::-webkit-media-controls-panel {
   height: 0.55em;
   vertical-align: middle;
   border-radius: 9999px;
-  background: var(--liturgical-accent, #B8862B);
-  box-shadow: 0 0 0 2px rgba(255,255,255,0.85), 0 0 0 3px rgba(31,27,46,0.08);
+  background: var(--liturgical-accent, rgb(var(--c-text-soft)));
+  box-shadow: 0 0 0 2px rgb(var(--c-surface) / 0.85), 0 0 0 3px rgb(var(--c-text) / 0.08);
 }
 
 /* Saint-of-day / liturgical-season badge */
@@ -341,22 +353,9 @@ audio::-webkit-media-controls-panel {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  /* Fallback for browsers without color-mix() — must use brand-clay/charcoal/gold */
-  background: #F2E6C8;
-  color: #5A2A82;
-  border: 1px solid rgba(184, 134, 43, 0.35);
-  /* Modern: derive a soft tint + readable text from the season's accent */
-  background: color-mix(in srgb, var(--liturgical-accent, #B8862B) 20%, white);
-  color:      color-mix(in srgb, var(--liturgical-accent, #B8862B) 70%, #1F1B2E);
-  border:     1px solid color-mix(in srgb, var(--liturgical-accent, #B8862B) 45%, transparent);
-}
-
-/* Soft accent bar — used on prayer cards top edge */
-.liturgical-bar {
-  height: 3px;
-  background: var(--liturgical-accent, #B8862B);
-  border-radius: 9999px 9999px 0 0;
-  opacity: 0.85;
+  background: rgb(var(--c-bg));
+  color: rgb(var(--c-text));
+  border: 1px solid rgb(var(--c-line));
 }
 
 /* Section header typography — consistent across the home page */
@@ -365,12 +364,12 @@ audio::-webkit-media-controls-panel {
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #B8862B; /* brand gold */
+  color: rgb(var(--c-text-soft));
 }
 .section-title {
   font-size: var(--text-title);
   font-weight: 600;
-  color: #5A2A82; /* brand purple */
+  color: rgb(var(--c-text));
   line-height: 1.1;
   letter-spacing: -0.02em;
   margin-top: var(--space-1);
@@ -378,14 +377,14 @@ audio::-webkit-media-controls-panel {
 .section-title-sm {
   font-size: var(--text-subtitle);
   font-weight: 600;
-  color: #5A2A82;
+  color: rgb(var(--c-text));
   line-height: 1.2;
   letter-spacing: -0.01em;
   margin-top: var(--space-1);
 }
 .section-lead {
   margin-top: var(--space-2);
-  color: rgba(0,0,0,0.62);
+  color: rgb(var(--c-text-soft));
   max-width: var(--measure);
   margin-left: auto;
   margin-right: auto;
@@ -393,8 +392,8 @@ audio::-webkit-media-controls-panel {
 
 /* Prayer-request CTA band */
 .cta-band {
-  background: linear-gradient(135deg, rgba(245,184,66,0.10) 0%, rgba(90,42,130,0.10) 100%);
-  border: 1px solid rgba(90,42,130,0.10);
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
   border-radius: 1.5rem;
   padding: var(--space-5) var(--space-4);
   text-align: center;
@@ -406,18 +405,14 @@ audio::-webkit-media-controls-panel {
   display: inline-block;
   margin-top: var(--space-4);
   padding: var(--space-3) var(--space-4);
-  background: #5A2A82;
-  color: #fff;
+  background: rgb(var(--c-accent));
+  color: rgb(var(--c-surface));
   border-radius: 9999px;
   font-weight: 600;
   letter-spacing: 0.01em;
   text-decoration: none;
-  transition: transform 0.2s ease, background 0.2s ease;
 }
-.cta-band__btn:hover {
-  transform: translateY(-2px);
-  background: #6a3a92;
-}
+.cta-band__btn:hover { background: rgb(var(--c-accent-hover)); }
 
 /* ============================================================
    HERO X — quiet, focused Pentecost composition
@@ -464,6 +459,15 @@ audio::-webkit-media-controls-panel {
   50%     { opacity: 1;    transform: translateX(-50%) scale(1.05); }
 }
 
+/* Daylight over the dawn sky. main.js raises its opacity as the hero scrolls
+   away; it stays at 0 without JS or with reduced motion. */
+.hero-x__day {
+  position: absolute; inset: 0; z-index: 2;
+  background: rgb(var(--c-bg));
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Worshippers — image's transparent canvas covers the full hero.
    People are pre-positioned at 60-80% vertical in the source image,
    so they naturally appear in the lower-middle of the hero. */
@@ -497,7 +501,7 @@ audio::-webkit-media-controls-panel {
   align-items: flex-start;
   justify-content: flex-start;
   text-align: left;
-  color: #1F1B2E;      /* brand charcoal: dark text on the light sky */
+  color: rgb(var(--c-text));
   min-height: 100vh;
   height: 100%;
   gap: 0;
@@ -521,18 +525,32 @@ audio::-webkit-media-controls-panel {
   text-wrap: balance;
   font-weight: 600;
   margin: 0;
-  color: #1F1B2E;      /* dark on light: real contrast, no shadow tricks */
+  color: rgb(var(--c-text));
   letter-spacing: -0.02em;
 }
 .hero-x__tagline {
   margin-top: var(--space-4);
   font-size: var(--text-body);
-  color: rgb(31 27 46 / 0.82);   /* softer charcoal */
+  color: rgb(var(--c-text));   /* soft text is only ~3.4:1 on the amber sky */
   max-width: var(--measure);
 }
 
 /* The site's one accent word: last word of the hero headline. */
 .accent-word { font-family: var(--font-accent); font-style: italic; font-weight: 600; }
+
+/* Headline letter reveal (inline script in index.html). These classes exist only
+   after the script has split the headline, so without JS nothing is hidden.
+   Letters 30 ms apart, then the sentence, then the button: all done by ~1.2 s. */
+.hl-word { display: inline-block; white-space: nowrap; }
+.hl-char {
+  display: inline-block;
+  animation: hl-letter 0.42s var(--ease) both;
+  animation-delay: calc(var(--i) * 30ms);
+}
+.is-intro .hero-x__tagline { animation: hl-rise 0.5s var(--ease) 0.54s both; }
+.is-intro .hero-x__ctas    { animation: hl-rise 0.5s var(--ease) 0.69s both; }
+@keyframes hl-letter { from { opacity: 0; transform: translateY(0.35em); filter: blur(6px); } }
+@keyframes hl-rise   { from { opacity: 0; transform: translateY(16px); } }
 
 /* CTAs */
 /* One button; anything secondary stacks under it as a plain link */
@@ -553,14 +571,13 @@ audio::-webkit-media-controls-panel {
   font-size: var(--text-body);
   box-shadow: 0 14px 32px -10px rgba(0,0,0,0.35);
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.hero-x__cta:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -10px rgba(0,0,0,0.45); }
+.hero-x__cta:hover { box-shadow: 0 18px 36px -10px rgba(0,0,0,0.45); }
 .hero-x__cta--primary {
-  background: #5A2A82;   /* brand purple */
-  color: #ffffff;
+  background: rgb(var(--c-accent));
+  color: rgb(var(--c-surface));
 }
-.hero-x__cta--primary:hover { background: #3F1B5C; }
+.hero-x__cta--primary:hover { background: rgb(var(--c-accent-hover)); }
 /* Tamil glyphs run wider: on phones the button label drops to the small
    size so it stays on one line. */
 @media (max-width: 767px) { :lang(ta) .hero-x__cta { font-size: var(--text-small); } }
@@ -568,11 +585,11 @@ audio::-webkit-media-controls-panel {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: #1F1B2E;
+  color: rgb(var(--c-text));
   font-size: var(--text-body);
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: rgb(31 27 46 / 0.4);
+  text-decoration-color: rgb(var(--c-text) / 0.4);
   text-underline-offset: 4px;
 }
 .hero-x__link:hover { text-decoration-color: currentColor; }
@@ -583,6 +600,7 @@ audio::-webkit-media-controls-panel {
   width: 100%; height: 80px;
   display: block;
   z-index: 12;
+  color: rgb(var(--c-bg));   /* the wave path fills with currentColor */
 }
 
 /* Reduced motion */
@@ -630,15 +648,92 @@ audio::-webkit-media-controls-panel {
 /* ============================================================
    Scroll-reveal animations  (data-reveal on any element)
    ============================================================ */
-[data-reveal] {
+.js [data-reveal] {   /* .js: set in base.html, so without JS nothing is hidden */
   opacity: 0;
   transform: translateY(28px);
-  transition: opacity 0.9s cubic-bezier(.4,0,.2,1), transform 0.9s cubic-bezier(.4,0,.2,1);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
   transition-delay: calc(var(--delay, 0) * 1ms);
 }
-[data-reveal].is-visible {
+.js [data-reveal].is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Pinned section (main.js adds .is-pinned only when it fits on screen):
+   one extra screen of scrolling while it stays put. */
+.pin.is-pinned { display: flow-root; }   /* keeps the section's top margin inside */
+.pin.is-pinned::after { content: ''; display: block; height: 100vh; }
+.pin.is-pinned > section { position: sticky; top: calc(var(--header-h) + var(--space-4)); }
+
+/* ============================================================
+   Micro-interactions: buttons, links and cards
+   Hover: a small color change, and arrows move 2px. Press: 0.97 at once,
+   back over --dur. Focus: one ring. Timing: only --dur and --ease.
+   ============================================================ */
+:where(a, button, summary, [role="button"], .tile) {
+  transition-property: color, background-color, border-color, text-decoration-color, box-shadow, scale;
+  transition-duration: var(--dur);
+  transition-timing-function: var(--ease);
+}
+.arrow { display: inline-block; transition: translate var(--dur) var(--ease); }
+/* Hover only where there is a real pointer: a tap must not leave it stuck */
+@media (hover: hover) {
+  /* Colors for the button styles that had none */
+  :is(a, button).bg-brand-purple:hover { background-color: rgb(var(--c-accent-hover)); }
+  :is(a, button).rounded-full:is(.bg-white, .bg-brand-ivory, .bg-gray-200):hover {
+    color: rgb(var(--c-accent));
+    border-color: rgb(var(--c-accent));
+  }
+  :is(a, button).bg-black:hover { background-color: rgb(var(--c-text)); }
+  /* Text links in the page take the accent (not on dark surfaces) */
+  main a:not([class*="bg-"], .tile, :is(.bg-brand-purple, .bg-brand-charcoal, .bg-black) a):hover {
+    color: rgb(var(--c-accent));
+  }
+  /* Arrows (wrapped in .arrow by main.js) move 2px the way they point */
+  :is(a, button):hover .arrow { translate: 2px 0; }
+  :is(a, button):hover .arrow--back { translate: -2px 0; }
+}
+
+/* Press: down at once, back up softly when released */
+:where(button, [role="button"], .hero-x__cta, .cta-band__btn, a.rounded-full):active:not(:disabled) {
+  scale: 0.97;
+  transition-duration: 0s;
+}
+
+/* Focus: one clear ring for keyboard users; light on dark surfaces */
+:is(a, button, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 3px;
+}
+:is(footer, .bg-brand-purple, .bg-brand-charcoal, .bg-black) :focus-visible { outline-color: rgb(var(--c-bg)); }
+/* A button that fills a clipped thumbnail (video play): ring inside its edge */
+button.absolute.inset-0:focus-visible { outline-offset: -4px; }
+
+/* Work in progress, in the button itself (data-state from main.js / Alpine) */
+[data-state="loading"] { pointer-events: none; white-space: nowrap; }   /* spinner stays on the line: no height jump */
+[data-state="loading"]::after {
+  content: '';
+  display: inline-block;
+  width: 1em; height: 1em;
+  margin-left: 0.5em;
+  vertical-align: -0.15em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 0.7s linear infinite;   /* a spinner turns at a steady speed */
+}
+[data-state="success"]::before { content: '\2713'; margin-right: 0.4em; }   /* check mark */
+/* A state outranks every hover color, whatever the button's own classes */
+:is(a, button)[data-state="error"] {
+  background-color: rgb(var(--c-error)) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
+@keyframes btn-spin { to { rotate: 360deg; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button):hover .arrow { translate: none; }
+  :where(button, [role="button"], .hero-x__cta, .cta-band__btn, a.rounded-full):active:not(:disabled) { scale: none; }
 }
 
 /* Respect reduced-motion */
@@ -646,5 +741,5 @@ audio::-webkit-media-controls-panel {
   .dove-img, .dove-halo {
     animation: none !important;
   }
-  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
 }

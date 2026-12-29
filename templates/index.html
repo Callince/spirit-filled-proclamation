@@ -15,6 +15,9 @@
   {# Halo of light from above, behind the dove #}
   <div class="hero-x__glow" aria-hidden="true"></div>
 
+  {# Daylight: fades in as the hero scrolls away (main.js, initScrollMotion) #}
+  <div class="hero-x__day" aria-hidden="true"></div>
+
   {# Worshippers image at the bottom of the hero #}
   <div class="hero-x__people" aria-hidden="true">
     <img src="{{ url_for('static', filename='img/people.webp') }}"
@@ -34,17 +37,15 @@
 
     {# Same words; the last one is set in the accent family. #}
     {% set head, sep, last = (settings.site_title or 'Spirit-Filled Proclamation').rpartition(' ') %}
-    <h1 class="hero-x__title" data-reveal data-delay="120">
+    <h1 class="hero-x__title">
       {{ head }}{{ sep }}<span class="accent-word">{{ last }}</span>
     </h1>
 
-    <p class="hero-x__tagline"
-       {% if lang == 'ta' %}lang="ta"{% endif %}
-       data-reveal data-delay="240">
+    <p class="hero-x__tagline"{% if lang == 'ta' %} lang="ta"{% endif %}>
       {% if lang == 'ta' %}{{ settings.site_tagline_ta }}{% else %}{{ settings.site_tagline_en }}{% endif %}
     </p>
 
-    <div class="hero-x__ctas" data-reveal data-delay="360">
+    <div class="hero-x__ctas">
       <a href="#today" class="hero-x__cta hero-x__cta--primary">
         {{ _('Join Today\'s Prayer') }}
       </a>
@@ -56,19 +57,56 @@
         </a>
       {% endif %}
     </div>
+
+    {# Letter reveal (prompt 6). Inline so it runs before the first paint: the letters
+       never flash. Without JS, on an error, or with reduced motion nothing is split
+       or hidden, so the headline, sentence and button simply show. #}
+    <script>
+    (() => {
+      const h = document.querySelector('.hero-x__title');
+      if (!h || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const html = h.innerHTML, seg = window.Intl && Intl.Segmenter && new Intl.Segmenter();
+      const graphemes = s => seg ? Array.from(seg.segment(s), g => g.segment) : Array.from(s);
+      let i = 0;
+      const split = el => [...el.childNodes].forEach(n => {
+        if (n.nodeType === 1) return split(n);           // keeps the accent-word span
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (!part.trim()) return frag.append(' ');      // spaces stay breakable
+          const w = frag.appendChild(document.createElement('span'));
+          w.className = 'hl-word'; w.setAttribute('aria-hidden', 'true');
+          graphemes(part).forEach(ch => {
+            const c = w.appendChild(document.createElement('span'));
+            c.className = 'hl-char'; c.style.setProperty('--i', i++); c.textContent = ch;
+          });
+        });
+        n.replaceWith(frag);
+      });
+      try {
+        h.setAttribute('aria-label', h.textContent.trim().replace(/\s+/g, ' '));
+        split(h);
+        h.parentNode.classList.add('is-intro');
+      } catch (e) { h.innerHTML = html; h.removeAttribute('aria-label'); }
+    })();
+    </script>
   </div>
 
   {# Wave divider into ivory body #}
   <svg viewBox="0 0 1440 80" class="hero-x__wave" preserveAspectRatio="none" aria-hidden="true">
-    <path fill="#F8F3E7" d="M0,40 C240,80 480,20 720,30 C960,40 1200,80 1440,40 L1440,80 L0,80 Z"/>
+    <path fill="currentColor" d="M0,40 C240,80 480,20 720,30 C960,40 1200,80 1440,40 L1440,80 L0,80 Z"/>
   </svg>
 </section>
 
-{# Liturgical + Readings strip — clean section, no overlap #}
+{# Liturgical + Readings strip — clean section, no overlap.
+   .pin: main.js holds it on screen for one screen of scrolling while the
+   readings come in line by line (only when it fits and motion is allowed). #}
+<div class="pin">
 <section class="wrap mt-12 grid md:grid-cols-3 gap-6" data-reveal>
   <div class="md:col-span-1">{{ liturgical_widget(liturgical_season, liturgical_color) }}</div>
   <div class="md:col-span-2">{{ readings_card(readings, tamil_reading, lang) }}</div>
 </section>
+</div>
 
 {# Saint of the Day card #}
 {% if saint %}
@@ -77,18 +115,18 @@
      class="tile group block overflow-hidden">
     <div class="grid md:grid-cols-3 md:gap-6">
       {% if saint.has_saint and saint.image %}
-        <div class="aspect-square md:aspect-auto bg-brand-charcoal/5 overflow-hidden">
+        <div class="aspect-square md:aspect-auto bg-brand-ivory overflow-hidden">
           <img src="{{ saint.image }}" alt="{{ saint.name_en }}"
-               class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+               class="w-full h-full object-cover"
                loading="lazy" referrerpolicy="no-referrer">
         </div>
       {% elif saint.next_saint and saint.next_saint.image %}
-        <div class="aspect-square md:aspect-auto bg-brand-charcoal/5 overflow-hidden opacity-90">
+        <div class="aspect-square md:aspect-auto bg-brand-ivory overflow-hidden opacity-90">
           <img src="{{ saint.next_saint.image }}" alt="{{ saint.next_saint.name_en }}"
                class="w-full h-full object-cover" loading="lazy" referrerpolicy="no-referrer">
         </div>
       {% else %}
-        <div class="aspect-square md:aspect-auto bg-brand-charcoal/5 overflow-hidden">
+        <div class="aspect-square md:aspect-auto bg-brand-ivory overflow-hidden">
           <img src="{{ url_for('static', filename='img/saint-fallback.webp') }}"
                alt="Saint" loading="lazy"
                class="w-full h-full object-cover opacity-90">
@@ -96,7 +134,7 @@
       {% endif %}
 
       <div class="md:col-span-2 p-6 md:p-8 md:pl-0 flex flex-col justify-center">
-        <p class="text-xs uppercase tracking-widest text-brand-gold flex items-center gap-2">
+        <p class="text-xs uppercase tracking-widest text-brand-stone flex items-center gap-2">
           <span class="liturgical-dot" aria-hidden="true"></span>
           {% if lang == 'ta' %}இன்றைய புனிதர்{% else %}{{ _("Saint of the Day") }}{% endif %}
           {% if saint and saint.season %}
@@ -106,7 +144,7 @@
         </p>
 
         {% if saint.has_saint %}
-          <h3 class="font-display text-2xl md:text-3xl text-brand-purple mt-1 leading-tight">
+          <h3 class="font-display text-2xl md:text-3xl text-brand-charcoal mt-1 leading-tight">
             {% if lang == 'ta' and saint.name_ta %}
               <span lang="ta">{{ saint.name_ta }}</span>
             {% else %}
@@ -119,7 +157,7 @@
                {% if lang == 'ta' and saint.description_ta %}lang="ta"{% endif %}>{{ bio }}</p>
           {% endif %}
         {% elif saint.next_saint %}
-          <h3 class="font-display text-xl text-brand-purple mt-1">
+          <h3 class="font-display text-xl text-brand-charcoal mt-1">
             {% if lang == 'ta' %}இன்று குறிப்பிட்ட புனிதர் நினைவு இல்லை{% else %}No saint memorial today{% endif %}
           </h3>
           <p class="mt-2 text-sm text-gray-700">
@@ -132,12 +170,12 @@
             {% endif %}
           </p>
         {% else %}
-          <h3 class="font-display text-xl text-brand-purple mt-1">
+          <h3 class="font-display text-xl text-brand-charcoal mt-1">
             {% if lang == 'ta' %}{{ saint.season or 'வழிபாட்டுக் காலம்' }}{% else %}{{ saint.season or _('Liturgical season') }}{% endif %}
           </h3>
         {% endif %}
 
-        <span class="mt-4 text-sm text-brand-purple font-medium group-hover:underline">
+        <span class="mt-4 text-sm text-brand-charcoal font-medium group-hover:underline">
           {% if lang == 'ta' %}வாழ்க்கை வரலாற்றை வாசியுங்கள் →{% else %}{{ _('Read the saint\'s story →') }}{% endif %}
         </span>
       </div>
@@ -148,14 +186,14 @@
   <div x-data="tomorrowSaint()" x-init="load()" x-show="ready" x-cloak
        class="mt-3 text-sm text-center text-gray-600">
     <a :href="link" class="inline-flex items-center gap-2 hover:text-brand-purple group">
-      <svg class="h-4 w-4 text-brand-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg class="h-4 w-4 text-brand-stone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>
       </svg>
       <span>
         {% if lang == 'ta' %}நாளை:{% else %}{{ _("Tomorrow:") }}{% endif %}
-        <strong class="text-brand-purple" x-text="name"></strong>
+        <strong class="text-brand-charcoal" x-text="name"></strong>
       </span>
-      <span class="opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition">→</span>
+      <span class="arrow">→</span>
     </a>
   </div>
 </section>
@@ -210,7 +248,7 @@
       <p class="section-eyebrow">{{ _('Latest Sermon') }}</p>
       <h2 class="section-title-sm">{{ latest_sermon.title_for(lang) }}</h2>
     </div>
-    <a href="{{ url_for('public.sermons') }}" class="text-sm text-brand-purple hover:underline whitespace-nowrap">{{ _('All sermons →') }}</a>
+    <a href="{{ url_for('public.sermons') }}" class="text-sm text-brand-charcoal hover:underline whitespace-nowrap">{{ _('All sermons →') }}</a>
   </header>
   <div class="tile overflow-hidden">
     {{ video_embed(latest_sermon.youtube_url, latest_sermon.title_for(lang)) }}
@@ -230,13 +268,13 @@
     <img src="{{ url_for('static', filename='img/testimony-bg.webp') }}"
          alt="" loading="lazy"
          class="absolute inset-0 w-full h-full object-cover">
-    <div class="absolute inset-0 bg-gradient-to-br from-brand-purple/95 via-brand-purple/85 to-brand-charcoal/95"></div>
+    <div class="absolute inset-0 bg-brand-charcoal/85"></div>
     <div class="relative">
     <svg class="absolute top-4 left-4 h-12 w-12 opacity-20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 7H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v3l3-3h0v-8a2 2 0 0 0-2-2zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v3l3-3v-8a2 2 0 0 0-2-2z"/></svg>
     {% for t in testimonies %}
       <div x-show="i === {{ loop.index0 }}" x-transition class="text-center">
         <p class="font-display text-xl md:text-2xl leading-relaxed">"{{ t.body_for(lang) | truncate(280) }}"</p>
-        <p class="mt-4 text-sm text-brand-gold">— {{ t.name }}{% if t.location %}, {{ t.location }}{% endif %}</p>
+        <p class="mt-4 text-sm text-white/80">— {{ t.name }}{% if t.location %}, {{ t.location }}{% endif %}</p>
       </div>
     {% endfor %}
     <div class="text-center mt-6">
@@ -252,14 +290,14 @@
 <section class="page-section" data-reveal>
   <header class="flex items-end justify-between gap-4 mb-6">
     <h2 class="section-title-sm">{{ _('Upcoming') }}</h2>
-    <a href="{{ url_for('public.events') }}" class="text-sm text-brand-purple hover:underline whitespace-nowrap">{{ _('All events →') }}</a>
+    <a href="{{ url_for('public.events') }}" class="text-sm text-brand-charcoal hover:underline whitespace-nowrap">{{ _('All events →') }}</a>
   </header>
   <div class="grid md:grid-cols-3 gap-6">
     {% for ev in events %}
       <article class="tile p-5"
                data-reveal data-delay="{{ loop.index0 * 100 }}">
-        <p class="text-xs uppercase tracking-wide text-brand-gold">{{ ev.starts_at | nice_date }}</p>
-        <h3 class="font-display text-xl text-brand-purple mt-1">{{ ev.title_for(lang) }}</h3>
+        <p class="text-xs uppercase tracking-wide text-brand-stone">{{ ev.starts_at | nice_date }}</p>
+        <h3 class="font-display text-xl text-brand-charcoal mt-1">{{ ev.title_for(lang) }}</h3>
         {% if ev.location %}<p class="text-sm text-gray-500 mt-1">📍 {{ ev.location }}</p>{% endif %}
         {% if ev.description_for(lang) %}<p class="text-sm text-gray-700 mt-3 line-clamp-3">{{ ev.description_for(lang) }}</p>{% endif %}
       </article>
@@ -271,10 +309,10 @@
 {# Prayer Request CTA #}
 <section class="page-section page-section--narrow page-section--last" data-reveal>
   <div class="cta-band">
-    <svg class="h-12 w-12 mx-auto text-brand-purple opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+    <svg class="h-12 w-12 mx-auto text-brand-charcoal opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
       <path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/>
     </svg>
-    <h2 class="font-display text-3xl text-brand-purple mt-3">{{ _('Send Your Prayer Intention') }}</h2>
+    <h2 class="font-display text-3xl text-brand-charcoal mt-3">{{ _('Send Your Prayer Intention') }}</h2>
     <p class="mt-3 text-gray-700 mx-auto">{{ _('Father will lift your intention before the Lord. All requests are kept private unless you choose otherwise.') }}</p>
     <a href="{{ url_for('public.prayer_request') }}"
        class="cta-band__btn">

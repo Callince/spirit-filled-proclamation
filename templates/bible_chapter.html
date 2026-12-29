@@ -6,20 +6,20 @@
 {% block content %}
 <article class="wrap-8 py-12">
   <nav class="text-sm text-gray-500 mb-4">
-    <a href="{{ url_for('public.bible_index') }}" class="hover:underline text-brand-purple">
+    <a href="{{ url_for('public.bible_index') }}" class="hover:underline text-brand-charcoal">
       {% if is_tamil %}திருவிவிலியம்{% else %}{{ _('Holy Bible') }}{% endif %}
     </a>
     <span class="mx-2">›</span>
-    <a href="{{ url_for('public.bible_book', slug=book.slug) }}" class="hover:underline text-brand-purple">{{ book.name }}</a>
+    <a href="{{ url_for('public.bible_book', slug=book.slug) }}" class="hover:underline text-brand-charcoal">{{ book.name }}</a>
     <span class="mx-2">›</span>
     <span>{% if is_tamil %}அதிகாரம் {{ chapter }}{% else %}{{ _('Chapter') }} {{ chapter }}{% endif %}</span>
   </nav>
 
   <header class="text-center mb-8">
-    <p class="text-xs uppercase tracking-widest text-brand-gold">
+    <p class="text-xs uppercase tracking-widest text-brand-stone">
       {% if is_tamil %}அதிகாரம்{% else %}{{ _('Chapter') }}{% endif %}
     </p>
-    <h1 class="font-display text-4xl md:text-5xl text-brand-purple mt-2"
+    <h1 class="font-display text-4xl md:text-5xl text-brand-charcoal mt-2"
         {% if is_tamil %}lang="ta"{% endif %}>
       {{ book.name }} {{ chapter }}
     </h1>
@@ -27,14 +27,14 @@
 
   {% if not is_tamil and not book.has_english %}
     {# DR English merges these books into their parent — explain & redirect #}
-    <div class="bg-brand-gold/10 border border-brand-gold/30 rounded-2xl p-6 text-center">
+    <div class="bg-brand-ivory border border-brand-clay rounded-2xl p-6 text-center">
       <p class="text-brand-charcoal mb-3">
         In the Douay-Rheims English Bible, {{ book.name_en }} is integrated into the parent book
-        ({% if book.slug == 'daniel-additions' %}<a href="{{ url_for('public.bible_book', slug='daniel') }}" class="underline text-brand-purple">Daniel</a>{% elif book.slug == 'esther-greek' %}<a href="{{ url_for('public.bible_book', slug='esther') }}" class="underline text-brand-purple">Esther</a>{% endif %})
+        ({% if book.slug == 'daniel-additions' %}<a href="{{ url_for('public.bible_book', slug='daniel') }}" class="underline text-brand-charcoal">Daniel</a>{% elif book.slug == 'esther-greek' %}<a href="{{ url_for('public.bible_book', slug='esther') }}" class="underline text-brand-charcoal">Esther</a>{% endif %})
         rather than published as a separate book.
       </p>
       <p class="text-sm text-gray-600">
-        To read this section in Tamil, switch to <a href="{{ url_for('public.set_lang', lang='ta') }}" class="underline text-brand-purple">தமிழ்</a>.
+        To read this section in Tamil, switch to <a href="{{ url_for('public.set_lang', lang='ta') }}" class="underline text-brand-charcoal">தமிழ்</a>.
       </p>
     </div>
   {% elif payload and payload.verses %}
@@ -43,19 +43,19 @@
            {% if is_tamil %}lang="ta"{% endif %}>
         {% for v in payload.verses %}
           <p class="flex gap-2">
-            <sup class="text-brand-gold font-semibold text-sm leading-relaxed shrink-0 mt-0.5 min-w-[1.5rem]">{{ v.label or v.verse }}</sup>
+            <sup class="text-brand-stone font-semibold text-sm leading-relaxed shrink-0 mt-0.5 min-w-[1.5rem]">{{ v.label or v.verse }}</sup>
             <span>{{ v.text }}</span>
           </p>
           {% for n in v.notes %}
-            <p class="ml-8 pl-4 border-l-2 border-brand-gold text-sm text-gray-600 leading-relaxed">
-              <span class="font-semibold text-brand-gold">Note</span> · {{ n }}
+            <p class="ml-8 pl-4 text-sm text-gray-600 leading-relaxed">
+              <span class="font-semibold text-brand-stone">Note</span> · {{ n }}
             </p>
           {% endfor %}
         {% endfor %}
       </div>
     </section>
   {% else %}
-    <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-6 text-center">
+    <div class="bg-white border border-brand-clay text-brand-charcoal rounded-2xl p-6 text-center">
       <p>
         {% if is_tamil %}
           இந்த அதிகாரத்தை ஏற்ற முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.
@@ -70,13 +70,13 @@
   <div class="flex items-center justify-between mt-8">
     {% if prev_ch %}
       <a href="{{ url_for('public.bible_chapter', slug=book.slug, chapter=prev_ch) }}"
-         class="px-4 py-2 bg-white border border-brand-purple/20 text-brand-purple rounded-full text-sm hover:bg-brand-purple/5">
+         class="px-4 py-2 bg-white border border-brand-clay text-brand-charcoal rounded-full text-sm hover:bg-brand-purple/5">
         ← {% if is_tamil %}அதிகாரம் {{ prev_ch }}{% else %}{{ _('Chapter') }} {{ prev_ch }}{% endif %}
       </a>
     {% else %}<span></span>{% endif %}
 
     <a href="{{ url_for('public.bible_book', slug=book.slug) }}"
-       class="text-sm text-brand-purple hover:underline">
+       class="text-sm text-brand-charcoal hover:underline">
       {% if is_tamil %}அனைத்து அதிகாரங்கள்{% else %}{{ _('All chapters') }}{% endif %}
     </a>
 

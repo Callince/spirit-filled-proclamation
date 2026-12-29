@@ -3,13 +3,13 @@
 
 {% block head_extra %}
   <style>
-    .api-method  { background: #16a34a; color: white; padding: var(--space-1) var(--space-2); border-radius: 4px; font-size: var(--text-small); font-weight: 600; font-family: ui-monospace, monospace; letter-spacing: 0.05em; }
-    .api-path    { font-family: ui-monospace, monospace; font-size: var(--text-body); color: #5A2A82; }
-    .api-code    { background: #1F1B2E; color: #F5EFE0; border-radius: 8px; padding: var(--space-3); overflow-x: auto; font-family: ui-monospace, monospace; font-size: var(--text-small); line-height: 1.5; }
-    .api-code .k { color: #B8862B; }
-    .api-code .s { color: #93c5fd; }
-    .api-code .c { color: #6b7280; }
-    .api-param  { font-family: ui-monospace, monospace; background: #F2E6C8; color: #5A2A82; padding: 0 var(--space-1); border-radius: 3px; font-size: var(--text-small); }
+    .api-method  { background: rgb(var(--c-text)); color: rgb(var(--c-surface)); padding: var(--space-1) var(--space-2); border-radius: 4px; font-size: var(--text-small); font-weight: 600; font-family: ui-monospace, monospace; letter-spacing: 0.05em; }
+    .api-path    { font-family: ui-monospace, monospace; font-size: var(--text-body); color: rgb(var(--c-text)); }
+    .api-code    { background: rgb(var(--c-text)); color: rgb(var(--c-bg)); border-radius: 8px; padding: var(--space-3); overflow-x: auto; font-family: ui-monospace, monospace; font-size: var(--text-small); line-height: 1.5; }
+    .api-code .k { color: rgb(var(--c-surface)); font-weight: 600; }
+    .api-code .s { color: rgb(var(--c-bg)); }
+    .api-code .c { color: rgb(var(--c-bg) / 0.65); }   /* soft text on the dark block */
+    .api-param  { font-family: ui-monospace, monospace; background: rgb(var(--c-bg)); color: rgb(var(--c-text)); border: 1px solid rgb(var(--c-line)); padding: 0 var(--space-1); border-radius: 3px; font-size: var(--text-small); }
   </style>
 {% endblock %}
 
@@ -17,24 +17,24 @@
 <section class="wrap-10 py-12">
 
   <header class="text-center mb-12">
-    <p class="text-xs uppercase tracking-widest text-brand-gold">{{ _('Public API') }}</p>
-    <h1 class="font-display text-4xl md:text-5xl text-brand-purple mt-2">Saint of the Day API</h1>
+    <p class="text-xs uppercase tracking-widest text-brand-stone">{{ _('Public API') }}</p>
+    <h1 class="font-display text-4xl md:text-5xl text-brand-charcoal mt-2">Saint of the Day API</h1>
     <p class="mt-4 text-gray-600 mx-auto">
       Free JSON endpoints for the daily Catholic saint, sourced from
       <a href="https://mycatholic.life/saints/saints-of-the-liturgical-year/" class="underline" target="_blank" rel="noopener">mycatholic.life</a>
       with fall-back to the Roman Martyrology via catholic.org. Bilingual (English + Tamil), free to use, no auth required.
     </p>
     <div class="mt-5 flex flex-wrap gap-2 justify-center text-xs">
-      <span class="px-3 py-1 rounded-full bg-green-50 text-green-800 border border-green-200">✓ Free</span>
-      <span class="px-3 py-1 rounded-full bg-green-50 text-green-800 border border-green-200">✓ CORS enabled</span>
-      <span class="px-3 py-1 rounded-full bg-green-50 text-green-800 border border-green-200">✓ Cached 1h–24h</span>
-      <span class="px-3 py-1 rounded-full bg-yellow-50 text-yellow-800 border border-yellow-200">⚠ 60 req/min/IP</span>
+      <span class="px-3 py-1 rounded-full bg-white text-brand-charcoal border border-brand-clay">✓ Free</span>
+      <span class="px-3 py-1 rounded-full bg-white text-brand-charcoal border border-brand-clay">✓ CORS enabled</span>
+      <span class="px-3 py-1 rounded-full bg-white text-brand-charcoal border border-brand-clay">✓ Cached 1h–24h</span>
+      <span class="px-3 py-1 rounded-full bg-white text-brand-charcoal border border-brand-clay">⚠ 60 req/min/IP</span>
     </div>
   </header>
 
   {# ============ BASE URL ============ #}
   <section class="mb-12 bg-white rounded-2xl border border-brand-clay p-6 shadow-sm">
-    <h2 class="font-display text-2xl text-brand-purple">Base URL</h2>
+    <h2 class="font-display text-2xl text-brand-charcoal">Base URL</h2>
     <pre class="api-code mt-3">{{ request.url_root.rstrip('/') }}/api</pre>
   </section>
 
@@ -47,10 +47,10 @@
     </div>
     <p class="text-gray-700 mt-3">Returns today's saint (or feria liturgical-season info if no celebration is on the calendar).</p>
 
-    <h3 class="text-sm font-semibold text-brand-purple mt-5 mb-2">Query parameters (optional)</h3>
+    <h3 class="text-sm font-semibold text-brand-charcoal mt-5 mb-2">Query parameters (optional)</h3>
     <table class="text-sm w-full">
       <tbody class="align-top">
-        <tr class="border-b border-brand-clay/60">
+        <tr class="border-b border-brand-clay">
           <td class="py-2 pr-4"><span class="api-param">lang=en</span> or <span class="api-param">lang=ta</span></td>
           <td class="py-2 text-gray-700">Return only that language's <code>name</code> and <code>description</code> as plain strings (rather than the default <code>{en, ta}</code> object). Cuts payload ~50%.</td>
         </tr>
@@ -61,7 +61,7 @@
       </tbody>
     </table>
 
-    <h3 class="text-sm font-semibold text-brand-purple mt-5 mb-2">Examples</h3>
+    <h3 class="text-sm font-semibold text-brand-charcoal mt-5 mb-2">Examples</h3>
     <div class="grid md:grid-cols-2 gap-6">
       <pre class="api-code"><span class="c"># Full bilingual payload (~ 50 KB)</span>
 curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saint"</span></pre>
@@ -78,7 +78,7 @@ curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saint?lang=en&amp;s
     </div>
     <p class="text-gray-700 mt-3">Returns the saint for a specific date. Accepts the same <code>?lang</code> and <code>?summary</code> params. Cached for 24 h by the browser.</p>
 
-    <h3 class="text-sm font-semibold text-brand-purple mt-5 mb-2">Examples</h3>
+    <h3 class="text-sm font-semibold text-brand-charcoal mt-5 mb-2">Examples</h3>
     <div class="grid md:grid-cols-2 gap-6">
       <pre class="api-code"><span class="c"># Christmas — Solemnity</span>
 curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saint/2026-12-25"</span></pre>
@@ -86,7 +86,7 @@ curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saint/2026-12-25"</
 curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saint/2026-05-13?lang=ta"</span></pre>
     </div>
 
-    <h3 class="text-sm font-semibold text-brand-purple mt-5 mb-2">Error responses</h3>
+    <h3 class="text-sm font-semibold text-brand-charcoal mt-5 mb-2">Error responses</h3>
     <pre class="api-code"><span class="c"># Malformed date</span>
 HTTP/1.1 <span class="k">400 Bad Request</span>
 { <span class="k">"error"</span>: <span class="s">"date must be YYYY-MM-DD"</span> }
@@ -104,7 +104,7 @@ HTTP/1.1 <span class="k">429 Too Many Requests</span></pre>
     </div>
     <p class="text-gray-700 mt-3">Return saints across a date range (inclusive). Capped at 31 days. Honors the same <code>?lang</code> and <code>?summary</code> params. Perfect for building a week / month calendar widget with one request.</p>
 
-    <h3 class="text-sm font-semibold text-brand-purple mt-5 mb-2">Examples</h3>
+    <h3 class="text-sm font-semibold text-brand-charcoal mt-5 mb-2">Examples</h3>
     <div class="grid md:grid-cols-2 gap-6">
       <pre class="api-code"><span class="c"># This week (next 7 days), short cards</span>
 curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saints/week?summary=true"</span></pre>
@@ -112,7 +112,7 @@ curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saints/week?summary
 curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saints/range/2026-05-01/2026-05-31?lang=en&amp;summary=true"</span></pre>
     </div>
 
-    <h3 class="text-sm font-semibold text-brand-purple mt-5 mb-2">Response shape</h3>
+    <h3 class="text-sm font-semibold text-brand-charcoal mt-5 mb-2">Response shape</h3>
     <pre class="api-code">{
   <span class="k">"start"</span>:  <span class="s">"2026-05-11"</span>,
   <span class="k">"end"</span>:    <span class="s">"2026-05-17"</span>,
@@ -123,7 +123,7 @@ curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saints/range/2026-0
 
   {# ============ RESPONSE SHAPE ============ #}
   <section class="mb-10 bg-white rounded-2xl border border-brand-clay p-6 shadow-sm">
-    <h2 class="font-display text-2xl text-brand-purple">Response shape</h2>
+    <h2 class="font-display text-2xl text-brand-charcoal">Response shape</h2>
     <p class="text-gray-700 mt-2 text-sm">All fields are always present (empty string / null when not applicable).</p>
     <pre class="api-code mt-4">{
   <span class="k">"date"</span>:               <span class="s">"2026-05-12"</span>,
@@ -149,7 +149,7 @@ curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saints/range/2026-0
 
   {# ============ JS EXAMPLE ============ #}
   <section class="mb-10 bg-white rounded-2xl border border-brand-clay p-6 shadow-sm">
-    <h2 class="font-display text-2xl text-brand-purple">JavaScript example</h2>
+    <h2 class="font-display text-2xl text-brand-charcoal">JavaScript example</h2>
     <pre class="api-code mt-3"><span class="k">async</span> <span class="k">function</span> loadSaint() {
   <span class="k">const</span> r = <span class="k">await</span> fetch(<span class="s">"{{ request.url_root.rstrip('/') }}/api/saint?lang=en&summary=true"</span>);
   <span class="k">const</span> s = <span class="k">await</span> r.json();
@@ -161,32 +161,32 @@ curl <span class="s">"{{ request.url_root.rstrip('/') }}/api/saints/range/2026-0
   </section>
 
   {# ============ ATTRIBUTION ============ #}
-  <section class="mb-10 bg-brand-ivory rounded-2xl border border-brand-gold/30 p-6">
-    <h2 class="font-display text-xl text-brand-purple">Attribution &amp; licensing</h2>
+  <section class="mb-10 bg-brand-ivory rounded-2xl border border-brand-clay p-6">
+    <h2 class="font-display text-xl text-brand-charcoal">Attribution &amp; licensing</h2>
     <ul class="text-sm text-gray-700 mt-3 space-y-2 list-disc pl-5">
-      <li>Saint biographies and quotes are from <a href="https://mycatholic.life/" class="underline text-brand-purple" target="_blank" rel="noopener">mycatholic.life</a>, used here under fair-use for ministry purposes. The <code>source_url</code> field on every response points back to the original page — please surface it in your UI as attribution.</li>
-      <li>Fallback biographies from <a href="https://www.catholic.org/saints/" class="underline text-brand-purple" target="_blank" rel="noopener">Catholic Online</a> Roman Martyrology pages.</li>
+      <li>Saint biographies and quotes are from <a href="https://mycatholic.life/" class="underline text-brand-charcoal" target="_blank" rel="noopener">mycatholic.life</a>, used here under fair-use for ministry purposes. The <code>source_url</code> field on every response points back to the original page — please surface it in your UI as attribution.</li>
+      <li>Fallback biographies from <a href="https://www.catholic.org/saints/" class="underline text-brand-charcoal" target="_blank" rel="noopener">Catholic Online</a> Roman Martyrology pages.</li>
       <li>Tamil translations are machine-generated (MyMemory) — verify before liturgical or print use.</li>
-      <li>Liturgical calendar metadata via the open-source <a href="https://github.com/cpbjr/catholic-readings-api" class="underline text-brand-purple" target="_blank" rel="noopener">catholic-readings-api</a>.</li>
+      <li>Liturgical calendar metadata via the open-source <a href="https://github.com/cpbjr/catholic-readings-api" class="underline text-brand-charcoal" target="_blank" rel="noopener">catholic-readings-api</a>.</li>
     </ul>
   </section>
 
   {# ============ OTHER ENDPOINTS ============ #}
   <section class="mb-10 bg-white rounded-2xl border border-brand-clay p-6 shadow-sm">
-    <h2 class="font-display text-2xl text-brand-purple">Other endpoints</h2>
+    <h2 class="font-display text-2xl text-brand-charcoal">Other endpoints</h2>
     <table class="text-sm w-full mt-3">
-      <thead class="text-xs uppercase text-brand-gold border-b border-brand-clay">
+      <thead class="text-xs uppercase text-brand-stone border-b border-brand-clay">
         <tr>
           <th class="text-left py-2 pr-4">Endpoint</th>
           <th class="text-left py-2">Returns</th>
         </tr>
       </thead>
       <tbody class="align-top">
-        <tr class="border-b border-brand-clay/60">
+        <tr class="border-b border-brand-clay">
           <td class="py-2 pr-4"><code class="api-path">GET /api/readings/today</code></td>
           <td class="py-2 text-gray-700">Today's Mass readings (1st, psalm, 2nd, Gospel) — Universalis JSON.</td>
         </tr>
-        <tr class="border-b border-brand-clay/60">
+        <tr class="border-b border-brand-clay">
           <td class="py-2 pr-4"><code class="api-path">GET /api/live-status</code></td>
           <td class="py-2 text-gray-700">Whether the priest's YouTube channel is currently live-streaming.</td>
         </tr>

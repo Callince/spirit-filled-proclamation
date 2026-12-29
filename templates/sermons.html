@@ -22,21 +22,21 @@
   <nav class="flex flex-wrap justify-center gap-2 mb-8">
     <a href="{{ url_for('public.sermons', tab='sermons') }}"
        class="px-5 py-2 rounded-full text-sm font-medium transition flex items-center gap-2
-              {% if tab == 'sermons' %}bg-brand-purple text-white shadow-md{% else %}bg-white border border-brand-purple/20 text-brand-purple hover:bg-brand-purple/5{% endif %}">
+              {% if tab == 'sermons' %}bg-brand-purple text-white shadow-md{% else %}bg-white border border-brand-clay text-brand-charcoal hover:bg-brand-purple/5{% endif %}">
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2 5h5l-4 3.5 1.5 5.5L12 14l-4.5 3 1.5-5.5L5 8h5z"/></svg>
       {% if lang == 'ta' %}மறையுரைகள்{% else %}{{ _('Sermons') }}{% endif %}
       <span class="text-xs opacity-70">{{ counts.sermons }}</span>
     </a>
     <a href="{{ url_for('public.sermons', tab='videos') }}"
        class="px-5 py-2 rounded-full text-sm font-medium transition flex items-center gap-2
-              {% if tab == 'videos' %}bg-brand-purple text-white shadow-md{% else %}bg-white border border-brand-purple/20 text-brand-purple hover:bg-brand-purple/5{% endif %}">
+              {% if tab == 'videos' %}bg-brand-purple text-white shadow-md{% else %}bg-white border border-brand-clay text-brand-charcoal hover:bg-brand-purple/5{% endif %}">
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v12H4zM10 9v6l5-3z"/></svg>
       {% if lang == 'ta' %}வீடியோக்கள்{% else %}{{ _('Videos') }}{% endif %}
       <span class="text-xs opacity-70">{{ counts.videos }}</span>
     </a>
     <a href="{{ url_for('public.sermons', tab='shorts') }}"
        class="px-5 py-2 rounded-full text-sm font-medium transition flex items-center gap-2
-              {% if tab == 'shorts' %}bg-brand-purple text-white shadow-md{% else %}bg-white border border-brand-purple/20 text-brand-purple hover:bg-brand-purple/5{% endif %}">
+              {% if tab == 'shorts' %}bg-brand-purple text-white shadow-md{% else %}bg-white border border-brand-clay text-brand-charcoal hover:bg-brand-purple/5{% endif %}">
       <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3h6a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm1 6v6l5-3z"/></svg>
       {% if lang == 'ta' %}ஷார்ட்ஸ்{% else %}{{ _('Shorts') }}{% endif %}
       <span class="text-xs opacity-70">{{ counts.shorts }}</span>
@@ -58,7 +58,7 @@
                      class="w-full h-full object-cover">
               {% endif %}
               <span class="absolute inset-0 grid place-items-center">
-                <span class="h-12 w-12 rounded-full bg-red-600 grid place-items-center group-hover:scale-110 transition shadow-lg">
+                <span class="h-12 w-12 rounded-full bg-black/60 grid place-items-center group-hover:bg-black/75 transition shadow-lg">
                   <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                 </span>
               </span>
@@ -67,7 +67,7 @@
               {% endif %}
             </div>
             <div class="p-3">
-              <h3 class="font-display text-sm text-brand-purple leading-snug line-clamp-2">{{ s.title_for(lang) }}</h3>
+              <h3 class="font-display text-sm text-brand-charcoal leading-snug line-clamp-2">{{ s.title_for(lang) }}</h3>
               <p class="text-[11px] text-gray-400 mt-1">{{ s.published_at | nice_date }}</p>
             </div>
           </button>
@@ -87,7 +87,7 @@
                      class="w-full h-full object-cover">
               {% endif %}
               <span class="absolute inset-0 grid place-items-center">
-                <span class="h-14 w-14 rounded-full bg-red-600 grid place-items-center group-hover:scale-110 transition shadow-lg">
+                <span class="h-14 w-14 rounded-full bg-black/60 grid place-items-center group-hover:bg-black/75 transition shadow-lg">
                   <svg class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                 </span>
               </span>
@@ -96,8 +96,8 @@
               {% endif %}
             </div>
             <div class="p-4">
-              <p class="text-xs text-brand-gold uppercase">{{ s.published_at | nice_date }}</p>
-              <h3 class="font-display text-lg text-brand-purple mt-1 leading-snug line-clamp-2">{{ s.title_for(lang) }}</h3>
+              <p class="text-xs text-brand-stone uppercase">{{ s.published_at | nice_date }}</p>
+              <h3 class="font-display text-lg text-brand-charcoal mt-1 leading-snug line-clamp-2">{{ s.title_for(lang) }}</h3>
               {% if s.description_for(lang) %}
                 <p class="text-sm text-gray-600 mt-2 line-clamp-2">{{ s.description_for(lang) }}</p>
               {% endif %}
@@ -116,12 +116,12 @@
     {% endif %}
   {% else %}
     <div class="text-center py-16 bg-white rounded-2xl border border-brand-clay">
-      <svg class="h-16 w-16 mx-auto text-red-500/40" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.7 2 12 2 12s0 3.3.4 4.8c.2 1 1 1.6 1.8 1.8 1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.5.4-4.8.4-4.8s0-3.3-.4-4.8zM10 15V9l5 3-5 3z"/></svg>
+      <svg class="h-16 w-16 mx-auto text-brand-stone/40" viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.7 2 12 2 12s0 3.3.4 4.8c.2 1 1 1.6 1.8 1.8 1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.5.4-4.8.4-4.8s0-3.3-.4-4.8zM10 15V9l5 3-5 3z"/></svg>
       <p class="text-gray-500 mt-4">
         {% if tab == 'shorts' %}{{ _('No shorts yet.') }}{% elif tab == 'sermons' %}{{ _('No sermons marked yet. The priest curates these from the channel uploads.') }}{% else %}{{ _('Videos will appear here once posted.') }}{% endif %}
       </p>
       {% if settings.youtube_url %}
-        <a href="{{ settings.youtube_url }}" target="_blank" rel="noopener" class="inline-block mt-4 px-5 py-2 bg-red-600 text-white rounded-full text-sm hover:bg-red-700 transition">{{ _('Visit YouTube channel') }} →</a>
+        <a href="{{ settings.youtube_url }}" target="_blank" rel="noopener" class="inline-block mt-4 px-5 py-2 bg-brand-purple text-white rounded-full text-sm hover:bg-brand-purple-deep transition">{{ _('Visit YouTube channel') }} →</a>
       {% endif %}
     </div>
   {% endif %}

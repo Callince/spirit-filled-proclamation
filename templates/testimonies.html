@@ -17,12 +17,12 @@
     <div class="grid md:grid-cols-2 gap-6">
       {% for t in testimonies %}
         <article class="bg-white rounded-2xl border border-brand-clay p-6 shadow-sm hover:shadow-md transition relative">
-          <svg class="absolute top-4 right-4 h-10 w-10 text-brand-gold/15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 7H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v3l3-3v-8a2 2 0 0 0-2-2zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v3l3-3v-8a2 2 0 0 0-2-2z"/></svg>
+          <svg class="absolute top-4 right-4 h-10 w-10 text-brand-stone/15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 7H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v3l3-3v-8a2 2 0 0 0-2-2zm10 0h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v3l3-3v-8a2 2 0 0 0-2-2z"/></svg>
           <p class="text-gray-800 leading-relaxed whitespace-pre-line font-display text-lg italic">{{ t.body_for(lang) }}</p>
           <div class="mt-5 pt-4 border-t border-brand-clay flex items-center gap-3">
-            <div class="h-9 w-9 rounded-full bg-brand-purple/10 text-brand-purple grid place-items-center font-display text-sm">{{ t.name[:1]|upper }}</div>
+            <div class="h-9 w-9 rounded-full bg-brand-ivory text-brand-charcoal grid place-items-center font-display text-sm">{{ t.name[:1]|upper }}</div>
             <div>
-              <p class="text-sm text-brand-purple font-medium leading-tight">{{ t.name }}</p>
+              <p class="text-sm text-brand-charcoal font-medium leading-tight">{{ t.name }}</p>
               {% if t.location %}<p class="text-xs text-gray-500 leading-tight">{{ t.location }}</p>{% endif %}
             </div>
           </div>
@@ -31,20 +31,20 @@
     </div>
   {% else %}
     <div class="text-center py-12 bg-white rounded-2xl border border-brand-clay">
-      <svg class="h-14 w-14 mx-auto text-brand-purple/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
+      <svg class="h-14 w-14 mx-auto text-brand-stone/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>
       <p class="text-gray-500 mt-4">{{ _('Be the first to share what God has done.') }}</p>
     </div>
   {% endif %}
 
   {# ===== Dove SVG divider ===== #}
   <div class="flex items-center gap-4 my-14 max-w-md mx-auto" aria-hidden="true">
-    <span class="flex-1 h-px bg-brand-purple/15"></span>
-    <svg class="h-6 w-6 text-brand-gold" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.5 4 4 6 8 7-3 1-5 3-6 6-1-3-3-5-6-6 4-1 6.5-3 4-7z"/></svg>
-    <span class="flex-1 h-px bg-brand-purple/15"></span>
+    <span class="flex-1 h-px bg-brand-clay"></span>
+    <svg class="h-6 w-6 text-brand-stone" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.5 4 4 6 8 7-3 1-5 3-6 6-1-3-3-5-6-6 4-1 6.5-3 4-7z"/></svg>
+    <span class="flex-1 h-px bg-brand-clay"></span>
   </div>
 
   <section class="bg-white rounded-3xl border border-brand-clay p-6 md:p-10 shadow-sm">
-    <h2 class="font-display text-2xl text-brand-purple text-center">{{ _('Share Your Testimony') }}</h2>
+    <h2 class="font-display text-2xl text-brand-charcoal text-center">{{ _('Share Your Testimony') }}</h2>
     <p class="text-center text-gray-600 mt-2">{{ _('Encourage others by sharing how God answered your prayer.') }}</p>
 
     <form method="POST" class="mt-6 space-y-4 max-w-xl mx-auto">
@@ -54,7 +54,7 @@
       <div>
         <label class="text-sm font-medium">{% if lang == 'ta' %}உங்கள் பெயர்{% else %}{{ form.name.label.text }}{% endif %}</label>
         {{ form.name(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
-        {% for e in form.name.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+        {% for e in form.name.errors %}<p class="text-xs text-red-700 mt-1">{{ e }}</p>{% endfor %}
       </div>
       <div>
         <label class="text-sm font-medium">{% if lang == 'ta' %}நகரம் / நாடு{% else %}{{ form.location.label.text }}{% endif %}</label>
@@ -63,7 +63,7 @@
       <div>
         <label class="text-sm font-medium">{% if lang == 'ta' %}உங்கள் சாட்சி (ஆங்கிலம்){% else %}{{ form.body_en.label.text }}{% endif %}</label>
         {{ form.body_en(class_='mt-1 w-full border rounded-lg px-3 py-2 min-h-[140px]') }}
-        {% for e in form.body_en.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+        {% for e in form.body_en.errors %}<p class="text-xs text-red-700 mt-1">{{ e }}</p>{% endfor %}
       </div>
       <div>
         <label class="text-sm font-medium">{% if lang == 'ta' %}உங்கள் சாட்சி (தமிழ்){% else %}{{ form.body_ta.label.text }}{% endif %}</label>

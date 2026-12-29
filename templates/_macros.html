@@ -1,10 +1,10 @@
 {% macro slot_icon(slot) -%}
   {%- if slot == 'morning' -%}
-    <svg class="h-7 w-7 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
+    <svg class="h-7 w-7 text-brand-stone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg>
   {%- elif slot == 'midday' -%}
-    <svg class="h-7 w-7 text-yellow-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M3.5 3.5l2 2M18.5 18.5l2 2M1 12h3M20 12h3M3.5 20.5l2-2M18.5 5.5l2-2"/></svg>
+    <svg class="h-7 w-7 text-brand-stone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M3.5 3.5l2 2M18.5 18.5l2 2M1 12h3M20 12h3M3.5 20.5l2-2M18.5 5.5l2-2"/></svg>
   {%- else -%}
-    <svg class="h-7 w-7 text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="h-7 w-7 text-brand-stone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
   {%- endif -%}
 {%- endmacro %}
 
@@ -31,7 +31,7 @@
                alt="{{ title }}" loading="lazy"
                class="w-full h-full object-cover">
           <span class="absolute inset-0 grid place-items-center">
-            <span class="h-14 w-14 rounded-full bg-red-600 grid place-items-center group-hover:scale-110 transition">
+            <span class="h-14 w-14 rounded-full bg-black/60 grid place-items-center group-hover:bg-black/75 transition">
               <svg class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
             </span>
           </span>
@@ -51,37 +51,40 @@
   <div class="flex flex-wrap gap-2 text-xs" x-data="{ copied: false }">
     <a href="https://wa.me/?text={{ (title + ' — ' + url) | urlencode }}"
        target="_blank" rel="noopener"
-       class="px-3 py-1.5 bg-green-600 text-white rounded-full">WhatsApp</a>
+       class="px-3 py-1.5 bg-white text-brand-charcoal border border-brand-clay rounded-full">WhatsApp</a>
     <a href="https://www.facebook.com/sharer/sharer.php?u={{ url|urlencode }}"
        target="_blank" rel="noopener"
-       class="px-3 py-1.5 bg-blue-700 text-white rounded-full">Facebook</a>
+       class="px-3 py-1.5 bg-white text-brand-charcoal border border-brand-clay rounded-full">Facebook</a>
     <a href="https://twitter.com/intent/tweet?url={{ url|urlencode }}&text={{ title|urlencode }}"
        target="_blank" rel="noopener"
        class="px-3 py-1.5 bg-black text-white rounded-full">X</a>
-    <button @click="navigator.clipboard.writeText('{{ url }}'); copied=true; setTimeout(()=>copied=false,1500)"
+    {# copied: false | 'ok' | 'error'. A failed copy used to say "Copied!" anyway. #}
+    <button @click="Promise.resolve().then(() => navigator.clipboard.writeText('{{ url }}'))
+                      .then(() => copied = 'ok', () => copied = 'error')
+                      .then(() => setTimeout(() => copied = false, 1500))"
+            :data-state="copied === 'ok' ? 'success' : copied === 'error' ? 'error' : null"
+            aria-live="polite"
             class="px-3 py-1.5 bg-gray-200 text-gray-800 rounded-full">
       <span x-show="!copied">{{ _('Copy link') }}</span>
-      <span x-show="copied" x-cloak>{{ _('Copied!') }}</span>
+      <span x-show="copied === 'ok'" x-cloak>{{ _('Copied!') }}</span>
+      <span x-show="copied === 'error'" x-cloak>{{ _('Something went wrong') }}</span>
     </button>
   </div>
 {% endmacro %}
 
 {% macro prayer_card(prayer, slot, settings, lang) %}
   <article class="tile flex flex-col h-full">
-    {# Liturgical color bar — top edge, season-tinted #}
-    <div class="liturgical-bar" aria-hidden="true"></div>
     {# Hero image strip — shows time-of-day backdrop #}
     <div class="image-strip">
       <img src="{{ url_for('static', filename='img/prayer-' + slot + '.webp') }}"
            alt="" loading="lazy" decoding="async">
-      <div class="image-strip__fade"></div>
     </div>
     <header class="px-5 pt-4 pb-3 flex items-center gap-3 -mt-8 relative z-10">
       <div class="bg-white rounded-full p-2 shadow-md">
         {{ slot_icon(slot) }}
       </div>
       <div class="flex-1">
-        <h3 class="font-display text-xl text-brand-purple leading-tight">{{ slot_label(slot) }}</h3>
+        <h3 class="font-display text-xl text-brand-charcoal leading-tight">{{ slot_label(slot) }}</h3>
         <p class="text-xs text-gray-500">{{ slot_time(slot, settings) }}</p>
       </div>
     </header>
@@ -94,7 +97,7 @@
       <div class="p-5 flex-1 flex flex-col gap-3">
         <h4 class="font-display text-lg text-brand-charcoal leading-snug">{{ prayer.title_for(lang) }}</h4>
         {% if prayer.scripture_ref %}
-          <p class="text-xs uppercase tracking-wide text-brand-gold font-semibold">{{ prayer.scripture_ref }}</p>
+          <p class="text-xs uppercase tracking-wide text-brand-stone font-semibold">{{ prayer.scripture_ref }}</p>
         {% endif %}
         <p class="text-sm text-gray-700 leading-relaxed line-clamp-5">{{ prayer.body_for(lang) }}</p>
 
@@ -106,7 +109,7 @@
 
         <div class="mt-auto pt-3 flex items-center justify-between gap-2">
           <a href="{{ url_for('public.prayer_detail', date_str=prayer.date.isoformat(), slot=prayer.slot) }}"
-             class="text-sm text-brand-purple font-medium hover:underline">{{ _('Read & pray →') }}</a>
+             class="text-sm text-brand-charcoal font-medium hover:underline">{{ _('Read & pray →') }}</a>
 
           {# Pray-with-Father WhatsApp deep-link — pre-fills a message + opens WhatsApp #}
           {% if settings.whatsapp_number or settings.whatsapp_invite_link %}
@@ -119,7 +122,7 @@
             {% set wa_url = ('https://wa.me/' ~ settings.whatsapp_number ~ '?text=' ~ wa_text)|urlencode if settings.whatsapp_number else (settings.whatsapp_invite_link ~ '?text=' ~ wa_text)|urlencode %}
             <a href="https://wa.me/{{ settings.whatsapp_number }}?text={{ wa_text|urlencode }}"
                target="_blank" rel="noopener"
-               class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-green-600 text-white hover:bg-green-700 transition whitespace-nowrap"
+               class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-white text-brand-charcoal border border-brand-clay hover:border-brand-charcoal transition whitespace-nowrap"
                aria-label="{% if lang == 'ta' %}WhatsApp-இல் பாதருடன் ஜெபியுங்கள்{% else %}{{ _('Pray with Father on WhatsApp') }}{% endif %}">
               <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.6.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.7-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.6-1.5-.9-2-.2-.5-.5-.5-.6-.5h-.6c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.1.4 2 .7 2.6.9.7.2 1.4.2 1.9.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.5-.3zM12 2C6.5 2 2 6.5 2 12c0 1.7.5 3.4 1.3 4.8L2 22l5.3-1.3c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>
               <span class="hidden sm:inline">{% if lang == 'ta' %}பாதருடன்{% else %}{{ _('Pray with Father') }}{% endif %}</span>
@@ -140,15 +143,12 @@
 
 {% macro liturgical_widget(season, color) %}
   <div class="bg-white rounded-2xl p-4 flex items-center gap-3 shadow-sm border border-brand-clay relative overflow-hidden">
-    {# left accent stripe in the season's liturgical color #}
-    <span aria-hidden="true" class="absolute left-0 top-0 bottom-0 w-1.5" style="background: {{ color }};"></span>
-    <div class="h-10 w-10 rounded-full grid place-items-center shrink-0 ml-1.5"
-         style="background: {{ color }}; color: white; box-shadow: 0 0 0 3px {{ color }}33;">
+    <div class="h-10 w-10 rounded-full grid place-items-center shrink-0 bg-brand-ivory text-brand-charcoal">
       <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v18M5 12h14"/></svg>
     </div>
     <div class="min-w-0 flex-1">
       <p class="text-xs uppercase tracking-wide text-gray-500">{{ _('Liturgical Season') }}</p>
-      <p class="font-display text-lg text-brand-purple leading-tight">{{ season }}</p>
+      <p class="font-display text-lg text-brand-charcoal leading-tight">{{ season }}</p>
     </div>
   </div>
 {% endmacro %}
@@ -157,8 +157,8 @@
   {% set is_ta = (lang == 'ta') %}
   <article class="bg-white rounded-2xl shadow-sm border border-brand-clay p-5 flex flex-col">
     <header class="flex items-center gap-2 mb-3">
-      <svg class="h-6 w-6 text-brand-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4h7a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2zM22 4h-7a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h8z"/></svg>
-      <h3 class="font-display text-xl text-brand-purple">{{ _('Today\'s Readings') }}</h3>
+      <svg class="h-6 w-6 text-brand-stone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4h7a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2zM22 4h-7a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h8z"/></svg>
+      <h3 class="font-display text-xl text-brand-charcoal">{{ _('Today\'s Readings') }}</h3>
     </header>
 
     {% if is_ta and tamil_reading %}
@@ -176,7 +176,7 @@
         <p class="text-sm text-brand-charcoal italic line-clamp-2" lang="ta">{{ tamil_reading.gospel | truncate(140) }}</p>
       {% endif %}
       <a href="{{ url_for('public.readings') }}"
-         class="mt-auto pt-3 inline-block text-sm text-brand-purple font-medium hover:underline">
+         class="mt-auto pt-3 inline-block text-sm text-brand-charcoal font-medium hover:underline">
         {{ _('Read full Mass readings →') }}
       </a>
 
@@ -190,19 +190,19 @@
         <p class="text-sm text-gray-700 italic mb-3">"{{ readings.first_reading_excerpt }}"</p>
       {% endif %}
       {% if readings.gospel_ref %}
-        <div class="mt-1 rounded-xl bg-brand-gold-soft/40 border border-brand-gold/20 p-3">
-          <p class="text-xs uppercase tracking-wide text-brand-gold font-semibold flex items-center gap-1.5">
+        <div class="mt-1 rounded-xl bg-brand-ivory border border-brand-clay p-3">
+          <p class="text-xs uppercase tracking-wide text-brand-stone font-semibold flex items-center gap-1.5">
             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 6v6c0 5 3.5 9.5 8 10 4.5-.5 8-5 8-10V6l-8-4z"/></svg>
             {{ _('Today\'s Gospel') }}
           </p>
-          <p class="text-sm font-medium text-brand-purple mt-1">{{ readings.gospel_ref }}</p>
+          <p class="text-sm font-medium text-brand-charcoal mt-1">{{ readings.gospel_ref }}</p>
           {% if readings.gospel_excerpt %}
             <p class="text-sm text-gray-700 italic leading-relaxed mt-2 line-clamp-4">"{{ readings.gospel_excerpt }}"</p>
           {% endif %}
         </div>
       {% endif %}
       <a href="{{ url_for('public.readings') }}"
-         class="mt-auto pt-3 inline-block text-sm text-brand-purple font-medium hover:underline">
+         class="mt-auto pt-3 inline-block text-sm text-brand-charcoal font-medium hover:underline">
         {{ _('Read full Mass readings →') }}
       </a>
     {% else %}
@@ -212,16 +212,16 @@
         <p class="text-xs uppercase tracking-wide text-gray-500">{{ _('First Reading') }}</p>
         <p class="text-sm font-medium mb-2" data-u="Mass_R1.source"></p>
         <p class="text-sm text-gray-700 italic mb-3" data-u="Mass_R1.excerpt" data-clip="220"></p>
-        <div class="mt-1 rounded-xl bg-brand-gold-soft/40 border border-brand-gold/20 p-3">
-          <p class="text-xs uppercase tracking-wide text-brand-gold font-semibold flex items-center gap-1.5">
+        <div class="mt-1 rounded-xl bg-brand-ivory border border-brand-clay p-3">
+          <p class="text-xs uppercase tracking-wide text-brand-stone font-semibold flex items-center gap-1.5">
             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 6v6c0 5 3.5 9.5 8 10 4.5-.5 8-5 8-10V6l-8-4z"/></svg>
             {{ _('Today\'s Gospel') }}
           </p>
-          <p class="text-sm font-medium text-brand-purple mt-1" data-u="Mass_G.source"></p>
+          <p class="text-sm font-medium text-brand-charcoal mt-1" data-u="Mass_G.source"></p>
           <p class="text-sm text-gray-700 italic leading-relaxed mt-2 line-clamp-4" data-u="Mass_G.excerpt" data-clip="280"></p>
         </div>
         <a href="{{ url_for('public.readings') }}"
-           class="pt-3 inline-block text-sm text-brand-purple font-medium hover:underline">
+           class="pt-3 inline-block text-sm text-brand-charcoal font-medium hover:underline">
           {{ _('Read full Mass readings →') }}
         </a>
       </div>

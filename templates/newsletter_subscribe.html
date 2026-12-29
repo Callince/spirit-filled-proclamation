@@ -24,7 +24,7 @@
     <div>
       <label class="text-sm font-medium">{% if lang == 'ta' %}மின்னஞ்சல் முகவரி{% else %}{{ form.email.label.text }}{% endif %}</label>
       {{ form.email(class_='mt-1 w-full border rounded-lg px-3 py-2') }}
-      {% for e in form.email.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+      {% for e in form.email.errors %}<p class="text-xs text-red-700 mt-1">{{ e }}</p>{% endfor %}
     </div>
     <div>
       <label class="text-sm font-medium">{% if lang == 'ta' %}மொழி{% else %}{{ form.lang.label.text }}{% endif %}</label>

@@ -29,8 +29,8 @@
 
 {% block content %}
 <article class="wrap-8 py-12">
-  <p class="text-sm text-brand-gold uppercase tracking-widest text-center">{{ prayer.date | nice_date }} · {{ slot_label(prayer.slot) }}</p>
-  <h1 class="font-display text-3xl md:text-5xl text-brand-purple text-center mt-3 leading-tight">
+  <p class="text-sm text-brand-stone uppercase tracking-widest text-center">{{ prayer.date | nice_date }} · {{ slot_label(prayer.slot) }}</p>
+  <h1 class="font-display text-3xl md:text-5xl text-brand-charcoal text-center mt-3 leading-tight">
     {{ prayer.title_for(lang) }}
   </h1>
   {% if prayer.scripture_ref %}
@@ -45,7 +45,7 @@
 
   {% if prayer.audio_filename %}
     <div class="mt-6 bg-white rounded-2xl p-4 border border-brand-clay">
-      <p class="text-xs uppercase tracking-wide text-brand-gold mb-2">🎧 {{ _('Listen') }}</p>
+      <p class="text-xs uppercase tracking-wide text-brand-stone mb-2">🎧 {{ _('Listen') }}</p>
       <audio controls preload="metadata" class="w-full">
         <source src="{{ url_for('static', filename='uploads/audio/' + prayer.audio_filename) }}">
       </audio>
@@ -63,15 +63,15 @@
 
   {% if other_slots %}
   <div class="mt-12">
-    <h3 class="font-display text-xl text-brand-purple mb-4">{{ _('Other prayers from today') }}</h3>
+    <h3 class="font-display text-xl text-brand-charcoal mb-4">{{ _('Other prayers from today') }}</h3>
     <div class="grid sm:grid-cols-2 gap-6">
       {% for o in other_slots %}
         <a href="{{ url_for('public.prayer_detail', date_str=o.date.isoformat(), slot=o.slot) }}"
            class="bg-white border border-brand-clay rounded-xl p-4 flex gap-3 hover:shadow">
           {{ slot_icon(o.slot) }}
           <div>
-            <p class="text-xs text-brand-gold uppercase">{{ slot_label(o.slot) }}</p>
-            <p class="font-display text-brand-purple">{{ o.title_for(lang) }}</p>
+            <p class="text-xs text-brand-stone uppercase">{{ slot_label(o.slot) }}</p>
+            <p class="font-display text-brand-charcoal">{{ o.title_for(lang) }}</p>
           </div>
         </a>
       {% endfor %}
