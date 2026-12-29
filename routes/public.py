@@ -262,7 +262,8 @@ def saint_card(date_str):
         logo_src=url_for("static", filename="img/logo.png"),
     ).save(buf, "PNG", optimize=True)
     resp = Response(buf.getvalue(), mimetype="image/png")
-    # ponytail: no disk cache; Vercel's CDN keeps each card a week. Add Blob storage if render cost ever shows up.
+    # ponytail: no disk cache, each fetch re-renders (~1s). The CDN ignores s-maxage while the
+    # app sends Vary: Cookie (session/locale); stop touching the session here or use Blob storage if load grows.
     resp.headers["Cache-Control"] = "public, max-age=86400, s-maxage=604800"
     return resp
 
