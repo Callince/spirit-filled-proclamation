@@ -1,0 +1,33 @@
+# Keep the Vercel upload small (100 MB limit). Exclude everything not needed
+# at runtime on the serverless function.
+.venv/
+venv/
+env/
+.git/
+__pycache__/
+*.pyc
+*.pyo
+
+# Local DB + caches + uploads (Turso is the prod DB; uploads use /tmp)
+instance/
+static/uploads/
+*.sqlite
+*.db
+
+# Stray large binaries that don't belong in the app bundle
+*.exe
+*.zip
+*.7z
+
+# Dev tooling
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+backups/
+deploy/
+*.md
+
+# Translation source (compiled .mo files are kept and uploaded)
+translations/messages.pot
