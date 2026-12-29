@@ -1,7 +1,7 @@
 """Auto-generated Open Graph share images (1200×630 PNG) for saints + prayers.
 
-Each generated image is cached on disk under static/uploads/og/<sha>.png so we
-only run the renderer once per unique payload. Social platforms (WhatsApp,
+Cards are drawn per request (routes/public.py saint_card) and cached by the
+CDN; nothing is written to disk, because Vercel's filesystem is read-only. Social platforms (WhatsApp,
 Facebook, X, Telegram, iMessage) crawl <meta property="og:image"> and display
 the generated card.
 
@@ -14,7 +14,6 @@ Branding:
 """
 from __future__ import annotations
 
-import hashlib
 import os
 import textwrap
 from io import BytesIO
@@ -40,13 +39,6 @@ CANVAS_W, CANVAS_H = 1200, 630
 USER_AGENT = "SpiritFilledProclamation-OG/1.0"
 
 
-def _og_dir() -> Path:
-    static_root = Path(current_app.root_path) / "static"
-    d = static_root / "uploads" / "og"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
-
-
 def _try_font(weight: str, size: int) -> ImageFont.ImageFont:
     """Find an installed serif/sans font; fall back to PIL default."""
     candidates_serif = [
@@ -69,7 +61,9 @@ def _try_font(weight: str, size: int) -> ImageFont.ImageFont:
                 return ImageFont.truetype(p, size=size)
             except Exception:
                 continue
-    return ImageFont.load_default()
+    # Vercel's Linux image has none of the fonts above; Pillow's built-in font
+    # scales (Pillow >= 10.1), where the old no-size call gave 10px text.
+    return ImageFont.load_default(size=size)
 
 
 def _circle_crop(img: Image.Image, size: int) -> Image.Image:
@@ -237,7 +231,7 @@ def render_saint_card(
     foot_text_font = _try_font("display", 26)
     draw.line([(text_x, CANVAS_H - 110), (text_x + 50, CANVAS_H - 110)], fill=BRAND_GOLD, width=3)
     draw.text((text_x, CANVAS_H - 98), ministry_name, fill=BRAND_PURPLE, font=foot_text_font)
-    draw.text((text_x, CANVAS_H - 62), "spiritfilledproclamation.com",
+    draw.text((text_x, CANVAS_H - 62), "spiritfilledproclamation.online",
               fill=BRAND_STONE, font=foot_font)
 
     # Optional small logo top-right
@@ -252,38 +246,3 @@ def render_saint_card(
                          outline=BRAND_GOLD, width=2)
 
     return canvas
-
-
-def card_path_for(cache_key: str) -> Path:
-    """Return the local disk path where a card for the given key would be."""
-    sha = hashlib.sha1(cache_key.encode("utf-8")).hexdigest()[:16]
-    return _og_dir() / f"{sha}.png"
-
-
-def get_or_build_saint_card(
-    *,
-    cache_key: str,
-    name: str,
-    date_label: str,
-    type_label: str = "",
-    portrait_src: str = "",
-    logo_src: str = "",
-    ministry_name: str = "Spirit-Filled Proclamation",
-) -> str:
-    """Build the image if missing on disk, return the public /static path."""
-    dest = card_path_for(cache_key)
-    if not dest.exists():
-        try:
-            canvas = render_saint_card(
-                name=name,
-                date_label=date_label,
-                type_label=type_label,
-                portrait_src=portrait_src,
-                logo_src=logo_src,
-                ministry_name=ministry_name,
-            )
-            canvas.save(dest, "PNG", optimize=True)
-        except Exception:
-            current_app.logger.warning("OG card render failed", exc_info=True)
-            return ""
-    return f"/static/uploads/og/{dest.name}"

@@ -208,7 +208,6 @@ def bible_chapter(slug, chapter):
 def saint(date_str=None):
     from datetime import timedelta
     from services.saint_of_day import saint_for
-    from services.og_image import get_or_build_saint_card
     from flask import url_for as _url_for
 
     if date_str:
@@ -222,20 +221,10 @@ def saint(date_str=None):
     today = date.today()
     s = saint_for(d)
 
-    # Build a custom OG share image for this specific saint (cached on disk)
-    og_image_path = ""
-    if s.get("has_saint") and s.get("name_en"):
-        try:
-            og_image_path = get_or_build_saint_card(
-                cache_key=f"saint:{d.isoformat()}:{s.get('name_en', '')}",
-                name=s.get("name_en", ""),
-                date_label=d.strftime("%B %d, %Y"),
-                type_label=s.get("type", ""),
-                portrait_src=s.get("image", ""),  # already a local /static path or empty
-                logo_src=_url_for("static", filename="img/logo.png"),
-            )
-        except Exception:
-            current_app.logger.warning("Saint OG card build failed", exc_info=True)
+    # Share image is drawn on request by saint_card() below. It used to be saved
+    # under static/, but Vercel's disk is read-only, so it never got built there.
+    og_image_path = (_url_for(".saint_card", date_str=d.isoformat())
+                     if s.get("has_saint") and s.get("name_en") else "")
 
     return render_template(
         "saint.html",
@@ -247,6 +236,35 @@ def saint(date_str=None):
         is_today=(d == today),
         og_image_path=og_image_path,
     )
+
+
+@bp.route("/saint/<date_str>/share.png")
+def saint_card(date_str):
+    """1200×630 share image for social previews."""
+    from io import BytesIO
+    from services.saint_of_day import saint_for
+    from services.og_image import render_saint_card
+
+    try:
+        d = datetime.strptime(date_str, "%Y-%m-%d").date()
+    except ValueError:
+        abort(404)
+    s = saint_for(d)
+    if not (s.get("has_saint") and s.get("name_en")):
+        abort(404)
+
+    buf = BytesIO()
+    render_saint_card(
+        name=s["name_en"],
+        date_label=d.strftime("%B %d, %Y"),
+        type_label=s.get("type", ""),
+        portrait_src=s.get("image", ""),  # local /static path or empty
+        logo_src=url_for("static", filename="img/logo.png"),
+    ).save(buf, "PNG", optimize=True)
+    resp = Response(buf.getvalue(), mimetype="image/png")
+    # ponytail: no disk cache; Vercel's CDN keeps each card a week. Add Blob storage if render cost ever shows up.
+    resp.headers["Cache-Control"] = "public, max-age=86400, s-maxage=604800"
+    return resp
 
 
 @bp.route("/readings")
