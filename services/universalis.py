@@ -71,8 +71,9 @@ def get_for(d: date | None = None):
             return json.loads(cache.payload)
         except Exception:
             pass
-    if d == date.today():
-        return refresh_today()
+    # No fetch on the request path: Universalis now scrambles its feed, so the
+    # server parse always fails, uncached, ~2.4s on EVERY page view. Pages fall
+    # back to loading the feed in the browser (static/js/universalis.js).
     return None
 
 

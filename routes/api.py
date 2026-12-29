@@ -291,10 +291,18 @@ def push_unsubscribe():
 @bp.route("/cron/<job>")
 @limiter.exempt
 def cron_run(job):
+    import hmac, os
     from flask import current_app
     token = request.args.get("token", "")
     expected = current_app.config.get("CRON_TOKEN", "")
-    if not expected or token != expected:
+    # Vercel Cron (vercel.json "crons") can't add ?token=; it sends
+    # "Authorization: Bearer $CRON_SECRET" instead.
+    vercel_secret = os.environ.get("CRON_SECRET", "")
+    same = lambda a, b: hmac.compare_digest(a.encode(), b.encode())  # bytes: str form raises on non-ASCII
+    ok = (expected and same(token, expected)) or (
+        vercel_secret and same(request.headers.get("Authorization", ""), f"Bearer {vercel_secret}")
+    )
+    if not ok:
         abort(403)
 
     if job == "youtube-sync":

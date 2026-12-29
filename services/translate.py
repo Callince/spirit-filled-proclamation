@@ -6,6 +6,7 @@ each unique paragraph is fetched only once."""
 import hashlib
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import requests
@@ -94,14 +95,19 @@ def translate(text: str, source: str = "en", target: str = "ta") -> str:
     if source == target:
         return text
 
-    # Translate paragraph-by-paragraph, then sentence-chunk inside each paragraph
-    paragraphs = text.split("\n\n")
-    translated_paragraphs = []
-    for para in paragraphs:
-        para = para.strip()
-        if not para:
-            continue
-        chunks = _split_sentences(para)
-        translated_chunks = [_translate_chunk(c, source, target) for c in chunks]
-        translated_paragraphs.append(" ".join(translated_chunks))
-    return "\n\n".join(translated_paragraphs)
+    # Split paragraph-by-paragraph, then sentence-chunk inside each paragraph
+    paras = [_split_sentences(p.strip()) for p in text.split("\n\n") if p.strip()]
+    flat = [c for chunks in paras for c in chunks]
+
+    # One HTTP call per chunk. Sequential took ~30s for a saint bio — longer
+    # than a serverless request may live, so the result was never cached.
+    # ponytail: 8 threads, fine for MyMemory's free tier; lower if it starts 429ing.
+    app = current_app._get_current_object()
+
+    def _one(c):
+        with app.app_context():
+            return _translate_chunk(c, source, target)
+
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        done = iter(ex.map(_one, flat))  # map keeps input order
+    return "\n\n".join(" ".join(next(done) for _ in chunks) for chunks in paras)

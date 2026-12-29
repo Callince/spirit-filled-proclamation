@@ -2,6 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "regions": ["bom1"],
+  "crons": [
+    { "path": "/api/cron/saint-prewarm", "schedule": "0 18 * * *" }
+  ],
   "builds": [
     {
       "src": "api/index.py",

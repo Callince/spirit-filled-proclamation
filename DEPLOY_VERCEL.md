@@ -74,8 +74,11 @@ again (it only seeds when the users table is empty). **After you've logged in
 once, remove `ADMIN_PASSWORD`** from the env vars and redeploy for safety.
 
 ## 6. Scheduled jobs (external cron)
-Vercel Cron on the free plan is **once-daily max** and needs `vercel.json`
-`crons` entries. Simpler: use **cron-job.org** hitting (token from step 4):
+`vercel.json` already has a **Vercel Cron** entry that pre-warms tomorrow's
+saint daily at 18:00 UTC (11:30 PM IST). It only works once you add a
+`CRON_SECRET` env var (any `secrets.token_urlsafe(32)`) — Vercel sends it as
+`Authorization: Bearer …`. For the other jobs use **cron-job.org** hitting
+(token from step 4):
 ```
 https://<proj>.vercel.app/api/cron/saint-prewarm?token=CRON_TOKEN   # 11:30 PM IST — avoids the 10s timeout next morning
 https://<proj>.vercel.app/api/cron/readings?token=CRON_TOKEN        # 04:00 AM

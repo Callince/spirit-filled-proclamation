@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% from '_macros.html' import universalis_feed %}
 {% block title %}{{ _('Today\'s Readings') }} — {{ settings.site_title }}{% endblock %}
 {% block description %}{{ readings.day or _('Daily Mass readings') }}{% endblock %}
 
@@ -54,9 +55,23 @@
   </header>
 
   {% if not readings.available and not (is_tamil and tamil) %}
-    <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-6 text-center">
+    {# Universalis can only be read in the browser now — filled by static/js/universalis.js #}
+    <div data-universalis hidden>
+      {% for key, label, end_tag in [('Mass_R1', _('First Reading'), _('The Word of the Lord.')), ('Mass_Ps', _('Responsorial Psalm'), ''), ('Mass_R2', _('Second Reading'), _('The Word of the Lord.')), ('Mass_GA', _('Gospel Acclamation'), ''), ('Mass_G', _('Gospel'), _('The Gospel of the Lord.'))] %}
+        <section class="bg-white rounded-3xl shadow-sm border border-brand-clay p-6 md:p-10 mb-6" data-u-section="{{ key }}">
+          <p class="text-xs uppercase tracking-widest text-brand-gold">{{ label }}</p>
+          <p class="font-medium text-brand-purple mt-1" data-u="{{ key }}.source"></p>
+          <h2 class="font-display text-2xl text-brand-charcoal mt-2 italic" data-u="{{ key }}.heading"></h2>
+          <div class="prose mt-5 text-brand-charcoal leading-relaxed reading-body{{ ' psalm' if key == 'Mass_Ps' }}" data-u="{{ key }}.text"></div>
+          {% if end_tag %}<p class="mt-4 text-sm text-gray-500 italic">{{ end_tag }}</p>{% endif %}
+        </section>
+      {% endfor %}
+      <p class="text-xs text-gray-400 text-center mt-8 leading-relaxed" data-u-copyright>{{ _('Readings provided by Universalis Publishing.') }}</p>
+    </div>
+    <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-6 text-center" data-universalis-wait hidden>
       <p>{{ _('Today\'s readings could not be loaded. Please check back shortly.') }}</p>
     </div>
+    {{ universalis_feed(target_date.isoformat()) }}
   {% else %}
 
     {# First Reading #}
