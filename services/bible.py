@@ -226,6 +226,8 @@ def _verses_from_drbo_html(body_html: str):
     Each verse is anchored by:
         <a class=vn href="...l=NN-#x">&nbsp;NN&nbsp;</a>verse text
     The verse text runs until the next <a class=vn> or end of paragraph.
+    Challoner's notes (<p class=note>) and, after the last verse, the page's
+    nav/script markup come after the verse's paragraph, so they're cut off.
     """
     verses = []
     # Find all (verse_no, start_pos) pairs of verse-number anchors
@@ -237,11 +239,13 @@ def _verses_from_drbo_html(body_html: str):
     for i, m in enumerate(matches):
         verse_no = int(m.group(1))
         start = m.end()
-        # End at the next anchor or 4000 chars (safety)
-        end = matches[i + 1].start() if i + 1 < len(matches) else min(start + 4000, len(body_html))
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(body_html)
         chunk = body_html[start:end]
-        # Strip remaining tags
-        text = re.sub(r"<[^>]+>", " ", chunk)
+        # Stop where the verse's paragraph ends: a note <p>, </p> or </td>.
+        chunk = re.split(r"<p[\s>]|</p>|</td>", chunk, maxsplit=1, flags=re.IGNORECASE)[0]
+        # Strip remaining tags; inline ones (<u>) add no space, like a browser
+        text = re.sub(r"<br\s*/?>", " ", chunk, flags=re.IGNORECASE)
+        text = re.sub(r"<[^>]+>", "", text)
         text = unescape(text)
         text = re.sub(r"\s+", " ", text).strip()
         # Drop trailing nav-page artifacts
