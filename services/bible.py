@@ -220,6 +220,13 @@ def _trim_trailer(verses):
 DRBO_BASE = "https://drbo.org"
 
 
+def _drbo_text(html: str) -> str:
+    # Strip tags; inline ones (<u>) add no space, like a browser
+    text = re.sub(r"<br\s*/?>", " ", html, flags=re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", "", text)
+    return re.sub(r"\s+", " ", unescape(text)).strip()
+
+
 def _verses_from_drbo_html(body_html: str):
     """Parse drbo.org's English (Douay-Rheims) verse markup.
 
@@ -228,7 +235,18 @@ def _verses_from_drbo_html(body_html: str):
     The verse text runs until the next <a class=vn> or end of paragraph.
     Challoner's notes (<p class=note>) and, after the last verse, the page's
     nav/script markup come after the verse's paragraph, so they're cut off.
+    Each note is attached to its verse as v["notes"].
     """
+    # Notes open with the verse they explain, "[16] ...", but drbo groups them
+    # at paragraph breaks (a note on verse 6 can follow verse 10), so match by
+    # that number, not by position.
+    # ponytail: a note with no [N] marker is dropped; none seen on drbo.
+    notes = {}
+    for n in re.finditer(r"<p\s+class=note>(.*?)</p>", body_html, re.IGNORECASE | re.DOTALL):
+        mark = re.match(r"\s*\[(\d+)[^\]]*\]", n.group(1))
+        if mark:
+            notes.setdefault(int(mark.group(1)), []).append(_drbo_text(n.group(1)[mark.end():]))
+
     verses = []
     # Find all (verse_no, start_pos) pairs of verse-number anchors
     anchor_re = re.compile(
@@ -243,18 +261,14 @@ def _verses_from_drbo_html(body_html: str):
         chunk = body_html[start:end]
         # Stop where the verse's paragraph ends: a note <p>, </p> or </td>.
         chunk = re.split(r"<p[\s>]|</p>|</td>", chunk, maxsplit=1, flags=re.IGNORECASE)[0]
-        # Strip remaining tags; inline ones (<u>) add no space, like a browser
-        text = re.sub(r"<br\s*/?>", " ", chunk, flags=re.IGNORECASE)
-        text = re.sub(r"<[^>]+>", "", text)
-        text = unescape(text)
-        text = re.sub(r"\s+", " ", text).strip()
-        # Drop trailing nav-page artifacts
-        text = re.sub(r"^[\s\.¶]+", "", text)
+        # Drop leading pilcrows/dots drbo puts before some verses
+        text = re.sub(r"^[\s\.¶]+", "", _drbo_text(chunk))
         if text:
             verses.append({
                 "verse": verse_no,
                 "label": str(verse_no),
                 "text": text,
+                "notes": notes.get(verse_no, []),
             })
     return verses
 

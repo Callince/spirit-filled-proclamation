@@ -14,6 +14,9 @@ html = """<td class=textarea valign=top><p class=desc>Summary.</p>
 <a class=vn href="/cgi-bin/d?b=drb&bk=47&ch=1&l=2-#x">&nbsp;2&nbsp;</a>Abraham begot <u>Isaac</u>.
 <a class=vn href="/cgi-bin/d?b=drb&bk=47&ch=1&l=3-#x">&nbsp;3&nbsp;</a>And he called his name JESUS.
 <p class=note>
+[2] <u>"Isaac"</u>: grouped note, placed after verse 3.
+</p>
+<p class=note>
 [3] "Till she brought forth": commentary.
 </p>
 
@@ -32,4 +35,8 @@ assert v[2]["text"] == "And he called his name JESUS.", v[2]
 for x in v:
     for junk in ("Note", "commentary", "next >", "TOP OF PAGE", "sc_project", "Gospel According"):
         assert junk not in x["text"], (junk, x)
+# Notes go to the verse their [N] names, not the verse they follow.
+assert v[0]["notes"] == ["Note on verse one."], v[0]
+assert v[1]["notes"] == ['"Isaac": grouped note, placed after verse 3.'], v[1]
+assert v[2]["notes"] == ['"Till she brought forth": commentary.'], v[2]
 print("ok: drbo verses")
