@@ -171,6 +171,21 @@ body { -webkit-font-smoothing: antialiased; }
   background: rgb(var(--c-surface) / 0.55);
   border-color: rgb(var(--c-text) / 0.2);
 }
+/* Logo as a badge: white disc, a ring in the hero's gold (#e1a04b, the sky's
+   deepest stop) and a warm shadow. 60px, with -8px above and below so the row
+   stays 44px and the header 77px. The name sits 8px away (gap-2, was 16px), so
+   the row is only 8px wider: in Tamil at 1440px it keeps 6px to spare with the
+   search box focused. */
+.site-logo {
+  width: 60px;
+  height: 60px;
+  margin-block: -8px;
+  padding: 3px;
+  background: #fff;
+  border: 2px solid #e1a04b;
+  box-shadow: 0 2px 10px rgb(150 95 25 / 0.28);
+}
+
 /* A flash message on a hero page sits below the header, not under it. */
 .has-hero .flash-stack { margin-top: calc(var(--header-h) + var(--space-3)); }
 
