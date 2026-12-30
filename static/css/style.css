@@ -30,7 +30,6 @@
      steps. rem + vw in clamp() so headings still grow with browser zoom.
      Tailwind's text-* classes are mapped onto these in base.html. */
   --font-main: 'Inter', 'Noto Sans Tamil', sans-serif;  /* Noto = its Tamil glyphs */
-  --font-accent: 'Cormorant Garamond', serif;           /* one accent word: the hero */
 
   --text-small:    0.875rem;                                 /* 14px labels, nav, captions */
   --text-body:     1.125rem;                                 /* 18px */
@@ -490,17 +489,17 @@ audio::-webkit-media-controls-panel {
   transform: translateY(calc(7% + var(--header-h)));   /* + the header the hero now slides under */
 }
 
-/* Stage: on the layout grid (width from .wrap); everything starts at
-   column 1, the same left edge as the logo. */
+/* Stage: on the layout grid (width from .wrap); dove, headline, sentence
+   and button are centred under the glow. */
 .hero-x__stage {
   position: relative;
   z-index: 10;
   padding: calc(var(--header-h) + var(--space-5)) 0 0;   /* clear the transparent header */
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: flex-start;
-  text-align: left;
+  text-align: center;
   color: rgb(var(--c-text));
   min-height: 100vh;
   height: 100%;
@@ -535,9 +534,6 @@ audio::-webkit-media-controls-panel {
   max-width: var(--measure);
 }
 
-/* The site's one accent word: last word of the hero headline. */
-.accent-word { font-family: var(--font-accent); font-style: italic; font-weight: 600; }
-
 /* Headline letter reveal (inline script in index.html). These classes exist only
    after the script has split the headline, so without JS nothing is hidden.
    Letters 30 ms apart, then the sentence, then the button: all done by ~1.2 s. */
@@ -558,7 +554,7 @@ audio::-webkit-media-controls-panel {
   margin-top: var(--space-5);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;   /* button + link share the headline's left edge */
+  align-items: center;   /* button + link centred under the headline */
   gap: var(--space-3);
 }
 .hero-x__cta {

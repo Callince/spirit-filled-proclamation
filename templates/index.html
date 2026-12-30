@@ -35,10 +35,8 @@
            width="260" height="260">
     </div>
 
-    {# Same words; the last one is set in the accent family. #}
-    {% set head, sep, last = (settings.site_title or 'Spirit-Filled Proclamation').rpartition(' ') %}
     <h1 class="hero-x__title">
-      {{ head }}{{ sep }}<span class="accent-word">{{ last }}</span>
+      {{ settings.site_title or 'Spirit-Filled Proclamation' }}
     </h1>
 
     <p class="hero-x__tagline"{% if lang == 'ta' %} lang="ta"{% endif %}>
@@ -69,7 +67,7 @@
       const graphemes = s => seg ? Array.from(seg.segment(s), g => g.segment) : Array.from(s);
       let i = 0;
       const split = el => [...el.childNodes].forEach(n => {
-        if (n.nodeType === 1) return split(n);           // keeps the accent-word span
+        if (n.nodeType === 1) return split(n);           // keeps any inline tag
         const frag = document.createDocumentFragment();
         n.textContent.split(/(\s+)/).forEach(part => {
           if (!part) return;
