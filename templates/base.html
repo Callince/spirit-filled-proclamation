@@ -374,16 +374,17 @@
     </div>
   </footer>
 
-  {# Sticky mobile social strip #}
+  {# Sticky mobile strip: only the links that are set, sharing the width equally
+     (empty placeholders left blank slots when a social link was not set). #}
   <div class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-brand-clay z-40">
-    <div class="grid grid-cols-4 text-xs text-center">
+    <div class="flex text-xs text-center">
       {% if settings.whatsapp_invite_link or settings.whatsapp_number %}
         <a href="{% if settings.whatsapp_invite_link %}{{ settings.whatsapp_invite_link }}{% else %}https://wa.me/{{ settings.whatsapp_number }}{% endif %}"
-           class="py-2">WhatsApp</a>
-      {% else %}<span></span>{% endif %}
-      {% if settings.youtube_url %}<a href="{{ settings.youtube_url }}" class="py-2">YouTube</a>{% else %}<span></span>{% endif %}
-      {% if settings.instagram_url %}<a href="{{ settings.instagram_url }}" class="py-2">Instagram</a>{% else %}<span></span>{% endif %}
-      <a href="{{ url_for('public.prayer_request') }}" class="py-2 text-brand-purple font-semibold">{{ _('Pray') }}</a>
+           class="flex-1 py-2">WhatsApp</a>
+      {% endif %}
+      {% if settings.youtube_url %}<a href="{{ settings.youtube_url }}" class="flex-1 py-2">YouTube</a>{% endif %}
+      {% if settings.instagram_url %}<a href="{{ settings.instagram_url }}" class="flex-1 py-2">Instagram</a>{% endif %}
+      <a href="{{ url_for('public.prayer_request') }}" class="flex-1 py-2 text-brand-purple font-semibold">{{ _('Pray') }}</a>
     </div>
   </div>
 

@@ -122,11 +122,6 @@ body { -webkit-font-smoothing: antialiased; }
   overflow: hidden;
 }
 
-/* Tamil-aware body */
-:lang(ta) {
-  font-family: 'Noto Sans Tamil', 'Inter', sans-serif;
-}
-
 /* Tamil nav: tighter spacing + smaller font, Tamil glyphs are wider */
 .lang-ta-nav {
   font-size: var(--text-small);

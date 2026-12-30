@@ -18,8 +18,6 @@ instance/
 static/uploads/
 !static/uploads/.gitkeep
 
-translations/**/*.mo
-
 migrations/versions/__pycache__/
 
 .idea/
