@@ -196,6 +196,10 @@
            else 'youtube' if ep in ('public.sermons', 'public.youtube')
            else 'devotions' if ep == 'public.devotions'
            else 'events' if ep == 'public.events' else '' %}
+  {# Full nav only where it fits in one row: it needs ~1075 px in English and
+     ~1235 px in Tamil (longer labels). Narrower screens get the menu button,
+     whose drawer has the same links and search. #}
+  {% set nav_at = 'min-[1440px]' if lang == 'ta' else 'xl' %}
   <header class="site-header sticky top-0 z-40"
           x-data="{ menu: false, scrolled: false }"
           x-init="scrolled = scrollY > 8"
@@ -218,7 +222,7 @@
         {% endif %}
       </a>
 
-      <nav class="site-nav hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-medium {% if lang == 'ta' %}lang-ta-nav{% endif %}" aria-label="{{ _('Main') }}">
+      <nav class="site-nav hidden {{ nav_at }}:flex items-center gap-4 xl:gap-5 text-sm font-medium {% if lang == 'ta' %}lang-ta-nav{% endif %}" aria-label="{{ _('Main') }}">
         <a href="{{ url_for('public.index') }}" class="whitespace-nowrap" {% if here == 'home' %}aria-current="page"{% endif %}>{{ _('Home') }}</a>
         <a href="{{ url_for('public.bible_index') }}" class="whitespace-nowrap" {% if here == 'bible' %}aria-current="page"{% endif %}>{% if lang == 'ta' %}திருவிவிலியம்{% else %}{{ _('Bible') }}{% endif %}</a>
         <a href="{{ url_for('public.prayers_archive') }}" class="whitespace-nowrap" {% if here == 'prayers' %}aria-current="page"{% endif %}>{{ _('Prayers') }}</a>
@@ -229,10 +233,10 @@
       </nav>
 
       <div class="flex items-center gap-3">
-        <form action="{{ url_for('public.search') }}" method="get" class="hidden lg:block">
+        <form action="{{ url_for('public.search') }}" method="get" class="hidden {{ nav_at }}:block">
           <input type="search" name="q" placeholder="{{ _('Search prayers…') }}"
                  value="{{ search_q }}" aria-label="{{ _('Search prayers') }}"
-                 class="site-search border rounded-full px-3 py-1 text-sm w-44 focus:w-64 transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-brand-purple">
+                 class="site-search border rounded-full px-3 py-1 text-sm w-44 focus:w-52 transition-all motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-brand-purple">
         </form>
 
         <div class="site-lang flex text-xs border border-brand-clay rounded-full overflow-hidden">
@@ -242,7 +246,7 @@
              class="px-2 py-1 {% if lang == 'ta' %}bg-brand-purple text-white{% else %}text-brand-charcoal{% endif %}">தமிழ்</a>
         </div>
 
-        <button class="lg:hidden text-brand-charcoal p-2 -mr-2" @click="menu = !menu"
+        <button class="{{ nav_at }}:hidden text-brand-charcoal p-2 -mr-2" @click="menu = !menu"
                 :aria-expanded="menu.toString()" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">
           <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path x-show="!menu" d="M3 6h18M3 12h18M3 18h18"/>
@@ -253,7 +257,7 @@
     </div>
 
     {# Mobile nav drawer #}
-    <div id="mobile-nav" x-show="menu" x-cloak class="site-drawer lg:hidden">
+    <div id="mobile-nav" x-show="menu" x-cloak class="site-drawer {{ nav_at }}:hidden">
       <nav class="wrap flex flex-col py-2 text-base" aria-label="{{ _('Main') }}">
         <a href="{{ url_for('public.index') }}" {% if here == 'home' %}aria-current="page"{% endif %}>{{ _('Home') }}</a>
         <a href="{{ url_for('public.bible_index') }}" {% if here == 'bible' %}aria-current="page"{% endif %}>{% if lang == 'ta' %}திருவிவிலியம்{% else %}{{ _('Bible') }}{% endif %}</a>
