@@ -79,11 +79,12 @@
       <img src="{{ url_for('static', filename='img/prayer-' + slot + '.webp') }}"
            alt="" loading="lazy" decoding="async">
     </div>
-    <header class="px-5 pt-4 pb-3 flex items-center gap-3 -mt-8 relative z-10">
-      <div class="bg-white rounded-full p-2 shadow-md">
+    {# Only the icon overlaps the photo; the title stays on the card below it. #}
+    <header class="px-5 pt-2 pb-3 flex items-start gap-3 relative z-10">
+      <div class="-mt-6 shrink-0 bg-white rounded-full p-2 shadow-md">
         {{ slot_icon(slot) }}
       </div>
-      <div class="flex-1">
+      <div class="flex-1 min-w-0">
         <h3 class="font-display text-xl text-brand-charcoal leading-tight">{{ slot_label(slot) }}</h3>
         <p class="text-xs text-gray-500">{{ slot_time(slot, settings) }}</p>
       </div>
